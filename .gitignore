@@ -1,0 +1,85 @@
+# Object files
+*.o
+*.obj
+*.lo
+*.a
+*.lib
+*.so
+*.dll
+*.dylib
+
+# Executables and binaries
+*.exe
+*.out
+*.bin
+*.elf
+*.class
+
+# Debug and symbol files
+*.pdb
+*.ilk
+*.idb
+*.gch
+*.pch
+*.dSYM/
+
+# Build directories
+build/
+Build/
+bin/
+obj/
+out/
+Debug/
+Release/
+x64/
+x86/
+cmake-build-*/
+
+# CMake generated files
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+
+# Compiler temporary files
+*.tmp
+*.temp
+*.log
+*.bak
+*.swp
+*.swo
+*~
+
+# Visual Studio
+.vs/
+*.sln
+*.vcxproj
+*.vcxproj.user
+*.vcxproj.filters
+
+# VS Code
+.vscode/
+
+# CLion
+.idea/
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Python (if used for scripts)
+__pycache__/
+*.pyc
+venv/
+.env/
+
+# Generated assembly files (optional)
+# *.asm
+# *.s
+
+# Generated compiler outputs (optional)
+# output/
+# generated/
