@@ -1,0 +1,72 @@
+PARSE TRACE (stack, input, action)
+==============================================================================================================================================================================
+Step | Stack (top at right)                                    | Input                                                                       | Action
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+1    | $ PRG                                                   | jabtak ( id < num ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $ | M[PRG, jabtak]: PRG -> ITEM PRG
+2    | $ PRG ITEM                                              | jabtak ( id < num ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $ | M[ITEM, jabtak]: ITEM -> STMT
+3    | $ PRG STMT                                              | jabtak ( id < num ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $ | M[STMT, jabtak]: STMT -> WHILE
+4    | $ PRG WHILE                                             | jabtak ( id < num ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $ | M[WHILE, jabtak]: WHILE -> jabtak ( CON ) BLOCK
+5    | $ PRG BLOCK ) CON ( jabtak                              | jabtak ( id < num ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $ | match jabtak
+6    | $ PRG BLOCK ) CON (                                     | ( id < num ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $        | match (
+7    | $ PRG BLOCK ) CON                                       | id < num ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $          | M[CON, id]: CON -> CMP CON'
+8    | $ PRG BLOCK ) CON' CMP                                  | id < num ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $          | M[CMP, id]: CMP -> EXP CMP'
+9    | $ PRG BLOCK ) CON' CMP' EXP                             | id < num ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $          | M[EXP, id]: EXP -> T EXP'
+10   | $ PRG BLOCK ) CON' CMP' EXP' T                          | id < num ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $          | M[T, id]: T -> F T'
+11   | $ PRG BLOCK ) CON' CMP' EXP' T' F                       | id < num ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $          | M[F, id]: F -> id F'
+12   | $ PRG BLOCK ) CON' CMP' EXP' T' F' id                   | id < num ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $          | match id
+13   | $ PRG BLOCK ) CON' CMP' EXP' T' F'                      | < num ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $             | M[F', <]: F' -> eps
+14   | $ PRG BLOCK ) CON' CMP' EXP' T'                         | < num ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $             | M[T', <]: T' -> eps
+15   | $ PRG BLOCK ) CON' CMP' EXP'                            | < num ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $             | M[EXP', <]: EXP' -> eps
+16   | $ PRG BLOCK ) CON' CMP'                                 | < num ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $             | M[CMP', <]: CMP' -> OPR EXP
+17   | $ PRG BLOCK ) CON' EXP OPR                              | < num ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $             | M[OPR, <]: OPR -> <
+18   | $ PRG BLOCK ) CON' EXP <                                | < num ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $             | match <
+19   | $ PRG BLOCK ) CON' EXP                                  | num ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $               | M[EXP, num]: EXP -> T EXP'
+20   | $ PRG BLOCK ) CON' EXP' T                               | num ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $               | M[T, num]: T -> F T'
+21   | $ PRG BLOCK ) CON' EXP' T' F                            | num ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $               | M[F, num]: F -> num
+22   | $ PRG BLOCK ) CON' EXP' T' num                          | num ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $               | match num
+23   | $ PRG BLOCK ) CON' EXP' T'                              | ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $                   | M[T', )]: T' -> eps
+24   | $ PRG BLOCK ) CON' EXP'                                 | ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $                   | M[EXP', )]: EXP' -> eps
+25   | $ PRG BLOCK ) CON'                                      | ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $                   | M[CON', )]: CON' -> eps
+26   | $ PRG BLOCK )                                           | ) shuru agar ( id == num ) shuru nikalo ; khatam khatam $                   | match )
+27   | $ PRG BLOCK                                             | shuru agar ( id == num ) shuru nikalo ; khatam khatam $                     | M[BLOCK, shuru]: BLOCK -> shuru STMTS khatam
+28   | $ PRG khatam STMTS shuru                                | shuru agar ( id == num ) shuru nikalo ; khatam khatam $                     | match shuru
+29   | $ PRG khatam STMTS                                      | agar ( id == num ) shuru nikalo ; khatam khatam $                           | M[STMTS, agar]: STMTS -> STMT STMTS
+30   | $ PRG khatam STMTS STMT                                 | agar ( id == num ) shuru nikalo ; khatam khatam $                           | M[STMT, agar]: STMT -> IF
+31   | $ PRG khatam STMTS IF                                   | agar ( id == num ) shuru nikalo ; khatam khatam $                           | M[IF, agar]: IF -> agar ( CON ) BLOCK ELSE
+32   | $ PRG khatam STMTS ELSE BLOCK ) CON ( agar              | agar ( id == num ) shuru nikalo ; khatam khatam $                           | match agar
+33   | $ PRG khatam STMTS ELSE BLOCK ) CON (                   | ( id == num ) shuru nikalo ; khatam khatam $                                | match (
+34   | $ PRG khatam STMTS ELSE BLOCK ) CON                     | id == num ) shuru nikalo ; khatam khatam $                                  | M[CON, id]: CON -> CMP CON'
+35   | $ PRG khatam STMTS ELSE BLOCK ) CON' CMP                | id == num ) shuru nikalo ; khatam khatam $                                  | M[CMP, id]: CMP -> EXP CMP'
+36   | $ PRG khatam STMTS ELSE BLOCK ) CON' CMP' EXP           | id == num ) shuru nikalo ; khatam khatam $                                  | M[EXP, id]: EXP -> T EXP'
+37   | $ PRG khatam STMTS ELSE BLOCK ) CON' CMP' EXP' T        | id == num ) shuru nikalo ; khatam khatam $                                  | M[T, id]: T -> F T'
+38   | $ PRG khatam STMTS ELSE BLOCK ) CON' CMP' EXP' T' F     | id == num ) shuru nikalo ; khatam khatam $                                  | M[F, id]: F -> id F'
+39   | $ PRG khatam STMTS ELSE BLOCK ) CON' CMP' EXP' T' F' id | id == num ) shuru nikalo ; khatam khatam $                                  | match id
+40   | $ PRG khatam STMTS ELSE BLOCK ) CON' CMP' EXP' T' F'    | == num ) shuru nikalo ; khatam khatam $                                     | M[F', ==]: F' -> eps
+41   | $ PRG khatam STMTS ELSE BLOCK ) CON' CMP' EXP' T'       | == num ) shuru nikalo ; khatam khatam $                                     | M[T', ==]: T' -> eps
+42   | $ PRG khatam STMTS ELSE BLOCK ) CON' CMP' EXP'          | == num ) shuru nikalo ; khatam khatam $                                     | M[EXP', ==]: EXP' -> eps
+43   | $ PRG khatam STMTS ELSE BLOCK ) CON' CMP'               | == num ) shuru nikalo ; khatam khatam $                                     | M[CMP', ==]: CMP' -> OPR EXP
+44   | $ PRG khatam STMTS ELSE BLOCK ) CON' EXP OPR            | == num ) shuru nikalo ; khatam khatam $                                     | M[OPR, ==]: OPR -> ==
+45   | $ PRG khatam STMTS ELSE BLOCK ) CON' EXP ==             | == num ) shuru nikalo ; khatam khatam $                                     | match ==
+46   | $ PRG khatam STMTS ELSE BLOCK ) CON' EXP                | num ) shuru nikalo ; khatam khatam $                                        | M[EXP, num]: EXP -> T EXP'
+47   | $ PRG khatam STMTS ELSE BLOCK ) CON' EXP' T             | num ) shuru nikalo ; khatam khatam $                                        | M[T, num]: T -> F T'
+48   | $ PRG khatam STMTS ELSE BLOCK ) CON' EXP' T' F          | num ) shuru nikalo ; khatam khatam $                                        | M[F, num]: F -> num
+49   | $ PRG khatam STMTS ELSE BLOCK ) CON' EXP' T' num        | num ) shuru nikalo ; khatam khatam $                                        | match num
+50   | $ PRG khatam STMTS ELSE BLOCK ) CON' EXP' T'            | ) shuru nikalo ; khatam khatam $                                            | M[T', )]: T' -> eps
+51   | $ PRG khatam STMTS ELSE BLOCK ) CON' EXP'               | ) shuru nikalo ; khatam khatam $                                            | M[EXP', )]: EXP' -> eps
+52   | $ PRG khatam STMTS ELSE BLOCK ) CON'                    | ) shuru nikalo ; khatam khatam $                                            | M[CON', )]: CON' -> eps
+53   | $ PRG khatam STMTS ELSE BLOCK )                         | ) shuru nikalo ; khatam khatam $                                            | match )
+54   | $ PRG khatam STMTS ELSE BLOCK                           | shuru nikalo ; khatam khatam $                                              | M[BLOCK, shuru]: BLOCK -> shuru STMTS khatam
+55   | $ PRG khatam STMTS ELSE khatam STMTS shuru              | shuru nikalo ; khatam khatam $                                              | match shuru
+56   | $ PRG khatam STMTS ELSE khatam STMTS                    | nikalo ; khatam khatam $                                                    | M[STMTS, nikalo]: STMTS -> STMT STMTS
+57   | $ PRG khatam STMTS ELSE khatam STMTS STMT               | nikalo ; khatam khatam $                                                    | M[STMT, nikalo]: STMT -> nikalo ;
+58   | $ PRG khatam STMTS ELSE khatam STMTS ; nikalo           | nikalo ; khatam khatam $                                                    | match nikalo
+59   | $ PRG khatam STMTS ELSE khatam STMTS ;                  | ; khatam khatam $                                                           | match ;
+60   | $ PRG khatam STMTS ELSE khatam STMTS                    | khatam khatam $                                                             | M[STMTS, khatam]: STMTS -> eps
+61   | $ PRG khatam STMTS ELSE khatam                          | khatam khatam $                                                             | match khatam
+62   | $ PRG khatam STMTS ELSE                                 | khatam $                                                                    | M[ELSE, khatam]: ELSE -> eps
+63   | $ PRG khatam STMTS                                      | khatam $                                                                    | M[STMTS, khatam]: STMTS -> eps
+64   | $ PRG khatam                                            | khatam $                                                                    | match khatam
+65   | $ PRG                                                   | $                                                                           | M[PRG, $]: PRG -> eps
+66   | $                                                       | $                                                                           | ACCEPT
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+RESULT: ACCEPTED (1)

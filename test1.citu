@@ -1,0 +1,20 @@
+kaam int add ( int a , int b )
+shuru
+    wapas a + b ;
+khatam
+
+shuru
+    int total = 0 ;
+    liye ( i = 0 ; i < 5 ; i = i + 1 )
+    shuru
+        agar ( i == 2 )
+        shuru
+            jari ;
+        khatam
+        warna
+        shuru
+            total = total + add ( i , 1 ) ;
+        khatam
+    khatam
+    likho ( total ) ;
+khatam

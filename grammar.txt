@@ -1,0 +1,71 @@
+# ===================== CITU grammar =====================
+# shuru = {
+# khatam = }
+# agar = if
+# warna = else
+# jabtak = while
+# karo = do
+# liye = for
+# nikalo = break
+# jari = continue
+# wapas = return
+# likho = print
+# padho = read
+# kaam = function
+# aur = and
+# ya = or
+# nahi = not
+# sach = true
+# jhoot = false
+
+PRG      -> ITEM PRG | eps
+ITEM     -> FUNC | STMT
+
+FUNC     -> kaam TYPE id ( PARAMS ) BLOCK
+PARAMS   -> TYPE id PARAMS' | eps
+PARAMS'  -> , TYPE id PARAMS' | eps
+TYPE     -> int | float | char | bool | void
+
+BLOCK    -> shuru STMTS khatam
+STMTS    -> STMT STMTS | eps
+
+STMT     -> TYPE id DECL ;
+          | id IDREST ;
+          | IF
+          | WHILE
+          | DO
+          | FOR
+          | nikalo ;
+          | jari ;
+          | wapas VAL ;
+          | likho EXP ;
+          | padho id ;
+          | BLOCK
+
+DECL     -> [ num ] | = EXP | eps
+IDREST   -> AOP EXP | [ EXP ] = EXP | ( ARGS ) | ++ | --
+AOP      -> = | += | -=
+STEP     -> ++ | -- | AOP EXP
+VAL      -> EXP | eps
+
+IF       -> agar ( CON ) BLOCK ELSE
+ELSE     -> warna ELSEBODY | eps
+ELSEBODY -> BLOCK | IF
+WHILE    -> jabtak ( CON ) BLOCK
+DO       -> karo BLOCK jabtak ( CON ) ;
+FOR      -> liye ( id = EXP ; CON ; id STEP ) BLOCK
+
+CON      -> CMP CON'
+CON'     -> aur CMP CON' | ya CMP CON' | eps
+CMP      -> nahi CMP | EXP CMP'
+CMP'     -> OPR EXP | eps
+OPR      -> < | > | <= | >= | == | !=
+
+EXP      -> T EXP'
+EXP'     -> + T EXP' | - T EXP' | eps
+T        -> F T'
+T'       -> * F T' | / F T' | % F T' | eps
+F        -> id F' | num | str | chr | sach | jhoot | ( EXP ) | - F
+F'       -> ( ARGS ) | [ EXP ] | eps
+ARGS     -> EXP ARGS' | eps
+ARGS'    -> , EXP ARGS' | eps
