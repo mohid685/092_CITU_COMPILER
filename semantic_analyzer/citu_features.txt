@@ -1,0 +1,40 @@
+# do-while, arrays, print/read, compound assign, inc/dec, aur/ya/nahi
+Program
+  FuncDecl name=main type=void
+    Block
+      VarDecl name=arr type=int array=yes
+        IntLit value=5
+      VarDecl name=i type=int
+        IntLit value=0
+      DoWhile
+        Block
+          Assign op=+=
+            Identifier name=i
+            IntLit value=1
+        BinaryOp op=<
+          Identifier name=i
+          IntLit value=5
+      Assign
+        Index
+          Identifier name=arr
+          IntLit value=0
+        IntLit value=10
+      If
+        BinaryOp op=aur
+          BinaryOp op=<
+            Identifier name=i
+            IntLit value=10
+          UnaryOp op=nahi
+            BoolLit value=jhoot
+        Block
+          Print
+            Index
+              Identifier name=arr
+              IntLit value=0
+      IncDec op=++
+        Identifier name=i
+      VarDecl name=g type=char
+      Read
+        Identifier name=g
+      Print
+        Identifier name=g

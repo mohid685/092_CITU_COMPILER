@@ -1,0 +1,46 @@
+=== Semantic Analysis Report ===
+Input file: citu_features.txt
+
+--- Annotated AST ---
+Program   [line 2]   : void   // program
+  FuncDecl name=main type=void   [line 3]   : void   // function () -> void
+    Block   [line 4]   : void   // block
+      VarDecl array=yes name=arr type=int   [line 5]   : int   // local variable (scope level 1) (array)
+        IntLit value=5   [line 6]   : -
+      VarDecl name=i type=int   [line 7]   : int   // local variable (scope level 1)
+        IntLit value=0   [line 8]   : int   // literal
+      DoWhile   [line 9]   : void   // do-while loop
+        Block   [line 10]   : void   // block
+          Assign op=+=   [line 11]   : int   // compound assignment (+=)
+            Identifier name=i   [line 12]   : int   // variable 'i' (declared line 7, scope level 1)
+            IntLit value=1   [line 13]   : int   // literal
+        BinaryOp op=<   [line 14]   : bool   // operator <
+          Identifier name=i   [line 15]   : int   // variable 'i' (declared line 7, scope level 1)
+          IntLit value=5   [line 16]   : int   // literal
+      Assign   [line 17]   : int   // assignment
+        Index   [line 18]   : int   // array index
+          Identifier name=arr   [line 19]   : int   // array 'arr' (declared line 5)
+          IntLit value=0   [line 20]   : int   // literal
+        IntLit value=10   [line 21]   : int   // literal
+      If   [line 22]   : void   // if statement
+        BinaryOp op=aur   [line 23]   : bool   // operator aur
+          BinaryOp op=<   [line 24]   : bool   // operator <
+            Identifier name=i   [line 25]   : int   // variable 'i' (declared line 7, scope level 1)
+            IntLit value=10   [line 26]   : int   // literal
+          UnaryOp op=nahi   [line 27]   : bool   // operator nahi
+            BoolLit value=jhoot   [line 28]   : bool   // literal
+        Block   [line 29]   : void   // block
+          Print   [line 30]   : void   // print statement
+            Index   [line 31]   : int   // array index
+              Identifier name=arr   [line 32]   : int   // array 'arr' (declared line 5)
+              IntLit value=0   [line 33]   : int   // literal
+      IncDec op=++   [line 34]   : int   // operator ++
+        Identifier name=i   [line 35]   : int   // variable 'i' (declared line 7, scope level 1)
+      VarDecl name=g type=char   [line 36]   : char   // local variable (scope level 1)
+      Read   [line 37]   : void   // read statement
+        Identifier name=g   [line 38]   : char   // read target (declared line 36)
+      Print   [line 39]   : void   // print statement
+        Identifier name=g   [line 40]   : char   // variable 'g' (declared line 36, scope level 1)
+
+--- Result ---
+no semantic errors
