@@ -11,25 +11,28 @@ int readTokens(const string& path) {
 
     tokens.clear();
 
-    string type, lexeme;
+    string type, lexeme, lineStr;
 
     while (file >> type) {
         if (type.compare(0, 3, "---") == 0)
             continue;
 
         if (type == "TOKEN_TYPE") {
-            file >> lexeme;
+            file >> lexeme >> lineStr;   // consume header's "LEXEME" and "LINE" words
             continue;
         }
 
         if (!(file >> lexeme))
             return fail("FILE", "token type '" + type + "' at position " + to_string(tokens.size() + 1) + " has no lexeme");
 
+        if (!(file >> lineStr))
+            return fail("FILE", "token '" + lexeme + "' at position " + to_string(tokens.size() + 1) + " has no line number");
+
         Token t;
 
         t.type   = type;
         t.lexeme = lexeme;
-        t.line   = 0;
+        t.line   = stoi(lineStr);
         t.term   = -1;
 
         tokens.push_back(t);

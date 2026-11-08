@@ -5,6 +5,7 @@ khatam
 
 shuru
     int total = 0 ;
+    int i ;
     liye ( i = 0 ; i < 5 ; i = i + 1 )
     shuru
         agar ( i == 2 )

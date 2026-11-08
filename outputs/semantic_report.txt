@@ -1,0 +1,16 @@
+--- Annotated AST ---
+Program   [line 1]   : void   // program
+  Block   [line 1]   : void   // block
+    VarDecl name=x type=int   [line 2]   : int   // local variable (scope level 1)
+    Assign op==   [line 3]   : <error>   // ERROR: type mismatch in assignment
+      Identifier name=x   [line 3]   : int   // variable 'x' (declared line 2, scope level 1)
+      StringLit value="hello"   [line 3]   : string   // literal
+    Print   [line 4]   : void   // print statement
+      Identifier name=y   [line 4]   : <error>   // ERROR: undeclared
+    Continue   [line 5]   : void   // continue
+
+--- Result ---
+Semantic error (line 3): cannot assign string to 'x' of type int
+Semantic error (line 4): use of undeclared identifier 'y'
+Semantic error (line 5): 'Continue' used outside of a loop
+3 error(s) found.

@@ -536,7 +536,7 @@ void Lexer::dumpToFile(const string& outputFilename) const {
         return;
     }
 
-    out << "TOKEN_TYPE          LEXEME\n";
+    out << "TOKEN_TYPE          LEXEME              LINE\n";
     out << "--------------------------------\n";
 
     for (const auto& tok : tokens) {
@@ -544,7 +544,7 @@ void Lexer::dumpToFile(const string& outputFilename) const {
             out << "ERROR                " << tok.lexeme
                 << "  (line " << tok.line << ", char " << tok.charIndex << ")\n";
         } else {
-            out << tokenTypeToString(tok.type) << "\t\t" << tok.lexeme << "\n";
+            out << tokenTypeToString(tok.type) << "\t\t" << tok.lexeme << "\t" << tok.line << "\n";
         }
     }
 

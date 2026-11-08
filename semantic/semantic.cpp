@@ -105,7 +105,7 @@ int SymbolTable::depth() const {
     return static_cast<int>(scopes_.size()) - 1;
 }
 
-bool SymbolTable::declare(const Symbol& sym) {
+bool SymbolTable::declare(const SemSymbol& sym) {
     bool result;
     auto& current = scopes_.back();
 
@@ -113,7 +113,7 @@ bool SymbolTable::declare(const Symbol& sym) {
         result = false;
     } 
     else {
-        Symbol copy = sym;
+        SemSymbol copy = sym;
         copy.scopeLvl = depth();
         current[copy.name] = copy;
         result = true;
@@ -122,8 +122,8 @@ bool SymbolTable::declare(const Symbol& sym) {
     return result;
 }
 
-const Symbol* SymbolTable::lookup(const string& name) const {
-    const Symbol* result = nullptr;
+const SemSymbol* SymbolTable::lookup(const string& name) const {
+    const SemSymbol* result = nullptr;
 
     for (int i = static_cast<int>(scopes_.size()) - 1; i >= 0; i--) {
         auto it = scopes_[i].find(name);
@@ -137,8 +137,8 @@ const Symbol* SymbolTable::lookup(const string& name) const {
     return result;
 }
 
-const Symbol* SymbolTable::lookupCurrent(const string& name) const {
-    const Symbol* result = nullptr;
+const SemSymbol* SymbolTable::lookupCurrent(const string& name) const {
+    const SemSymbol* result = nullptr;
     auto it = scopes_.back().find(name);
 
     if (it != scopes_.back().end()) {
@@ -257,7 +257,7 @@ void SemanticAnalyzer::registerFunction(Node* n) {
             error(n, "unknown return type '" + n->attr("type") + "' for function '" + name + "'");
         }
 
-        Symbol sym;
+        SemSymbol sym;
         sym.name = name;
         sym.kind = SymbolKind::Function;
         sym.type = ret;
@@ -282,7 +282,7 @@ void SemanticAnalyzer::registerFunction(Node* n) {
         sig += ")";
 
         if (!symbols_.declare(sym)) {
-            const Symbol* prev = symbols_.lookupCurrent(name);
+            const SemSymbol* prev = symbols_.lookupCurrent(name);
             error(n, "redeclaration of '" + name + "' (first declared at line " + to_string(prev->decLine) + ")");
             annotate(n, ret, "ERROR: redeclaration");
         } 
@@ -314,7 +314,7 @@ void SemanticAnalyzer::visitFuncDecl(Node* n) {
                 pt = Type::Error;
             }
 
-            Symbol p;
+            SemSymbol p;
             p.name = c->attr("name");
             p.kind = SymbolKind::Parameter;
             p.type = pt;
@@ -385,7 +385,7 @@ void SemanticAnalyzer::visitVarDecl(Node* n) {
         }
     }
 
-    Symbol sym;
+    SemSymbol sym;
     sym.name = name;
     sym.kind = SymbolKind::Variable;
     sym.type = declared;
@@ -393,7 +393,7 @@ void SemanticAnalyzer::visitVarDecl(Node* n) {
     sym.isArray = isArray;
 
     if (!symbols_.declare(sym)) {
-        const Symbol* prev = symbols_.lookupCurrent(name);
+        const SemSymbol* prev = symbols_.lookupCurrent(name);
         error(n, "redeclaration of '" + name + "' (first declared at line " + to_string(prev->decLine) + ")");
         annotate(n, declared, "ERROR: redeclaration");
     } 
@@ -659,7 +659,7 @@ void SemanticAnalyzer::visitRead(Node* n) {
     } 
     else {
         string name = target->attr("name");
-        const Symbol* sym = symbols_.lookup(name);
+        const SemSymbol* sym = symbols_.lookup(name);
 
         if (sym == nullptr) {
             error(target, "use of undeclared identifier '" + name + "'");
@@ -747,7 +747,7 @@ Type SemanticAnalyzer::visitLiteral(Node* n) {
 
 Type SemanticAnalyzer::visitIdentifier(Node* n) {
     string name = n->attr("name");
-    const Symbol* sym = symbols_.lookup(name);
+    const SemSymbol* sym = symbols_.lookup(name);
     Type result;
 
     if (sym == nullptr) {
@@ -802,7 +802,7 @@ Type SemanticAnalyzer::visitIndex(Node* n) {
         } 
         else {
             string name = target->attr("name");
-            const Symbol* sym = symbols_.lookup(name);
+            const SemSymbol* sym = symbols_.lookup(name);
             Type idxType = visitExpr(idx);
 
             if (idxType != Type::Int && idxType != Type::Error) {
@@ -1104,7 +1104,7 @@ Type SemanticAnalyzer::visitCall(Node* n) {
         argTypes.push_back(visitExpr(c.get()));
     }
 
-    const Symbol* sym = symbols_.lookup(name);
+    const SemSymbol* sym = symbols_.lookup(name);
     Type result;
 
     if (sym == nullptr) {

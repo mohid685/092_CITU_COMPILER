@@ -28,7 +28,7 @@ enum class SymbolKind{
     Function
 };
 
-struct Symbol{
+struct SemSymbol{
 
     string name;
     SymbolKind kind = SymbolKind::Variable;
@@ -50,14 +50,14 @@ public:
     void exitScope();
     int depth() const;
 
-    bool declare(const Symbol& sym);
-    const Symbol* lookup(const string& name) const;
-    const Symbol* lookupCurrent(const string& name) const;
+    bool declare(const SemSymbol& sym);
+    const SemSymbol* lookup(const string& name) const;
+    const SemSymbol* lookupCurrent(const string& name) const;
 
 
 private:
 
-    vector<unordered_map<string,Symbol>> scopes_;
+    vector<unordered_map<string,SemSymbol>> scopes_;
 };
 
 struct SemanticError{
