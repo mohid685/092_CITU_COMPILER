@@ -3,12 +3,11 @@ shuru
     int i = 0 ;
     arr [ 0 ] = - 10 ;
 
-    karo
+    jabtak ( i < 5 )
     shuru
         arr [ i ] = i * 2 ;
         i ++ ;
     khatam
-    jabtak ( i < 5 ) ;
 
     i = 0 ;
     jabtak ( i < 5 aur arr [ i ] < 100 )

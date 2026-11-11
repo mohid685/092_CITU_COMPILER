@@ -431,9 +431,9 @@ void SemanticAnalyzer::visitStmt(Node* n) {
         else if (k == "While") {
             visitWhile(n);
         } 
-        else if (k == "DoWhile") {
-            visitDoWhile(n);
-        } 
+        // else if (k == "DoWhile") {
+        //     visitDoWhile(n);
+        // } 
         else if (k == "For") {
             visitFor(n);
         } 
@@ -522,20 +522,20 @@ void SemanticAnalyzer::visitWhile(Node* n) {
     }
 }
 
-void SemanticAnalyzer::visitDoWhile(Node* n) {
-    annotate(n, Type::Void, "do-while loop");
+// void SemanticAnalyzer::visitDoWhile(Node* n) {
+//     annotate(n, Type::Void, "do-while loop");
 
-    if (n->children.size() != 2) {
-        error(n, "'DoWhile' needs a body and a condition");
-    } 
-    else {
-        loopDepth_++;
-        visitStmt(n->child(0));
-        loopDepth_--;
+//     if (n->children.size() != 2) {
+//         error(n, "'DoWhile' needs a body and a condition");
+//     } 
+//     else {
+//         loopDepth_++;
+//         visitStmt(n->child(0));
+//         loopDepth_--;
 
-        checkCondition(n->child(1), "do-while");
-    }
-}
+//         checkCondition(n->child(1), "do-while");
+//     }
+// }
 
 void SemanticAnalyzer::visitFor(Node* n) {
     annotate(n, Type::Void, "for loop");

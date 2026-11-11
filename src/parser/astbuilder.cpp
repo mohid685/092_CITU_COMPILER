@@ -404,21 +404,21 @@ unique_ptr<Node> parseWhile() {
 }
 
 // DO -> karo BLOCK jabtak ( CON ) ;
-unique_ptr<Node> parseDo() {
-    int line = curLine();
-    expectTerm("karo");
-    auto body = parseBlock();
-    expectTerm("jabtak");
-    expectTerm("(");
-    auto cond = parseCon();
-    expectTerm(")");
-    expectTerm(";");
+// unique_ptr<Node> parseDo() {
+//     int line = curLine();
+//     expectTerm("karo");
+//     auto body = parseBlock();
+//     expectTerm("jabtak");
+//     expectTerm("(");
+//     auto cond = parseCon();
+//     expectTerm(")");
+//     expectTerm(";");
 
-    auto n = makeNode("DoWhile", line);
-    n->children.push_back(std::move(body));
-    n->children.push_back(std::move(cond));
-    return n;
-}
+//     auto n = makeNode("DoWhile", line);
+//     n->children.push_back(std::move(body));
+//     n->children.push_back(std::move(cond));
+//     return n;
+// }
 
 // FOR -> liye ( id = EXP ; CON ; id STEP ) BLOCK
 unique_ptr<Node> parseFor() {
@@ -492,7 +492,7 @@ unique_ptr<Node> parseStmt() {
 
     if (at("agar"))   return parseIf();
     if (at("jabtak")) return parseWhile();
-    if (at("karo"))   return parseDo();
+    // if (at("karo"))   return parseDo();
     if (at("liye"))   return parseFor();
 
     if (at("nikalo")) { advance(); expectTerm(";"); return makeNode("Break", line); }

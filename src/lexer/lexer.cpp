@@ -5,8 +5,8 @@
 
 regex Lexer::identifierShapeRegex("^[A-Za-z_][A-Za-z0-9_]*$");
 regex Lexer::keywordRegex(
-    "^(shuru|khatam|agar|warna|jabtak|karo|liye|nikalo|jari|wapas|likho|padho|"
-    "kaam|aur|ya|nahi|sach|jhoot|int|float|char|bool|void)$"
+    "^(shuru|khatam|agar|warna|jabtak|liye|nikalo|jari|wapas|likho|padho|"
+    "kaam|aur|ya|nahi|sach|jhoot|int|float|char|bool|void|dhacha)$"
 );
 regex Lexer::hexRegex("^0[xX][0-9A-Fa-f]+$");
 regex Lexer::octalRegex("^0[0-7]+$");

@@ -96,7 +96,7 @@ private:
     void visitBlock(Node* n, bool newScope = true);
     void visitIf(Node* n);
     void visitWhile(Node* n);
-    void visitDoWhile(Node* n);            // CITU: karo BLOCK jabtak ( CON ) ;
+    // void visitDoWhile(Node* n);            // CITU: karo BLOCK jabtak ( CON ) ;
     void visitFor(Node* n);
     void visitReturn(Node* n);
     void visitBreakContinue(Node* n);
