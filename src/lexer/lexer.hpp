@@ -39,6 +39,9 @@ public:
     void tokenize();
 
     void dumpToFile(const string& outputFilename) const;
+    
+    void dumpBinary(const string& outputFilename) const;
+
 
     bool hasErrors() const;
 

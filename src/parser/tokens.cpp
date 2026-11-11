@@ -1,38 +1,54 @@
 #include "common.h"
+#include <cstdint>
 
 vector<Token> tokens;
 vector<int> input;
 
+static const char* TYPE_NAMES[9] = {
+    "KEYWORD", "IDENTIFIER", "OPERATOR", "CONSTANT", "STRING_LITERAL",
+    "CHAR_LITERAL", "PUNCTUATOR", "PREPROCESSOR", "ERROR"
+};
+
 int readTokens(const string& path) {
-    ifstream file(path.c_str());
+    ifstream file(path.c_str(), ios::binary);
 
     if (!file)
-        return fail("FILE", "cannot open token file '" + path + "'");
+        return fail("FILE", "cannot open token stream '" + path + "'");
+
+    char magic[4];
+    file.read(magic, 4);
+
+    if (!file || string(magic, 4) != "CTOK")
+        return fail("FILE", "'" + path + "' is not a valid CTOK token stream");
+
+    uint16_t version = 0;
+    file.read(reinterpret_cast<char*>(&version), sizeof(version));
+
+    uint32_t count = 0;
+    file.read(reinterpret_cast<char*>(&count), sizeof(count));
 
     tokens.clear();
 
-    string type, lexeme, lineStr;
+    for (uint32_t i = 0; i < count; i++) {
+        uint8_t code = 0;
+        file.read(reinterpret_cast<char*>(&code), sizeof(code));
 
-    while (file >> type) {
-        if (type.compare(0, 3, "---") == 0)
-            continue;
+        uint32_t line = 0;
+        file.read(reinterpret_cast<char*>(&line), sizeof(line));
 
-        if (type == "TOKEN_TYPE") {
-            file >> lexeme >> lineStr;   // consume header's "LEXEME" and "LINE" words
-            continue;
-        }
+        uint16_t len = 0;
+        file.read(reinterpret_cast<char*>(&len), sizeof(len));
 
-        if (!(file >> lexeme))
-            return fail("FILE", "token type '" + type + "' at position " + to_string(tokens.size() + 1) + " has no lexeme");
+        string lexeme(len, '\0');
+        if (len > 0) file.read(&lexeme[0], len);
 
-        if (!(file >> lineStr))
-            return fail("FILE", "token '" + lexeme + "' at position " + to_string(tokens.size() + 1) + " has no line number");
+        if (!file)
+            return fail("FILE", "CTOK stream '" + path + "' truncated at token #" + to_string(i + 1));
 
         Token t;
-
-        t.type   = type;
+        t.type   = (code < 9) ? TYPE_NAMES[code] : "UNKNOWN";
         t.lexeme = lexeme;
-        t.line   = stoi(lineStr);
+        t.line   = static_cast<int>(line);
         t.term   = -1;
 
         tokens.push_back(t);

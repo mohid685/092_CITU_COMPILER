@@ -47,6 +47,15 @@ unique_ptr<Node> makeNode(const string& kind, int line) {
     return n;
 }
 
+unique_ptr<Node> makeMember(const string& name, int line, const string& field) {
+    auto id = makeNode("Identifier", line);
+    id->attrs["name"] = name;
+    auto m = makeNode("Member", line);
+    m->attrs["field"] = field;
+    m->children.push_back(std::move(id));
+    return m;
+}
+
 bool isTypeStart() {
     return at("int") || at("float") || at("char") || at("bool") || at("void");
 }
@@ -54,7 +63,7 @@ bool isTypeStart() {
 bool isStmtStart() {
     return at("id") || isTypeStart() || at("shuru") || at("nikalo") || at("jari") ||
            at("wapas") || at("likho") || at("padho") || at("agar") || at("jabtak") ||
-           at("karo") || at("liye");
+           at("karo") || at("liye") || at("dhacha");
 }
 
 bool isExprStart() {
@@ -95,6 +104,12 @@ unique_ptr<Node> parseF() {
     if (at("id")) {
         string name = curLexeme();
         advance();
+
+        if (at(".")) {
+            advance();
+            string field = expectTerm("id");
+            return makeMember(name, line, field);
+        }
 
         if (at("(")) {
             advance();
@@ -291,6 +306,18 @@ void parseDecl(bool& isArray, unique_ptr<Node>& outArraySize, unique_ptr<Node>& 
 // IDREST -> AOP EXP | [ EXP ] = EXP | ( ARGS ) | ++ | --
 unique_ptr<Node> parseIdRest(const string& name, int line) {
 
+    if (at(".")) {
+        advance();
+        string field = expectTerm("id");
+        string op = parseAop();
+        auto value = parseExp();
+        auto assign = makeNode("Assign", line);
+        assign->attrs["op"] = op;
+        assign->children.push_back(makeMember(name, line, field));
+        assign->children.push_back(std::move(value));
+        return assign;
+    }
+
     if (at("[")) {
         advance();
         auto idxExpr = parseExp();
@@ -456,6 +483,42 @@ unique_ptr<Node> parseFor() {
     return n;
 }
 
+// STRUCTSTMT -> dhacha id STRUCTREST
+unique_ptr<Node> parseStructStmt() {
+
+    int line = curLine();
+    expectTerm("dhacha");
+    string name = expectTerm("id");
+
+    if (at("shuru")) {
+        advance();
+        auto decl = makeNode("StructDecl", line);
+        decl->attrs["name"] = name;
+        while (isTypeStart()) {
+            int fl = curLine();
+            string ft = parseType();
+            string fn = expectTerm("id");
+            expectTerm(";");
+            auto f = makeNode("Field", fl);
+            f->attrs["name"] = fn;
+            f->attrs["type"] = ft;
+            decl->children.push_back(std::move(f));
+        }
+        expectTerm("khatam");
+        expectTerm(";");
+        return decl;
+    }
+
+    string var = expectTerm("id");
+    expectTerm(";");
+    auto v = makeNode("VarDecl", line);
+    v->attrs["name"] = var;
+    v->attrs["type"] = "struct";
+    v->attrs["struct"] = name;
+    return v;
+
+}
+
 // STMT -> TYPE id DECL ; | id IDREST ; | IF | WHILE | DO | FOR
 //       | nikalo ; | jari ; | wapas VAL ; | likho EXP ; | padho id ; | BLOCK
 unique_ptr<Node> parseStmt() {
@@ -489,6 +552,8 @@ unique_ptr<Node> parseStmt() {
         expectTerm(";");
         return stmt;
     }
+
+    if (at("dhacha")) return parseStructStmt();
 
     if (at("agar"))   return parseIf();
     if (at("jabtak")) return parseWhile();

@@ -2,8 +2,10 @@
 #define SEMANTIC_HPP
 
 #include <iostream>
+#include <map>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "ast.hpp"
@@ -18,6 +20,7 @@ enum class Type{
     Char,
     String,
     Void,
+    Struct,
     Error
 };
 
@@ -37,7 +40,14 @@ struct SemSymbol{
     int scopeLvl = 0;
     vector<Type> paramTypes;
 
-    bool isArray = false;   // CITU: `TYPE id [ num ] ;`
+    bool isArray = false;     // CITU: `TYPE id [ num ] ;`
+    string structName;        // set when type == Type::Struct
+};
+
+struct StructInfo{
+
+    int decLine = 0;
+    vector<pair<string, Type>> fields;
 };
 
 class SymbolTable{
@@ -79,6 +89,7 @@ public:
 private:
 
     SymbolTable symbols_;
+    map<string, StructInfo> structs_;
     vector<SemanticError> errors_;
     Type currentReturnType_ = Type::Void;
     bool insideFunc_ = false;
@@ -91,6 +102,7 @@ private:
     void registerFunction(Node* n);       
     void visitFuncDecl(Node* n);           
     void visitVarDecl(Node* n);
+    void visitStructDecl(Node* n);         // CITU: dhacha id shuru FIELDS khatam ;
 
     void visitStmt(Node* n);               
     void visitBlock(Node* n, bool newScope = true);
@@ -113,6 +125,7 @@ private:
     Type visitCall(Node* n);
     Type visitIndex(Node* n);              // CITU: id [ EXP ]
     Type visitIncDec(Node* n);             // CITU: id ++ | id --
+    Type visitMember(Node* n);             // CITU: id . id
 
     void checkCondition(Node* cond, const std::string& what);
 

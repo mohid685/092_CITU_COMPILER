@@ -17,6 +17,7 @@
 # nahi = not
 # sach = true
 # jhoot = false
+# dhacha = struct
 
 PRG -> ITEM PRG | eps
 ITEM -> FUNC | STMT
@@ -26,9 +27,11 @@ PARAMS' -> , TYPE id PARAMS' | eps
 TYPE -> int | float | char | bool | void
 BLOCK -> shuru STMTS khatam
 STMTS -> STMT STMTS | eps
-STMT -> TYPE id DECL ; | id IDREST ; | IF | WHILE | FOR | nikalo ; | jari ; | wapas VAL ; | likho EXP ; | padho id ; | BLOCK
+STMT -> TYPE id DECL ; | id IDREST ; | IF | WHILE | FOR | nikalo ; | jari ; | wapas VAL ; | likho EXP ; | padho id ; | BLOCK | dhacha id STRUCTREST
+STRUCTREST -> shuru FIELDS khatam ; | id ;
+FIELDS -> TYPE id ; FIELDS | eps
 DECL -> [ num ] | = EXP | eps
-IDREST -> AOP EXP | [ EXP ] = EXP | ( ARGS ) | ++ | --
+IDREST -> AOP EXP | [ EXP ] = EXP | ( ARGS ) | ++ | -- | . id AOP EXP
 AOP -> = | += | -=
 STEP -> ++ | -- | AOP EXP
 VAL -> EXP | eps
@@ -47,6 +50,6 @@ EXP' -> + T EXP' | - T EXP' | eps
 T -> F T'
 T' -> * F T' | / F T' | % F T' | eps
 F -> id F' | num | str | chr | sach | jhoot | ( EXP ) | - F
-F' -> ( ARGS ) | [ EXP ] | eps
+F' -> ( ARGS ) | [ EXP ] | . id | eps
 ARGS -> EXP ARGS' | eps
 ARGS' -> , EXP ARGS' | eps

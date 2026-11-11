@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 #include <stdexcept>
+#include <cstdint>
 
 using namespace std;
 
@@ -216,6 +217,103 @@ inline void printRaw(const Node* n, int depth = 0, ostream& os = cout) {
     for (const auto& c : n->children){
         printRaw(c.get(), depth + 1, os);
     }
+}
+
+namespace ast_bin {
+
+inline void writeU16(ostream& out, uint16_t v) { out.write(reinterpret_cast<const char*>(&v), sizeof(v)); }
+inline void writeU32(ostream& out, uint32_t v) { out.write(reinterpret_cast<const char*>(&v), sizeof(v)); }
+inline void writeI32(ostream& out, int32_t v)  { out.write(reinterpret_cast<const char*>(&v), sizeof(v)); }
+
+inline void writeStr(ostream& out, const string& s) {
+    writeU16(out, static_cast<uint16_t>(s.size()));
+    out.write(s.data(), s.size());
+}
+
+inline uint16_t readU16(istream& in) { uint16_t v = 0; in.read(reinterpret_cast<char*>(&v), sizeof(v)); return v; }
+inline uint32_t readU32(istream& in) { uint32_t v = 0; in.read(reinterpret_cast<char*>(&v), sizeof(v)); return v; }
+inline int32_t  readI32(istream& in) { int32_t v = 0; in.read(reinterpret_cast<char*>(&v), sizeof(v)); return v; }
+
+inline string readStr(istream& in) {
+    uint16_t len = readU16(in);
+    string s(len, '\0');
+    if (len > 0) in.read(&s[0], len);
+    return s;
+}
+
+inline void writeNode(ostream& out, const Node* n) {
+    writeStr(out, n->kind);
+
+    writeU16(out, static_cast<uint16_t>(n->attrs.size()));
+    for (const auto& kv : n->attrs) {
+        writeStr(out, kv.first);
+        writeStr(out, kv.second);
+    }
+
+    writeI32(out, n->line);
+    writeStr(out, n->type);
+    writeStr(out, n->note);
+
+    writeU32(out, static_cast<uint32_t>(n->children.size()));
+    for (const auto& c : n->children)
+        writeNode(out, c.get());
+}
+
+inline unique_ptr<Node> readNode(istream& in) {
+    auto n = make_unique<Node>();
+
+    n->kind = readStr(in);
+
+    uint16_t attrCount = readU16(in);
+    for (uint16_t i = 0; i < attrCount; i++) {
+        string key = readStr(in);
+        string val = readStr(in);
+        n->attrs[key] = val;
+    }
+
+    n->line = readI32(in);
+    n->type = readStr(in);
+    n->note = readStr(in);
+
+    uint32_t childCount = readU32(in);
+    for (uint32_t i = 0; i < childCount; i++) {
+        auto child = readNode(in);
+        child->parent_ptr = n.get();
+        n->children.push_back(std::move(child));
+    }
+
+    return n;
+}
+
+} // namespace ast_bin
+
+inline void dumpASTBinary(const string& path, const Node* root) {
+    ofstream out(path, ios::binary);
+    if (!out.is_open())
+        throw runtime_error("cannot open CAST output file: " + path);
+
+    out.write("CAST", 4);
+    uint16_t version = 1;
+    out.write(reinterpret_cast<const char*>(&version), sizeof(version));
+
+    ast_bin::writeNode(out, root);
+    out.close();
+}
+
+inline unique_ptr<Node> loadASTBinary(const string& path) {
+    ifstream in(path, ios::binary);
+    if (!in.is_open())
+        throw runtime_error("cannot open CAST input file: " + path);
+
+    char magic[4];
+    in.read(magic, 4);
+    if (!in || string(magic, 4) != "CAST")
+        throw runtime_error("'" + path + "' is not a valid CAST AST file");
+
+    uint16_t version = 0;
+    in.read(reinterpret_cast<char*>(&version), sizeof(version));
+
+    return ast_bin::readNode(in);
 }
 
 #endif

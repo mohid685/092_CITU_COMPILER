@@ -5,22 +5,25 @@ string typeToString(Type t) {
 
     if (t == Type::Int) {
         result = "int";
-    } 
+    }
     else if (t == Type::Float) {
         result = "float";
-    } 
+    }
     else if (t == Type::Bool) {
         result = "bool";
-    } 
+    }
     else if (t == Type::Char) {
         result = "char";
-    } 
+    }
     else if (t == Type::String) {
         result = "string";
-    } 
+    }
     else if (t == Type::Void) {
         result = "void";
-    } 
+    }
+    else if (t == Type::Struct) {
+        result = "struct";
+    }
     else {
         result = "<error>";
     }
@@ -33,22 +36,22 @@ Type stringToType(const string& s) {
 
     if (s == "int") {
         result = Type::Int;
-    } 
+    }
     else if (s == "float") {
         result = Type::Float;
-    } 
+    }
     else if (s == "bool") {
         result = Type::Bool;
-    } 
+    }
     else if (s == "char") {
         result = Type::Char;
-    } 
+    }
     else if (s == "string") {
         result = Type::String;
-    } 
+    }
     else if (s == "void") {
         result = Type::Void;
-    } 
+    }
     else {
         result = Type::Error;
     }
@@ -65,13 +68,13 @@ bool isAssignable(Type target, Type src) {
 
     if (target == Type::Error || src == Type::Error) {
         result = true;
-    } 
+    }
     else if (target == src) {
         result = true;
-    } 
+    }
     else if (target == Type::Float && src == Type::Int) {
         result = true;
-    } 
+    }
     else {
         result = false;
     }
@@ -111,7 +114,7 @@ bool SymbolTable::declare(const SemSymbol& sym) {
 
     if (current.find(sym.name) != current.end()) {
         result = false;
-    } 
+    }
     else {
         SemSymbol copy = sym;
         copy.scopeLvl = depth();
@@ -153,10 +156,10 @@ static bool alwaysReturns(const Node* n) {
 
     if (n == nullptr) {
         result = false;
-    } 
+    }
     else if (n->kind == "Return") {
         result = true;
-    } 
+    }
     else if (n->kind == "Block") {
         result = false;
 
@@ -166,16 +169,33 @@ static bool alwaysReturns(const Node* n) {
                 break;
             }
         }
-    } 
+    }
     else if (n->kind == "If") {
         if (n->children.size() == 3) {
             result = alwaysReturns(n->child(1)) && alwaysReturns(n->child(2));
         } else {
             result = false;
         }
-    } 
+    }
     else {
         result = false;
+    }
+
+    return result;
+}
+
+// Printable name of an assignment target: "x", or "p.x" for a member access.
+static string targetName(const Node* t) {
+    string result;
+
+    if (t == nullptr) {
+        result = "";
+    }
+    else if (t->kind == "Member" && t->child(0) != nullptr) {
+        result = t->child(0)->attr("name") + "." + t->attr("field");
+    }
+    else {
+        result = t->attr("name");
     }
 
     return result;
@@ -210,6 +230,7 @@ void SemanticAnalyzer::annotate(Node* n, Type t, const string& note) {
 
 void SemanticAnalyzer::analyze(Node* root) {
     errors_.clear();
+    structs_.clear();
     currentReturnType_ = Type::Void;
     insideFunc_ = false;
     loopDepth_ = 0;
@@ -218,7 +239,7 @@ void SemanticAnalyzer::analyze(Node* root) {
         if (root->kind != "Program") {
             error(root, "root node must be 'Program', found '" + root->kind + "'");
             annotate(root, Type::Error, "ERROR: bad root");
-        } 
+        }
         else {
             visitProgram(root);
         }
@@ -237,7 +258,7 @@ void SemanticAnalyzer::visitProgram(Node* n) {
     for (auto& c : n->children) {
         if (c->kind == "FuncDecl") {
             visitFuncDecl(c.get());
-        } 
+        }
         else {
             visitStmt(c.get());
         }
@@ -251,7 +272,7 @@ void SemanticAnalyzer::registerFunction(Node* n) {
     if (name.empty()) {
         error(n, "function declaration without a name");
         annotate(n, Type::Error, "ERROR: unnamed function");
-    } 
+    }
     else {
         if (ret == Type::Error) {
             error(n, "unknown return type '" + n->attr("type") + "' for function '" + name + "'");
@@ -285,7 +306,7 @@ void SemanticAnalyzer::registerFunction(Node* n) {
             const SemSymbol* prev = symbols_.lookupCurrent(name);
             error(n, "redeclaration of '" + name + "' (first declared at line " + to_string(prev->decLine) + ")");
             annotate(n, ret, "ERROR: redeclaration");
-        } 
+        }
         else {
             annotate(n, ret, "function " + sig + " -> " + typeToString(ret));
         }
@@ -308,7 +329,7 @@ void SemanticAnalyzer::visitFuncDecl(Node* n) {
 
             if (pt == Type::Error) {
                 error(c.get(), "unknown type '" + c->attr("type") + "' for parameter '" + c->attr("name") + "'");
-            } 
+            }
             else if (pt == Type::Void) {
                 error(c.get(), "parameter '" + c->attr("name") + "' cannot be void");
                 pt = Type::Error;
@@ -323,7 +344,7 @@ void SemanticAnalyzer::visitFuncDecl(Node* n) {
             if (!symbols_.declare(p)) {
                 error(c.get(), "duplicate parameter '" + p.name + "'");
                 annotate(c.get(), pt, "ERROR: duplicate parameter");
-            } 
+            }
             else {
                 annotate(c.get(), pt, "parameter");
             }
@@ -340,7 +361,7 @@ void SemanticAnalyzer::visitFuncDecl(Node* n) {
 
     if (body == nullptr) {
         error(n, "function '" + name + "' has no body");
-    } 
+    }
     else {
         visitBlock(body, false);
 
@@ -353,18 +374,88 @@ void SemanticAnalyzer::visitFuncDecl(Node* n) {
     insideFunc_ = false;
 }
 
+void SemanticAnalyzer::visitStructDecl(Node* n) {
+    string name = n->attr("name");
+    StructInfo info;
+    info.decLine = n->line;
+
+    bool dup = false;
+
+    if (name.empty()) {
+        error(n, "struct declaration without a name");
+        annotate(n, Type::Error, "ERROR: unnamed struct");
+        dup = true;     // do not register
+    }
+    else if (structs_.find(name) != structs_.end()) {
+        error(n, "redeclaration of struct '" + name + "' (first declared at line " + to_string(structs_[name].decLine) + ")");
+        annotate(n, Type::Error, "ERROR: redeclaration");
+        dup = true;
+    }
+    else {
+        annotate(n, Type::Struct, "struct '" + name + "' (" + to_string(n->children.size()) + " field(s))");
+    }
+
+    for (auto& c : n->children) {
+        string fname = c->attr("name");
+        Type ft = stringToType(c->attr("type"));
+
+        if (ft == Type::Error) {
+            error(c.get(), "unknown type '" + c->attr("type") + "' for field '" + fname + "'");
+        }
+        else if (ft == Type::Void) {
+            error(c.get(), "field '" + fname + "' cannot have type void");
+            ft = Type::Error;
+        }
+
+        bool dupField = false;
+
+        for (const auto& f : info.fields) {
+            if (f.first == fname) {
+                dupField = true;
+                break;
+            }
+        }
+
+        if (dupField) {
+            error(c.get(), "duplicate field '" + fname + "' in struct '" + name + "'");
+            annotate(c.get(), ft, "ERROR: duplicate field");
+        }
+        else {
+            info.fields.push_back({fname, ft});
+            annotate(c.get(), ft, "field of struct '" + name + "'");
+        }
+    }
+
+    if (!dup) {
+        structs_[name] = info;
+    }
+}
+
 void SemanticAnalyzer::visitVarDecl(Node* n) {
     string name = n->attr("name");
-    Type declared = stringToType(n->attr("type"));
+    bool isStruct = (n->attr("type") == "struct");
+    string structName = n->attr("struct");
+    Type declared = isStruct ? Type::Struct : stringToType(n->attr("type"));
     bool isArray = (n->attr("array") == "yes" || n->attr("array") == "true");
 
     if (name.empty()) {
         error(n, "variable declaration without a name");
     }
 
-    if (declared == Type::Error) {
+    if (isStruct) {
+        if (structs_.find(structName) == structs_.end()) {
+            error(n, "unknown struct type '" + structName + "' for variable '" + name + "'");
+            declared = Type::Error;
+        }
+
+        if (isArray) {
+            error(n, "arrays of structs are not supported ('" + name + "')");
+            isArray = false;
+        }
+    }
+    else if (declared == Type::Error) {
         error(n, "unknown type '" + n->attr("type") + "' for variable '" + name + "'");
-    } 
+    }
     else if (declared == Type::Void) {
         error(n, "variable '" + name + "' cannot have type void");
         declared = Type::Error;
@@ -376,11 +467,14 @@ void SemanticAnalyzer::visitVarDecl(Node* n) {
                 error(n->child(0), "array size must be an integer literal");
             }
         }
-    } 
+    }
     else if (n->child(0) != nullptr) {
         Type init = visitExpr(n->child(0));
 
-        if (!isAssignable(declared, init)) {
+        if (isStruct) {
+            error(n, "struct variable '" + name + "' cannot have an initializer");
+        }
+        else if (!isAssignable(declared, init)) {
             error(n, "cannot initialize '" + name + "' of type " + typeToString(declared) + " with a value of type " + typeToString(init));
         }
     }
@@ -391,24 +485,29 @@ void SemanticAnalyzer::visitVarDecl(Node* n) {
     sym.type = declared;
     sym.decLine = n->line;
     sym.isArray = isArray;
+    sym.structName = structName;
 
     if (!symbols_.declare(sym)) {
         const SemSymbol* prev = symbols_.lookupCurrent(name);
         error(n, "redeclaration of '" + name + "' (first declared at line " + to_string(prev->decLine) + ")");
         annotate(n, declared, "ERROR: redeclaration");
-    } 
+    }
     else {
         string scopeNote;
 
         if (symbols_.depth() == 0) {
             scopeNote = "global variable";
-        } 
+        }
         else {
             scopeNote = "local variable (scope level " + to_string(symbols_.depth()) + ")";
         }
 
         if (isArray) {
             scopeNote += " (array)";
+        }
+
+        if (isStruct) {
+            scopeNote += " (struct " + structName + ")";
         }
 
         annotate(n, declared, scopeNote);
@@ -421,43 +520,46 @@ void SemanticAnalyzer::visitStmt(Node* n) {
 
         if (k == "VarDecl") {
             visitVarDecl(n);
-        } 
+        }
+        else if (k == "StructDecl") {
+            visitStructDecl(n);
+        }
         else if (k == "Block") {
             visitBlock(n, true);
-        } 
+        }
         else if (k == "If") {
             visitIf(n);
-        } 
+        }
         else if (k == "While") {
             visitWhile(n);
-        } 
+        }
         // else if (k == "DoWhile") {
         //     visitDoWhile(n);
-        // } 
+        // }
         else if (k == "For") {
             visitFor(n);
-        } 
+        }
         else if (k == "Return") {
             visitReturn(n);
-        } 
+        }
         else if (k == "Break" || k == "Continue") {
             visitBreakContinue(n);
-        } 
+        }
         else if (k == "ExprStmt") {
             visitExprStmt(n);
-        } 
+        }
         else if (k == "Print") {
             visitPrint(n);
-        } 
+        }
         else if (k == "Read") {
             visitRead(n);
-        } 
+        }
         else if (k == "Assign" || k == "Call" || k == "IncDec") {
             visitExpr(n);
-        } 
+        }
         else if (k == "Empty") {
             annotate(n, Type::Void, "empty statement");
-        } 
+        }
         else {
             error(n, "unknown or misplaced statement '" + k + "'");
             annotate(n, Type::Error, "ERROR: unknown statement");
@@ -496,7 +598,7 @@ void SemanticAnalyzer::visitIf(Node* n) {
 
     if (n->children.size() < 2 || n->children.size() > 3) {
         error(n, "'If' needs a condition, a then-branch and an optional else-branch");
-    } 
+    }
     else {
         checkCondition(n->child(0), "if");
         visitStmt(n->child(1));
@@ -512,7 +614,7 @@ void SemanticAnalyzer::visitWhile(Node* n) {
 
     if (n->children.size() != 2) {
         error(n, "'While' needs a condition and a body");
-    } 
+    }
     else {
         checkCondition(n->child(0), "while");
 
@@ -527,7 +629,7 @@ void SemanticAnalyzer::visitWhile(Node* n) {
 
 //     if (n->children.size() != 2) {
 //         error(n, "'DoWhile' needs a body and a condition");
-//     } 
+//     }
 //     else {
 //         loopDepth_++;
 //         visitStmt(n->child(0));
@@ -542,7 +644,7 @@ void SemanticAnalyzer::visitFor(Node* n) {
 
     if (n->children.size() != 4) {
         error(n, "'For' needs init, condition, update and body");
-    } 
+    }
     else {
         symbols_.enterScope();
 
@@ -550,10 +652,10 @@ void SemanticAnalyzer::visitFor(Node* n) {
 
         if (init->kind == "VarDecl") {
             visitVarDecl(init);
-        } 
+        }
         else if (init->kind == "Empty") {
             annotate(init, Type::Void, "empty");
-        } 
+        }
         else {
             visitExpr(init);
         }
@@ -564,7 +666,7 @@ void SemanticAnalyzer::visitFor(Node* n) {
 
         if (update->kind == "Empty") {
             annotate(update, Type::Void, "empty");
-        } 
+        }
         else {
             visitExpr(update);
         }
@@ -581,7 +683,7 @@ void SemanticAnalyzer::visitReturn(Node* n) {
     if (!insideFunc_) {
         error(n, "'return' outside of a function");
         annotate(n, Type::Error, "ERROR: return outside function");
-    } 
+    }
     else {
         Node* value = n->child(0);
 
@@ -591,14 +693,14 @@ void SemanticAnalyzer::visitReturn(Node* n) {
             if (currentReturnType_ != Type::Void && currentReturnType_ != Type::Error) {
                 error(n, "non-void function must return a value of type " + typeToString(currentReturnType_));
             }
-        } 
+        }
         else {
             Type t = visitExpr(value);
             annotate(n, t, "return");
 
             if (currentReturnType_ == Type::Void) {
                 error(n, "void function cannot return a value");
-            } 
+            }
             else if (!isAssignable(currentReturnType_, t)) {
                 error(n, "return type mismatch: expected " + typeToString(currentReturnType_) + ", found " + typeToString(t));
             }
@@ -611,7 +713,7 @@ void SemanticAnalyzer::visitBreakContinue(Node* n) {
 
     if (n->kind == "Break") {
         note = "break";
-    } 
+    }
     else {
         note = "continue";
     }
@@ -628,7 +730,7 @@ void SemanticAnalyzer::visitExprStmt(Node* n) {
 
     if (n->child(0) == nullptr) {
         error(n, "'ExprStmt' needs an expression");
-    } 
+    }
     else {
         visitExpr(n->child(0));
     }
@@ -639,7 +741,7 @@ void SemanticAnalyzer::visitPrint(Node* n) {
 
     if (n->child(0) == nullptr) {
         error(n, "'Print' needs an expression");
-    } 
+    }
     else {
         Type t = visitExpr(n->child(0));
 
@@ -656,7 +758,7 @@ void SemanticAnalyzer::visitRead(Node* n) {
 
     if (target == nullptr || target->kind != "Identifier") {
         error(n, "'padho' requires a variable as its target");
-    } 
+    }
     else {
         string name = target->attr("name");
         const SemSymbol* sym = symbols_.lookup(name);
@@ -664,11 +766,15 @@ void SemanticAnalyzer::visitRead(Node* n) {
         if (sym == nullptr) {
             error(target, "use of undeclared identifier '" + name + "'");
             annotate(target, Type::Error, "ERROR: undeclared");
-        } 
+        }
         else if (sym->kind == SymbolKind::Function) {
             error(target, "'" + name + "' is a function, not a readable variable");
             annotate(target, Type::Error, "ERROR: function used as read target");
-        } 
+        }
+        else if (sym->type == Type::Struct) {
+            error(target, "cannot read into struct variable '" + name + "' as a whole; read into a field instead");
+            annotate(target, Type::Error, "ERROR: struct used as read target");
+        }
         else {
             annotate(target, sym->type, "read target (declared line " + to_string(sym->decLine) + ")");
         }
@@ -680,34 +786,37 @@ Type SemanticAnalyzer::visitExpr(Node* n) {
 
     if (n == nullptr) {
         result = Type::Error;
-    } 
+    }
     else {
         const string& k = n->kind;
 
         if (k == "IntLit" || k == "FloatLit" || k == "BoolLit" || k == "CharLit" || k == "StringLit") {
             result = visitLiteral(n);
-        } 
+        }
         else if (k == "Identifier") {
             result = visitIdentifier(n);
-        } 
+        }
         else if (k == "Assign") {
             result = visitAssign(n);
-        } 
+        }
         else if (k == "BinaryOp") {
             result = visitBinaryOp(n);
-        } 
+        }
         else if (k == "UnaryOp") {
             result = visitUnaryOp(n);
-        } 
+        }
         else if (k == "Call") {
             result = visitCall(n);
-        } 
+        }
         else if (k == "Index") {
             result = visitIndex(n);
-        } 
+        }
+        else if (k == "Member") {
+            result = visitMember(n);
+        }
         else if (k == "IncDec") {
             result = visitIncDec(n);
-        } 
+        }
         else {
             error(n, "'" + k + "' is not a valid expression");
             annotate(n, Type::Error, "ERROR: not an expression");
@@ -724,19 +833,19 @@ Type SemanticAnalyzer::visitLiteral(Node* n) {
 
     if (k == "IntLit") {
         t = Type::Int;
-    } 
+    }
     else if (k == "FloatLit") {
         t = Type::Float;
-    } 
+    }
     else if (k == "BoolLit") {
         t = Type::Bool;
-    } 
+    }
     else if (k == "CharLit") {
         t = Type::Char;
-    } 
+    }
     else if (k == "StringLit") {
         t = Type::String;
-    } 
+    }
     else {
         t = Type::Error;
     }
@@ -754,23 +863,28 @@ Type SemanticAnalyzer::visitIdentifier(Node* n) {
         error(n, "use of undeclared identifier '" + name + "'");
         annotate(n, Type::Error, "ERROR: undeclared");
         result = Type::Error;
-    } 
+    }
     else if (sym->kind == SymbolKind::Function) {
         error(n, "function '" + name + "' cannot be used as a value");
         annotate(n, Type::Error, "ERROR: function used as value");
         result = Type::Error;
-    } 
+    }
+    else if (sym->type == Type::Struct) {
+        error(n, "struct variable '" + name + "' must be accessed through a field (e.g. " + name + ".field)");
+        annotate(n, Type::Error, "ERROR: struct used as value");
+        result = Type::Error;
+    }
     else if (sym->isArray) {
         error(n, "array '" + name + "' must be indexed with '[...]' to be used as a value");
         annotate(n, Type::Error, "ERROR: array used without index");
         result = Type::Error;
-    } 
+    }
     else {
         string kindStr;
 
         if (sym->kind == SymbolKind::Parameter) {
             kindStr = "parameter";
-        } 
+        }
         else {
             kindStr = "variable";
         }
@@ -789,7 +903,7 @@ Type SemanticAnalyzer::visitIndex(Node* n) {
         error(n, "'Index' needs a target and an index expression");
         annotate(n, Type::Error, "ERROR: malformed index");
         result = Type::Error;
-    } 
+    }
     else {
         Node* target = n->child(0);
         Node* idx = n->child(1);
@@ -799,7 +913,7 @@ Type SemanticAnalyzer::visitIndex(Node* n) {
             visitExpr(idx);
             annotate(n, Type::Error, "ERROR: bad index target");
             result = Type::Error;
-        } 
+        }
         else {
             string name = target->attr("name");
             const SemSymbol* sym = symbols_.lookup(name);
@@ -814,17 +928,78 @@ Type SemanticAnalyzer::visitIndex(Node* n) {
                 annotate(target, Type::Error, "ERROR: undeclared");
                 annotate(n, Type::Error, "ERROR: undeclared array");
                 result = Type::Error;
-            } 
+            }
             else if (!sym->isArray) {
                 error(target, "'" + name + "' is not an array");
                 annotate(target, sym->type, "non-array indexed");
                 annotate(n, Type::Error, "ERROR: indexing a non-array");
                 result = Type::Error;
-            } 
+            }
             else {
                 annotate(target, sym->type, "array '" + name + "' (declared line " + to_string(sym->decLine) + ")");
                 annotate(n, sym->type, "array index");
                 result = sym->type;
+            }
+        }
+    }
+
+    return result;
+}
+
+Type SemanticAnalyzer::visitMember(Node* n) {
+    Type result = Type::Error;
+    Node* target = n->child(0);
+    string field = n->attr("field");
+
+    if (target == nullptr || target->kind != "Identifier") {
+        error(n, "'.' can only be applied to a struct variable");
+        annotate(n, Type::Error, "ERROR: bad member target");
+    }
+    else {
+        string name = target->attr("name");
+        const SemSymbol* sym = symbols_.lookup(name);
+
+        if (sym == nullptr) {
+            error(target, "use of undeclared identifier '" + name + "'");
+            annotate(target, Type::Error, "ERROR: undeclared");
+            annotate(n, Type::Error, "ERROR: undeclared struct variable");
+        }
+        else if (sym->kind == SymbolKind::Function) {
+            error(target, "'" + name + "' is a function, not a struct variable");
+            annotate(target, Type::Error, "ERROR: function used as struct");
+            annotate(n, Type::Error, "ERROR: member access on function");
+        }
+        else if (sym->type != Type::Struct) {
+            error(target, "'" + name + "' is not a struct");
+            annotate(target, sym->type, "non-struct accessed with '.'");
+            annotate(n, Type::Error, "ERROR: member access on non-struct");
+        }
+        else {
+            annotate(target, Type::Struct, "struct variable '" + name + "' (struct " + sym->structName + ", declared line " + to_string(sym->decLine) + ")");
+
+            auto it = structs_.find(sym->structName);
+
+            if (it == structs_.end()) {
+                annotate(n, Type::Error, "ERROR: unknown struct");
+            }
+            else {
+                bool found = false;
+
+                for (const auto& f : it->second.fields) {
+                    if (f.first == field) {
+                        result = f.second;
+                        found = true;
+                        break;
+                    }
+                }
+
+                if (!found) {
+                    error(n, "struct '" + sym->structName + "' has no field '" + field + "'");
+                    annotate(n, Type::Error, "ERROR: no such field");
+                }
+                else {
+                    annotate(n, result, "member '" + field + "' of struct '" + sym->structName + "'");
+                }
             }
         }
     }
@@ -841,19 +1016,19 @@ Type SemanticAnalyzer::visitIncDec(Node* n) {
         error(n, "'" + op + "' can only be applied to a variable");
         annotate(n, Type::Error, "ERROR: bad increment/decrement target");
         result = Type::Error;
-    } 
+    }
     else {
         Type t = visitIdentifier(target);
 
         if (t == Type::Error) {
             annotate(n, Type::Error, "operator " + op);
             result = Type::Error;
-        } 
+        }
         else if (!isNumeric(t)) {
             error(n, "operator '" + op + "' cannot be applied to " + typeToString(t));
             annotate(n, Type::Error, "ERROR: invalid operand type");
             result = Type::Error;
-        } 
+        }
         else {
             annotate(n, t, "operator " + op);
             result = t;
@@ -870,7 +1045,7 @@ Type SemanticAnalyzer::visitAssign(Node* n) {
         error(n, "'Assign' needs a target and a value");
         annotate(n, Type::Error, "ERROR: malformed assignment");
         result = Type::Error;
-    } 
+    }
     else {
         string op = n->attr("op", "=");
         Node* target = n->child(0);
@@ -881,12 +1056,15 @@ Type SemanticAnalyzer::visitAssign(Node* n) {
 
         if (target->kind == "Identifier") {
             tt = visitIdentifier(target);
-        } 
+        }
         else if (target->kind == "Index") {
             tt = visitIndex(target);
-        } 
+        }
+        else if (target->kind == "Member") {
+            tt = visitMember(target);
+        }
         else {
-            error(target, "left side of assignment must be a variable or an array element");
+            error(target, "left side of assignment must be a variable, an array element or a struct field");
             visitExpr(target);
             visitExpr(value);
             annotate(n, Type::Error, "ERROR: bad assignment target");
@@ -896,55 +1074,56 @@ Type SemanticAnalyzer::visitAssign(Node* n) {
 
         if (!targetOk) {
             result = Type::Error;
-        } 
+        }
         else {
             Type vt = visitExpr(value);
+            string tname = targetName(target);
 
             if (tt == Type::Error || vt == Type::Error) {
                 annotate(n, Type::Error, "assignment");
                 result = Type::Error;
-            } 
+            }
             else if (op == "+=" || op == "-=") {
                 if (!isNumeric(tt) || !isNumeric(vt)) {
                     error(n, "operator '" + op + "' cannot be applied to " + typeToString(tt) + " and " + typeToString(vt));
                     annotate(n, Type::Error, "ERROR: invalid operand types for compound assignment");
                     result = Type::Error;
-                } 
+                }
                 else {
                     Type combined;
 
                     if (tt == Type::Float || vt == Type::Float) {
                         combined = Type::Float;
-                    } 
+                    }
                     else {
                         combined = Type::Int;
                     }
 
                     if (!isAssignable(tt, combined)) {
-                        error(n, "cannot assign result of '" + op + "' (" + typeToString(combined) + ") to '" + target->attr("name") + "' of type " + typeToString(tt));
+                        error(n, "cannot assign result of '" + op + "' (" + typeToString(combined) + ") to '" + tname + "' of type " + typeToString(tt));
                         annotate(n, Type::Error, "ERROR: type mismatch in compound assignment");
                         result = Type::Error;
-                    } 
+                    }
                     else {
                         annotate(n, tt, "compound assignment (" + op + ")");
                         result = tt;
                     }
                 }
-            } 
+            }
             else if (op != "=") {
                 error(n, "unknown assignment operator '" + op + "'");
                 annotate(n, Type::Error, "ERROR: unknown assignment operator");
                 result = Type::Error;
-            } 
+            }
             else if (!isAssignable(tt, vt)) {
-                error(n, "cannot assign " + typeToString(vt) + " to '" + target->attr("name") + "' of type " + typeToString(tt));
+                error(n, "cannot assign " + typeToString(vt) + " to '" + tname + "' of type " + typeToString(tt));
                 annotate(n, Type::Error, "ERROR: type mismatch in assignment");
                 result = Type::Error;
-            } 
+            }
             else {
                 if (tt == Type::Float && vt == Type::Int) {
                     annotate(n, tt, "assignment (implicit int -> float)");
-                } 
+                }
                 else {
                     annotate(n, tt, "assignment");
                 }
@@ -964,7 +1143,7 @@ Type SemanticAnalyzer::visitBinaryOp(Node* n) {
         error(n, "'BinaryOp' needs two operands");
         annotate(n, Type::Error, "ERROR: malformed binary op");
         result = Type::Error;
-    } 
+    }
     else {
         Type l = visitExpr(n->child(0));
         Type r = visitExpr(n->child(1));
@@ -972,7 +1151,7 @@ Type SemanticAnalyzer::visitBinaryOp(Node* n) {
         if (l == Type::Error || r == Type::Error) {
             annotate(n, Type::Error, "operator " + op);
             result = Type::Error;
-        } 
+        }
         else {
             Type computed;
             bool ok = false;
@@ -983,7 +1162,7 @@ Type SemanticAnalyzer::visitBinaryOp(Node* n) {
                 if (isNumeric(l) && isNumeric(r)) {
                     if (l == Type::Float || r == Type::Float) {
                         computed = Type::Float;
-                    } 
+                    }
                     else {
                         computed = Type::Int;
                     }
@@ -992,37 +1171,37 @@ Type SemanticAnalyzer::visitBinaryOp(Node* n) {
                     if (l != r) {
                         note += " (implicit int -> float)";
                     }
-                } 
+                }
                 else if (op == "+" && l == Type::String && r == Type::String) {
                     computed = Type::String;
                     ok = true;
                     note += " (string concatenation)";
                 }
-            } 
+            }
             else if (op == "%") {
                 if (l == Type::Int && r == Type::Int) {
                     computed = Type::Int;
                     ok = true;
                 }
-            } 
+            }
             else if (op == "<" || op == ">" || op == "<=" || op == ">=") {
                 if (isNumeric(l) && isNumeric(r)) {
                     computed = Type::Bool;
                     ok = true;
                 }
-            } 
+            }
             else if (op == "==" || op == "!=") {
                 if (l == r || (isNumeric(l) && isNumeric(r))) {
                     computed = Type::Bool;
                     ok = true;
                 }
-            } 
+            }
             else if (isLogicalOp(op)) {
                 if (l == Type::Bool && r == Type::Bool) {
                     computed = Type::Bool;
                     ok = true;
                 }
-            } 
+            }
             else {
                 error(n, "unknown binary operator '" + op + "'");
                 annotate(n, Type::Error, "ERROR: unknown operator");
@@ -1031,12 +1210,12 @@ Type SemanticAnalyzer::visitBinaryOp(Node* n) {
 
             if (unknownOp) {
                 result = Type::Error;
-            } 
+            }
             else if (!ok) {
                 error(n, "operator '" + op + "' cannot be applied to " + typeToString(l) + " and " + typeToString(r));
                 annotate(n, Type::Error, "ERROR: invalid operand types");
                 result = Type::Error;
-            } 
+            }
             else {
                 annotate(n, computed, note);
                 result = computed;
@@ -1055,36 +1234,36 @@ Type SemanticAnalyzer::visitUnaryOp(Node* n) {
         error(n, "'UnaryOp' needs exactly one operand");
         annotate(n, Type::Error, "ERROR: malformed unary op");
         result = Type::Error;
-    } 
+    }
     else {
         Type t = visitExpr(n->child(0));
 
         if (t == Type::Error) {
             annotate(n, Type::Error, "operator " + op);
             result = Type::Error;
-        } 
+        }
         else if (op == "-") {
             if (isNumeric(t)) {
                 annotate(n, t, "operator -");
                 result = t;
-            } 
+            }
             else {
                 error(n, "operator '" + op + "' cannot be applied to " + typeToString(t));
                 annotate(n, Type::Error, "ERROR: invalid operand type");
                 result = Type::Error;
             }
-        } 
+        }
         else if (isLogicalNot(op)) {
             if (t == Type::Bool) {
                 annotate(n, Type::Bool, "operator " + op);
                 result = Type::Bool;
-            } 
+            }
             else {
                 error(n, "operator '" + op + "' cannot be applied to " + typeToString(t));
                 annotate(n, Type::Error, "ERROR: invalid operand type");
                 result = Type::Error;
             }
-        } 
+        }
         else {
             error(n, "unknown unary operator '" + op + "'");
             annotate(n, Type::Error, "ERROR: unknown operator");
@@ -1111,17 +1290,17 @@ Type SemanticAnalyzer::visitCall(Node* n) {
         error(n, "call to undeclared function '" + name + "'");
         annotate(n, Type::Error, "ERROR: undeclared function");
         result = Type::Error;
-    } 
+    }
     else if (sym->kind != SymbolKind::Function) {
         error(n, "'" + name + "' is not a function");
         annotate(n, Type::Error, "ERROR: not a function");
         result = Type::Error;
-    } 
+    }
     else if (argTypes.size() != sym->paramTypes.size()) {
         error(n, "function '" + name + "' expects " + to_string(sym->paramTypes.size()) + " argument(s), got " + to_string(argTypes.size()));
         annotate(n, sym->type, "ERROR: wrong argument count");
         result = sym->type;
-    } 
+    }
     else {
         bool bad = false;
 
@@ -1134,7 +1313,7 @@ Type SemanticAnalyzer::visitCall(Node* n) {
 
         if (bad) {
             annotate(n, sym->type, "ERROR: argument type mismatch");
-        } 
+        }
         else {
             annotate(n, sym->type, "call to '" + name + "' (declared line " + to_string(sym->decLine) + ")");
         }
