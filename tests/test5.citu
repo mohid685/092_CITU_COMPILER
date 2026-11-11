@@ -1,6 +1,10 @@
-shuru
-    int x ;
-    x = "hello" ;
-    likho ( y ) ;
-    jari ;
+kaam void main() shuru
+  dhacha Point shuru
+    int x;
+    int y;
+  khatam ;
+  dhacha Point p;
+  p.x = 5;
+  p.y = p.x + 1;
+  likho p.y;
 khatam
