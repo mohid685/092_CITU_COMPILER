@@ -2,7 +2,7 @@
 
 Every compiler phase writes a versioned text artifact that is loaded by the
 next phase. Debug reports are not compiler inputs; they are written only to
-the root `outputs/` directory.
+`docs/outputs/`.
 
 ```text
 source.citu
@@ -13,7 +13,7 @@ source.citu
 
 | Location | Purpose |
 |---|---|
-| `outputs/` | Debug lexer dump, FIRST/FOLLOW, parsing table, parse trace, semantic report |
+| `docs/outputs/` | Debug lexer dump, FIRST/FOLLOW, parsing table, parse trace, semantic report |
 | `src/lexer/output/tokens.citu.txt` | Lexer-to-parser contract |
 | `src/parser/output/ast.citu.txt` | Parser-to-semantic contract |
 | `src/semantic/output/typed_ast.citu.txt` | Semantic-to-next-phase contract |
@@ -79,6 +79,6 @@ A later code-generation module can load this typed tree using the same reader.
 
 ## Debug artifacts
 
-`outputs/` contains `lex_dump_debug.txt`, `first_follow.txt`,
+`docs/outputs/` contains `lex_dump_debug.txt`, `first_follow.txt`,
 `parsing_table.txt`, `parse_trace.txt`, and `semantic_report.txt`. Terminal
 status messages remain unchanged.

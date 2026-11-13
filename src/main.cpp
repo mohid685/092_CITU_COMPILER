@@ -18,7 +18,7 @@
 static const string LEXER_OUT_DIR    = "src/lexer/output";
 static const string PARSER_OUT_DIR   = "src/parser/output";
 static const string SEMANTIC_OUT_DIR = "src/semantic/output";
-static const string DEBUG_OUT_DIR    = "outputs";
+static const string DEBUG_OUT_DIR    = "docs/outputs";
 
 struct PipelineContext {
     string sourcePath;
