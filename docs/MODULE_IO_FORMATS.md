@@ -1,67 +1,84 @@
-# Module I/O Formats — "Module by Module Dumping to File System"
+# CITU Module I/O Formats
 
-Every compiler stage's real contract is a file on disk, not a shared
-in-memory object. A stage never receives another stage's live pointer —
-it independently loads the file the previous stage wrote. This is
-enforced in `src/main.cpp`: `stageSemantic()` calls `loadASTBinary()` on
-the path `stageParse()` wrote to, rather than reusing stageParse's
-in-memory tree.
+Every compiler phase writes a versioned text artifact that is loaded by the
+next phase. Debug reports are not compiler inputs; they are written only to
+the root `outputs/` directory.
 
-## CTOK — lexer → parser (src/lexer/output/tokens.ctok)
+```text
+source.citu
+  -> src/lexer/output/tokens.citu.txt
+  -> src/parser/output/ast.citu.txt
+  -> src/semantic/output/typed_ast.citu.txt
+```
 
-Binary, little-endian.
+| Location | Purpose |
+|---|---|
+| `outputs/` | Debug lexer dump, FIRST/FOLLOW, parsing table, parse trace, semantic report |
+| `src/lexer/output/tokens.citu.txt` | Lexer-to-parser contract |
+| `src/parser/output/ast.citu.txt` | Parser-to-semantic contract |
+| `src/semantic/output/typed_ast.citu.txt` | Semantic-to-next-phase contract |
 
-| Field          | Size    | Notes                                   |
-|----------------|---------|------------------------------------------|
-| magic          | 4 bytes | ASCII `"CTOK"`                           |
-| version        | 2 bytes | uint16, currently `1`                    |
-| token count    | 4 bytes | uint32                                   |
-| per token:     |         |                                           |
-| &nbsp;&nbsp;type code | 1 byte  | matches `TokenType` enum order in lexer.hpp |
-| &nbsp;&nbsp;line     | 4 bytes | uint32                                   |
-| &nbsp;&nbsp;lexeme length | 2 bytes | uint16                              |
-| &nbsp;&nbsp;lexeme bytes | N bytes | raw bytes, no terminator            |
+## Lexer output: CITU-TOKENS v1
 
-Type codes (0-indexed, matches `TokenType`): 0 KEYWORD, 1 IDENTIFIER,
-2 OPERATOR, 3 CONSTANT, 4 STRING_LITERAL, 5 CHAR_LITERAL, 6 PUNCTUATOR,
-7 PREPROCESSOR, 8 ERROR.
+```text
+CITU-TOKENS 1
+COUNT 2
+TOKEN KEYWORD 1 0 3 "int"
+TOKEN IDENTIFIER 1 4 5 "total"
+END
+```
 
-A parallel human-readable debug dump (`lex_dump_debug.txt`, 3-column
-`TYPE LEXEME LINE`) is also written but is **not** read by any later
-stage — CTOK is the real contract.
+The record form is:
 
-## CAST — parser → semantic → (future) codegen
+```text
+TOKEN <type> <line> <zero-based-source-offset> <lexeme-byte-count> <quoted-lexeme>
+```
 
-Used for two files: `src/parser/output/ast.cast` (raw AST, `type`/`note`
-empty) and `src/semantic/output/typed_ast.cast` (same tree, `type`/`note`
-filled in by the semantic analyzer). Same binary layout both times.
+The byte count is the exact byte length of the lexeme's UTF-8 `std::string`
+representation. The parser validates it after reading the quoted lexeme.
+Quoted values use C++ `std::quoted`, allowing whitespace, quotes, and escape
+characters to be represented unambiguously.
 
-| Field              | Size    | Notes                                  |
-|--------------------|---------|-----------------------------------------|
-| magic              | 4 bytes | ASCII `"CAST"`                          |
-| version            | 2 bytes | uint16, currently `1`                   |
-| root NODE record   | —       | recursive, see below                    |
+## Parser output: CITU-AST v1
 
-**NODE record** (recursive):
+The parser writes the AST as a directory-style tree. Each `|   ` prefix adds
+one level of depth; a node belongs to the preceding nearest node one level
+above it.
 
-| Field          | Size    | Notes                                    |
-|----------------|---------|--------------------------------------------|
-| kind length + kind       | 2 + N bytes | e.g. `"VarDecl"`, `"BinaryOp"` |
-| attr count               | 2 bytes     | uint16                          |
-| per attr: key, value     | (2+N)×2     | length-prefixed strings         |
-| line                     | 4 bytes     | int32                           |
-| type length + type       | 2 + N bytes | empty before semantic analysis  |
-| note length + note       | 2 + N bytes | empty before semantic analysis  |
-| child count              | 4 bytes     | uint32                          |
-| children                 | —           | each a NODE record, recursively |
+```text
+CITU-AST 1
+|-- "Program" 1 0 "" ""
+|   |-- "VarDecl" 1 2 "name" "total" "type" "int" "" ""
+|   |-- "IntLit" 1 1 "value" "0" "" ""
+END
+```
 
-Implementation: `src/semantic/ast.hpp`, `ast_bin` namespace,
-`dumpASTBinary()` / `loadASTBinary()`.
+After the tree prefix, each node record is:
 
-## Human-readable debug artifacts (not inter-module contracts)
-- `src/lexer/output/lex_dump_debug.txt`
-- `src/parser/output/first_follow.txt`, `parsing_table.txt`, `parse_trace.txt`
-- `src/semantic/output/semantic_report.txt`
+```text
+<quoted-kind> <source-line> <attribute-count>
+<quoted-key> <quoted-value> ... <quoted-semantic-type> <quoted-semantic-note>
+```
 
-These exist purely for grading/debugging visibility and are never read
-back in by any pipeline stage.
+The parser's raw AST has empty semantic type and note fields. Explicit
+attribute counts and quoted values make the tree deterministic to parse.
+
+## Semantic output: annotated CITU-AST v1
+
+Semantic analysis independently loads the parser tree and writes the same
+directory-style format, now with annotations:
+
+```text
+CITU-AST 1
+|-- "Program" 1 0 "void" "program"
+|   |-- "VarDecl" 1 2 "name" "total" "type" "int" "int" "global variable"
+END
+```
+
+A later code-generation module can load this typed tree using the same reader.
+
+## Debug artifacts
+
+`outputs/` contains `lex_dump_debug.txt`, `first_follow.txt`,
+`parsing_table.txt`, `parse_trace.txt`, and `semantic_report.txt`. Terminal
+status messages remain unchanged.

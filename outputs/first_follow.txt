@@ -1,16 +1,18 @@
 
 === FIRST SETS ===
-FIRST(PRG) = { kaam id int float char bool void shuru nikalo jari wapas likho padho agar jabtak karo liye eps }
-FIRST(ITEM) = { kaam id int float char bool void shuru nikalo jari wapas likho padho agar jabtak karo liye }
+FIRST(PRG) = { kaam id int float char bool void shuru nikalo jari wapas likho padho dhacha agar jabtak liye eps }
+FIRST(ITEM) = { kaam id int float char bool void shuru nikalo jari wapas likho padho dhacha agar jabtak liye }
 FIRST(FUNC) = { kaam }
 FIRST(PARAMS) = { int float char bool void eps }
 FIRST(PARAMS') = { , eps }
 FIRST(TYPE) = { int float char bool void }
 FIRST(BLOCK) = { shuru }
-FIRST(STMTS) = { id int float char bool void shuru nikalo jari wapas likho padho agar jabtak karo liye eps }
-FIRST(STMT) = { id int float char bool void shuru nikalo jari wapas likho padho agar jabtak karo liye }
+FIRST(STMTS) = { id int float char bool void shuru nikalo jari wapas likho padho dhacha agar jabtak liye eps }
+FIRST(STMT) = { id int float char bool void shuru nikalo jari wapas likho padho dhacha agar jabtak liye }
+FIRST(STRUCTREST) = { id shuru }
+FIRST(FIELDS) = { int float char bool void eps }
 FIRST(DECL) = { [ = eps }
-FIRST(IDREST) = { ( [ = ++ -- += -= }
+FIRST(IDREST) = { ( [ = ++ -- . += -= }
 FIRST(AOP) = { = += -= }
 FIRST(STEP) = { = ++ -- += -= }
 FIRST(VAL) = { id ( num - str chr sach jhoot eps }
@@ -18,7 +20,6 @@ FIRST(IF) = { agar }
 FIRST(ELSE) = { warna eps }
 FIRST(ELSEBODY) = { shuru agar }
 FIRST(WHILE) = { jabtak }
-FIRST(DO) = { karo }
 FIRST(FOR) = { liye }
 FIRST(CON) = { id ( num nahi - str chr sach jhoot }
 FIRST(CON') = { aur ya eps }
@@ -30,31 +31,32 @@ FIRST(EXP') = { + - eps }
 FIRST(T) = { id ( num - str chr sach jhoot }
 FIRST(T') = { * / % eps }
 FIRST(F) = { id ( num - str chr sach jhoot }
-FIRST(F') = { ( [ eps }
+FIRST(F') = { ( [ . eps }
 FIRST(ARGS) = { id ( num - str chr sach jhoot eps }
 FIRST(ARGS') = { , eps }
 
 === FOLLOW SETS ===
 FOLLOW(PRG) = { $ }
-FOLLOW(ITEM) = { $ kaam id int float char bool void shuru nikalo jari wapas likho padho agar jabtak karo liye }
-FOLLOW(FUNC) = { $ kaam id int float char bool void shuru nikalo jari wapas likho padho agar jabtak karo liye }
+FOLLOW(ITEM) = { $ kaam id int float char bool void shuru nikalo jari wapas likho padho dhacha agar jabtak liye }
+FOLLOW(FUNC) = { $ kaam id int float char bool void shuru nikalo jari wapas likho padho dhacha agar jabtak liye }
 FOLLOW(PARAMS) = { ) }
 FOLLOW(PARAMS') = { ) }
 FOLLOW(TYPE) = { id }
-FOLLOW(BLOCK) = { $ kaam id int float char bool void shuru khatam nikalo jari wapas likho padho agar warna jabtak karo liye }
+FOLLOW(BLOCK) = { $ kaam id int float char bool void shuru khatam nikalo jari wapas likho padho dhacha agar warna jabtak liye }
 FOLLOW(STMTS) = { khatam }
-FOLLOW(STMT) = { $ kaam id int float char bool void shuru khatam nikalo jari wapas likho padho agar jabtak karo liye }
+FOLLOW(STMT) = { $ kaam id int float char bool void shuru khatam nikalo jari wapas likho padho dhacha agar jabtak liye }
+FOLLOW(STRUCTREST) = { $ kaam id int float char bool void shuru khatam nikalo jari wapas likho padho dhacha agar jabtak liye }
+FOLLOW(FIELDS) = { khatam }
 FOLLOW(DECL) = { ; }
 FOLLOW(IDREST) = { ; }
 FOLLOW(AOP) = { id ( num - str chr sach jhoot }
 FOLLOW(STEP) = { ) }
 FOLLOW(VAL) = { ; }
-FOLLOW(IF) = { $ kaam id int float char bool void shuru khatam nikalo jari wapas likho padho agar jabtak karo liye }
-FOLLOW(ELSE) = { $ kaam id int float char bool void shuru khatam nikalo jari wapas likho padho agar jabtak karo liye }
-FOLLOW(ELSEBODY) = { $ kaam id int float char bool void shuru khatam nikalo jari wapas likho padho agar jabtak karo liye }
-FOLLOW(WHILE) = { $ kaam id int float char bool void shuru khatam nikalo jari wapas likho padho agar jabtak karo liye }
-FOLLOW(DO) = { $ kaam id int float char bool void shuru khatam nikalo jari wapas likho padho agar jabtak karo liye }
-FOLLOW(FOR) = { $ kaam id int float char bool void shuru khatam nikalo jari wapas likho padho agar jabtak karo liye }
+FOLLOW(IF) = { $ kaam id int float char bool void shuru khatam nikalo jari wapas likho padho dhacha agar jabtak liye }
+FOLLOW(ELSE) = { $ kaam id int float char bool void shuru khatam nikalo jari wapas likho padho dhacha agar jabtak liye }
+FOLLOW(ELSEBODY) = { $ kaam id int float char bool void shuru khatam nikalo jari wapas likho padho dhacha agar jabtak liye }
+FOLLOW(WHILE) = { $ kaam id int float char bool void shuru khatam nikalo jari wapas likho padho dhacha agar jabtak liye }
+FOLLOW(FOR) = { $ kaam id int float char bool void shuru khatam nikalo jari wapas likho padho dhacha agar jabtak liye }
 FOLLOW(CON) = { ) ; }
 FOLLOW(CON') = { ) ; }
 FOLLOW(CMP) = { ) ; aur ya }

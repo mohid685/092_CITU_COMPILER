@@ -40,7 +40,10 @@ public:
 
     void dumpToFile(const string& outputFilename) const;
     
-    void dumpBinary(const string& outputFilename) const;
+    // Canonical lexer -> parser handoff.  It is deliberately text based so
+    // that it can be inspected during a demonstration and parsed reliably by
+    // the next compiler stage.
+    void dumpTokenStream(const string& outputFilename) const;
 
 
     bool hasErrors() const;

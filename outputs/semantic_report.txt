@@ -1,16 +1,25 @@
 --- Annotated AST ---
 Program   [line 1]   : void   // program
-  Block   [line 1]   : void   // block
-    VarDecl name=x type=int   [line 2]   : int   // local variable (scope level 1)
-    Assign op==   [line 3]   : <error>   // ERROR: type mismatch in assignment
-      Identifier name=x   [line 3]   : int   // variable 'x' (declared line 2, scope level 1)
-      StringLit value="hello"   [line 3]   : string   // literal
-    Print   [line 4]   : void   // print statement
-      Identifier name=y   [line 4]   : <error>   // ERROR: undeclared
-    Continue   [line 5]   : void   // continue
+  FuncDecl name=main type=void   [line 1]   : void   // function () -> void
+    Block   [line 1]   : void   // block
+      StructDecl name=Point   [line 2]   : struct   // struct 'Point' (2 field(s))
+        Field name=x type=int   [line 3]   : int   // field of struct 'Point'
+        Field name=y type=int   [line 4]   : int   // field of struct 'Point'
+      VarDecl name=p struct=Point type=struct   [line 6]   : struct   // local variable (scope level 1) (struct Point)
+      Assign op==   [line 7]   : int   // assignment
+        Member field=x   [line 7]   : int   // member 'x' of struct 'Point'
+          Identifier name=p   [line 7]   : struct   // struct variable 'p' (struct Point, declared line 6)
+        IntLit value=5   [line 7]   : int   // literal
+      Assign op==   [line 8]   : int   // assignment
+        Member field=y   [line 8]   : int   // member 'y' of struct 'Point'
+          Identifier name=p   [line 8]   : struct   // struct variable 'p' (struct Point, declared line 6)
+        BinaryOp op=+   [line 8]   : int   // operator +
+          Member field=x   [line 8]   : int   // member 'x' of struct 'Point'
+            Identifier name=p   [line 8]   : struct   // struct variable 'p' (struct Point, declared line 6)
+          IntLit value=1   [line 8]   : int   // literal
+      Print   [line 9]   : void   // print statement
+        Member field=y   [line 9]   : int   // member 'y' of struct 'Point'
+          Identifier name=p   [line 9]   : struct   // struct variable 'p' (struct Point, declared line 6)
 
 --- Result ---
-Semantic error (line 3): cannot assign string to 'x' of type int
-Semantic error (line 4): use of undeclared identifier 'y'
-Semantic error (line 5): 'Continue' used outside of a loop
-3 error(s) found.
+no semantic errors

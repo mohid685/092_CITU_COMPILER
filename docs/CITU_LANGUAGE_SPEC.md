@@ -1,76 +1,57 @@
 # CITU Language Specification
 
-## 1. Overview
-CITU is an Urdu-keyword procedural language, structurally similar to a
-restricted subset of C. This document is the single source of truth for
-every identifier, keyword, operator, and construct the lexer, parser,
-and semantic analyzer recognize.
+## Overview
 
-## 2. Reserved keywords
-shuru, khatam, agar, warna, jabtak, liye, nikalo, jari, wapas, likho,
-padho, kaam, aur, ya, nahi, sach, jhoot, int, float, char, bool, void,
-dhacha
+CITU is a procedural, C-like teaching language using Urdu reserved words. The
+authoritative LL(1) syntax grammar is `grammar/grammar.txt`.
 
-| Keyword | Meaning                  |
-|---------|--------------------------|
-| shuru   | block start (`{`)        |
-| khatam  | block end (`}`)          |
-| agar    | if                       |
-| warna   | else                     |
-| jabtak  | while                    |
-| liye    | for                      |
-| nikalo  | break                    |
-| jari    | continue                 |
-| wapas   | return                   |
-| likho   | print                    |
-| padho   | read into a variable     |
-| kaam    | function definition      |
-| aur     | logical AND              |
-| ya      | logical OR               |
-| nahi    | logical NOT              |
-| sach    | boolean true             |
-| jhoot   | boolean false            |
-| int, float, char, bool, void | primitive types |
-| dhacha  | **reserved for future struct support — not implemented in this version** |
+## Reserved keywords
 
-## 3. Explicitly unsupported constructs
-- **Classes / object-oriented declarations**: not supported. No keyword
-  reserves this; the word `class` has no special meaning and behaves as
-  an ordinary identifier.
-- **Do-while loops (`karo ... jabtak`)**: not supported. There is no
-  grammar production for this form; using it produces a syntax error.
-- **Structs (`dhacha`)**: the keyword is reserved for a future version
-  but has no grammar rule yet — using it is a syntax error.
+| Keyword | Purpose |
+|---|---|
+| `shuru`, `khatam` | block delimiters |
+| `agar`, `warna` | conditional statement and alternative |
+| `jabtak`, `liye` | while and for loops |
+| `nikalo`, `jari`, `wapas` | break, continue, and return |
+| `likho`, `padho` | output and input |
+| `kaam` | function definition |
+| `aur`, `ya`, `nahi` | logical AND, OR, and NOT |
+| `sach`, `jhoot` | boolean literals |
+| `int`, `float`, `char`, `bool`, `void` | primitive types |
+| `dhacha` | struct declaration and struct variable declaration |
 
-## 4. Operators
-Arithmetic: `+  -  *  /  %`
-Relational: `<  >  <=  >=  ==  !=`
-Logical: `aur  ya  nahi`
-Assignment: `=  +=  -=`
-Increment/decrement: `++  --`
+## Lexical rules
 
-## 5. Literals
-- Integer: `[0-9]+`
-- Float: `[0-9]+\.[0-9]+` or `\.[0-9]+`
-- String: `"..."`
-- Char: `'.'`
-- Boolean: `sach` / `jhoot`
+| Category | Rule |
+|---|---|
+| Identifier | `[A-Za-z_][A-Za-z0-9_]*`, excluding keywords |
+| Decimal integer | `[0-9]+` |
+| Hexadecimal integer | `0[xX][0-9A-Fa-f]+` |
+| Octal integer | `0[0-7]+` |
+| Float | `[0-9]+.[0-9]+` or `.[0-9]+` |
+| String / character | quoted literal; escapes are retained |
+| Comments | `//` line comment and `/* ... */` block comment |
 
-## 6. Punctuators
-`(  )  [  ]  ;  ,  .  :` — plus `{` and `}`, lexically recognized
-(reserved for a possible future brace-delimited block syntax) but not
-used by any current grammar rule; blocks are delimited by `shuru`/`khatam`.
+Operators are arithmetic (`+ - * / %`), relational (`< > <= >= == !=`),
+logical (`aur ya nahi`), assignment (`= += -=`), and increment/decrement
+(`++ --`). Punctuators are `( ) { } [ ] ; , . :`.
 
-## 7. Identifiers
-`[A-Za-z_][A-Za-z0-9_]*`, excluding any reserved keyword above.
+## Supported constructs and semantics
 
-## 8. Grammar
-See `grammar/grammar.txt` for the full LL(1) grammar (verified conflict-free,
-zero left recursion).
+CITU supports functions, variables, assignment, expressions, calls,
+conditionals, loops, fixed-size primitive arrays, struct declarations, struct
+variables, and direct field access such as `point.x`.
 
-## 9. Types and semantics
-See `src/semantic/semantic.hpp`/`.cpp` for the authoritative type-checking
-rules: implicit `int -> float` widening, no narrowing, array indexing must
-be `int`, loop-control statements (`nikalo`/`jari`) only valid inside a
-loop, non-void functions must return on every path, global variables
-(top-level declarations) are visible from inside every function body.
+Semantic analysis uses a stack of hash-map scopes. Declarations cannot repeat
+within one scope; lookup begins at the innermost scope. `int` may widen to
+`float`, but narrowing is rejected. Arrays must be indexed by `int` before
+use; `nikalo` and `jari` require a loop; non-void functions must return a
+compatible value on every path.
+
+## Unsupported constructs
+
+- Classes and object-oriented declarations.
+- Do-while loops (`karo ... jabtak`).
+
+The implemented struct subset uses primitive non-array fields. Nested member
+chains, struct initializers, and arrays of structs are not part of Phase 1.

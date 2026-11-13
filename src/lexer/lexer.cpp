@@ -2,7 +2,7 @@
 #include <fstream>
 #include <iostream>
 #include <cctype>
-#include <cstdint>
+#include <iomanip>
 
 regex Lexer::identifierShapeRegex("^[A-Za-z_][A-Za-z0-9_]*$");
 regex Lexer::keywordRegex(
@@ -552,35 +552,22 @@ void Lexer::dumpToFile(const string& outputFilename) const {
     out.close();
 }
 
-void Lexer::dumpBinary(const string& outputFilename) const {
+void Lexer::dumpTokenStream(const string& outputFilename) const {
 
-    ofstream out(outputFilename, ios::binary);
+    ofstream out(outputFilename);
     if (!out.is_open()) {
-        cerr << "Error: could not open binary output file " << outputFilename << "\n";
+        cerr << "Error: could not open token stream output file " << outputFilename << "\n";
         return;
     }
 
-    out.write("CTOK", 4);
-
-    uint16_t version = 1;
-    out.write(reinterpret_cast<const char*>(&version), sizeof(version));
-
-    uint32_t count = static_cast<uint32_t>(tokens.size());
-    out.write(reinterpret_cast<const char*>(&count), sizeof(count));
-
-    for (const auto& tok : tokens) {
-        uint8_t code = static_cast<uint8_t>(tok.type);
-        out.write(reinterpret_cast<const char*>(&code), sizeof(code));
-
-        uint32_t line = static_cast<uint32_t>(tok.line);
-        out.write(reinterpret_cast<const char*>(&line), sizeof(line));
-
-        uint16_t len = static_cast<uint16_t>(tok.lexeme.size());
-        out.write(reinterpret_cast<const char*>(&len), sizeof(len));
-        out.write(tok.lexeme.data(), len);
-    }
-
-    out.close();
+    out << "CITU-TOKENS 1\n";
+    out << "COUNT " << tokens.size() << "\n";
+    // TOKEN <type> <line> <source-offset> <lexeme-byte-count> <quoted-lexeme>
+    for (const auto& tok : tokens)
+        out << "TOKEN " << tokenTypeToString(tok.type) << " " << tok.line
+            << " " << tok.charIndex << " " << tok.lexeme.size() << " "
+            << quoted(tok.lexeme) << "\n";
+    out << "END\n";
 }
 
 bool Lexer::hasErrors() const {

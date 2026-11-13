@@ -3,6 +3,7 @@
 
 #include <cctype>
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <map>
 #include <memory>
@@ -217,6 +218,111 @@ inline void printRaw(const Node* n, int depth = 0, ostream& os = cout) {
     for (const auto& c : n->children){
         printRaw(c.get(), depth + 1, os);
     }
+}
+
+// CITU-AST v1 is the parser -> semantic (and semantic -> later stages)
+// contract.  Each node stores its depth, quoted strings, and an explicit
+// attribute count, so spaces and punctuation in literals are unambiguous.
+inline void writeASTTextNode(ostream& out, const Node* n, int depth) {
+    for (int i = 0; i < depth; ++i) out << "|   ";
+    out << "|-- " << quoted(n->kind) << " " << n->line << " " << n->attrs.size();
+    for (const auto& kv : n->attrs)
+        out << " " << quoted(kv.first) << " " << quoted(kv.second);
+    out << " " << quoted(n->type) << " " << quoted(n->note) << "\n";
+
+    for (const auto& child : n->children)
+        writeASTTextNode(out, child.get(), depth + 1);
+}
+
+inline void dumpASTText(const string& path, const Node* root) {
+    ofstream out(path);
+    if (!out.is_open())
+        throw runtime_error("cannot open CITU-AST output file: " + path);
+    if (root == nullptr)
+        throw runtime_error("cannot write a null AST root");
+
+    out << "CITU-AST 1\n";
+    // Directory-style tree line:
+    // |   |-- <quoted-kind> <source-line> <attribute-count>
+    //          <quoted-key> <quoted-value> ... <quoted-type> <quoted-note>
+    writeASTTextNode(out, root, 0);
+    out << "END\n";
+}
+
+inline unique_ptr<Node> loadASTText(const string& path) {
+    ifstream in(path);
+    if (!in.is_open())
+        throw runtime_error("cannot open CITU-AST input file: " + path);
+
+    string header;
+    getline(in, header);
+    if (header != "CITU-AST 1")
+        throw runtime_error("'" + path + "' is not a valid CITU-AST v1 file");
+
+    unique_ptr<Node> root;
+    vector<Node*> ancestors;
+    string raw;
+    bool sawEnd = false;
+
+    while (getline(in, raw)) {
+        if (raw == "END") { sawEnd = true; break; }
+
+        size_t offset = 0;
+        int depth = 0;
+        while (raw.compare(offset, 4, "|   ") == 0) {
+            offset += 4;
+            ++depth;
+        }
+        if (raw.compare(offset, 4, "|-- ") != 0)
+            throw runtime_error("malformed CITU-AST record in '" + path + "'");
+        offset += 4;
+
+        string kind, type, note;
+        size_t attrCount = 0;
+        int sourceLine = 0;
+        istringstream row(raw.substr(offset));
+        row >> quoted(kind) >> sourceLine >> attrCount;
+        if (!row)
+            throw runtime_error("malformed CITU-AST node header in '" + path + "'");
+
+        auto node = make_unique<Node>();
+        node->kind = kind;
+        node->line = sourceLine;
+        for (size_t i = 0; i < attrCount; ++i) {
+            string key, value;
+            row >> quoted(key) >> quoted(value);
+            if (!row) throw runtime_error("malformed CITU-AST attribute in '" + path + "'");
+            node->attrs[key] = value;
+        }
+        row >> quoted(type) >> quoted(note);
+        if (!row) throw runtime_error("malformed CITU-AST annotation in '" + path + "'");
+        node->type = type;
+        node->note = note;
+
+        if (!root) {
+            if (depth != 0)
+                throw runtime_error("first CITU-AST node must have depth 0");
+            root = std::move(node);
+            ancestors.assign(1, root.get());
+            continue;
+        }
+
+        if (depth == 0 || static_cast<size_t>(depth) > ancestors.size())
+            throw runtime_error("invalid CITU-AST node depth in '" + path + "'");
+
+        ancestors.resize(static_cast<size_t>(depth));
+        Node* parent = ancestors.back();
+        node->parent_ptr = parent;
+        Node* raw = node.get();
+        parent->children.push_back(std::move(node));
+        ancestors.push_back(raw);
+    }
+
+    if (!sawEnd)
+        throw runtime_error("CITU-AST file '" + path + "' is missing END");
+    if (!root)
+        throw runtime_error("CITU-AST file '" + path + "' contains no root node");
+    return root;
 }
 
 namespace ast_bin {

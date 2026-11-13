@@ -18,13 +18,14 @@
 static const string LEXER_OUT_DIR    = "src/lexer/output";
 static const string PARSER_OUT_DIR   = "src/parser/output";
 static const string SEMANTIC_OUT_DIR = "src/semantic/output";
+static const string DEBUG_OUT_DIR    = "outputs";
 
 struct PipelineContext {
     string sourcePath;
     string grammarPath;
-    string tokenStreamPath;   // src/lexer/output/tokens.ctok       (lexer -> parser)
-    string astPath;           // src/parser/output/ast.cast         (parser -> semantic)
-    string typedAstPath;      // src/semantic/output/typed_ast.cast (semantic -> codegen)
+    string tokenStreamPath;   // src/lexer/output/tokens.citu.txt       (lexer -> parser)
+    string astPath;           // src/parser/output/ast.citu.txt         (parser -> semantic)
+    string typedAstPath;      // src/semantic/output/typed_ast.citu.txt (semantic -> codegen)
 };
 
 static bool stageLex(PipelineContext& ctx) {
@@ -42,16 +43,15 @@ static bool stageLex(PipelineContext& ctx) {
     Lexer lexer(sourceCode);
     lexer.tokenize();
 
-    lexer.dumpToFile(LEXER_OUT_DIR + "/lex_dump_debug.txt");
+    lexer.dumpToFile(DEBUG_OUT_DIR + "/lex_dump_debug.txt");
 
     if (lexer.hasErrors()) {
-        cout << "Tokenization stopped due to an error. See " << LEXER_OUT_DIR << "/lex_dump_debug.txt for details.\n";
+        cout << "Tokenization stopped due to an error. See " << DEBUG_OUT_DIR << "/lex_dump_debug.txt for details.\n";
         return false;
     }
 
-    // Canonical CTOK binary handoff -- this is what the parser actually reads.
-    ctx.tokenStreamPath = LEXER_OUT_DIR + "/tokens.ctok";
-    lexer.dumpBinary(ctx.tokenStreamPath);
+    ctx.tokenStreamPath = LEXER_OUT_DIR + "/tokens.citu.txt";
+    lexer.dumpTokenStream(ctx.tokenStreamPath);
 
     cout << "Tokenization successful. Token stream written to " << ctx.tokenStreamPath << "\n";
     return true;
@@ -65,7 +65,7 @@ static bool stageParse(PipelineContext& ctx) {
 
     computeFirstFollow();
 
-    string ffPath = PARSER_OUT_DIR + "/first_follow.txt";
+    string ffPath = DEBUG_OUT_DIR + "/first_follow.txt";
     ofstream ff(ffPath.c_str());
     if (ff) {
         printFirstFollow(ff);
@@ -89,14 +89,14 @@ static bool stageParse(PipelineContext& ctx) {
     }
     cout << "No conflicts found in parsing table\n";
 
-    writeTableTXT(PARSER_OUT_DIR + "/parsing_table.txt");
+    writeTableTXT(DEBUG_OUT_DIR + "/parsing_table.txt");
 
     if (!readTokens(ctx.tokenStreamPath) || !classifyAll()) {
         cout << "\nRESULT: REJECTED (0)\n";
         return false;
     }
 
-    int ok = parse(PARSER_OUT_DIR + "/parse_trace.txt");
+    int ok = parse(DEBUG_OUT_DIR + "/parse_trace.txt");
 
     if (!ok) {
         cout << "\nRESULT: REJECTED (0)\n";
@@ -113,9 +113,9 @@ static bool stageParse(PipelineContext& ctx) {
         return false;
     }
 
-    ctx.astPath = PARSER_OUT_DIR + "/ast.cast";
+    ctx.astPath = PARSER_OUT_DIR + "/ast.citu.txt";
     try {
-        dumpASTBinary(ctx.astPath, root.get());
+        dumpASTText(ctx.astPath, root.get());
     } catch (const exception& e) {
         cout << "\nFailed to write AST file: " << e.what() << "\n";
         return false;
@@ -149,7 +149,7 @@ static bool stageSemantic(PipelineContext& ctx) {
     unique_ptr<Node> root;
     
     try {
-        root = loadASTBinary(ctx.astPath);
+        root = loadASTText(ctx.astPath);
     } catch (const exception& e) {
         cout << "\nFailed to load AST file: " << e.what() << "\n";
         return false;
@@ -158,7 +158,7 @@ static bool stageSemantic(PipelineContext& ctx) {
     SemanticAnalyzer sa;
     sa.analyze(root.get());
 
-    string reportPath = SEMANTIC_OUT_DIR + "/semantic_report.txt";
+    string reportPath = DEBUG_OUT_DIR + "/semantic_report.txt";
     ofstream rep(reportPath.c_str());
 
     if (rep) {
@@ -176,10 +176,10 @@ static bool stageSemantic(PipelineContext& ctx) {
         cout << "warning: cannot write " << reportPath << "\n";
     }
     
-    ctx.typedAstPath = SEMANTIC_OUT_DIR + "/typed_ast.cast";
+    ctx.typedAstPath = SEMANTIC_OUT_DIR + "/typed_ast.citu.txt";
 
     try {
-        dumpASTBinary(ctx.typedAstPath, root.get());
+        dumpASTText(ctx.typedAstPath, root.get());
         cout << "Typed AST written to: " << ctx.typedAstPath << "\n";
     } catch (const exception& e) {
         cout << "warning: failed to write typed AST: " << e.what() << "\n";
@@ -215,6 +215,7 @@ int main(int argc, char** argv) {
     MAKE_DIR(LEXER_OUT_DIR.c_str());
     MAKE_DIR(PARSER_OUT_DIR.c_str());
     MAKE_DIR(SEMANTIC_OUT_DIR.c_str());
+    MAKE_DIR(DEBUG_OUT_DIR.c_str());
 
     PipelineContext ctx;
     ctx.sourcePath  = argv[1];
