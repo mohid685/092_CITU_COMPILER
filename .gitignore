@@ -84,13 +84,14 @@ venv/
 # output/
 # generated/
 
-bin/
-build/
-src/lexer/output/*
+# bin/
+# build/
+
+# src/lexer/output/*
 !src/lexer/output/.gitkeep
-src/parser/output/*
+# src/parser/output/*
 !src/parser/output/.gitkeep
-src/semantic/output/*
+# src/semantic/output/*
 !src/semantic/output/.gitkeep
 *.exe
 *.o
