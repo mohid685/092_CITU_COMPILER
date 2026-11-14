@@ -1,0 +1,1061 @@
+SLR(1) CANONICAL LR(0) ITEM SETS
+=================================
+
+State 0:
+  PRG -> . ITEM PRG 
+  PRG -> .
+  ITEM -> . FUNC 
+  ITEM -> . STMT 
+  FUNC -> . kaam TYPE id ( PARAMS ) BLOCK 
+  TYPE -> . int 
+  TYPE -> . float 
+  TYPE -> . char 
+  TYPE -> . bool 
+  TYPE -> . void 
+  BLOCK -> . shuru STMTS khatam 
+  STMT -> . TYPE id DECL ; 
+  STMT -> . id IDREST ; 
+  STMT -> . IF 
+  STMT -> . WHILE 
+  STMT -> . FOR 
+  STMT -> . nikalo ; 
+  STMT -> . jari ; 
+  STMT -> . wapas VAL ; 
+  STMT -> . likho EXP ; 
+  STMT -> . padho id ; 
+  STMT -> . BLOCK 
+  STMT -> . dhacha id STRUCTREST 
+  IF -> . agar ( CON ) BLOCK ELSE 
+  WHILE -> . jabtak ( CON ) BLOCK 
+  FOR -> . liye ( id = EXP ; CON ; id STEP ) BLOCK 
+  S' -> . PRG 
+
+State 1:
+  S' -> PRG .
+
+State 2:
+  PRG -> . ITEM PRG 
+  PRG -> ITEM . PRG 
+  PRG -> .
+  ITEM -> . FUNC 
+  ITEM -> . STMT 
+  FUNC -> . kaam TYPE id ( PARAMS ) BLOCK 
+  TYPE -> . int 
+  TYPE -> . float 
+  TYPE -> . char 
+  TYPE -> . bool 
+  TYPE -> . void 
+  BLOCK -> . shuru STMTS khatam 
+  STMT -> . TYPE id DECL ; 
+  STMT -> . id IDREST ; 
+  STMT -> . IF 
+  STMT -> . WHILE 
+  STMT -> . FOR 
+  STMT -> . nikalo ; 
+  STMT -> . jari ; 
+  STMT -> . wapas VAL ; 
+  STMT -> . likho EXP ; 
+  STMT -> . padho id ; 
+  STMT -> . BLOCK 
+  STMT -> . dhacha id STRUCTREST 
+  IF -> . agar ( CON ) BLOCK ELSE 
+  WHILE -> . jabtak ( CON ) BLOCK 
+  FOR -> . liye ( id = EXP ; CON ; id STEP ) BLOCK 
+
+State 3:
+  ITEM -> FUNC .
+
+State 4:
+  STMT -> TYPE . id DECL ; 
+
+State 5:
+  STMT -> BLOCK .
+
+State 6:
+  ITEM -> STMT .
+
+State 7:
+  STMT -> IF .
+
+State 8:
+  STMT -> WHILE .
+
+State 9:
+  STMT -> FOR .
+
+State 10:
+  FUNC -> kaam . TYPE id ( PARAMS ) BLOCK 
+  TYPE -> . int 
+  TYPE -> . float 
+  TYPE -> . char 
+  TYPE -> . bool 
+  TYPE -> . void 
+
+State 11:
+  STMT -> id . IDREST ; 
+  IDREST -> . AOP EXP 
+  IDREST -> . [ EXP ] = EXP 
+  IDREST -> . ( ARGS ) 
+  IDREST -> . ++ 
+  IDREST -> . -- 
+  IDREST -> . . id AOP EXP 
+  AOP -> . = 
+  AOP -> . += 
+  AOP -> . -= 
+
+State 12:
+  TYPE -> int .
+
+State 13:
+  TYPE -> float .
+
+State 14:
+  TYPE -> char .
+
+State 15:
+  TYPE -> bool .
+
+State 16:
+  TYPE -> void .
+
+State 17:
+  TYPE -> . int 
+  TYPE -> . float 
+  TYPE -> . char 
+  TYPE -> . bool 
+  TYPE -> . void 
+  BLOCK -> . shuru STMTS khatam 
+  BLOCK -> shuru . STMTS khatam 
+  STMTS -> . STMT STMTS 
+  STMTS -> .
+  STMT -> . TYPE id DECL ; 
+  STMT -> . id IDREST ; 
+  STMT -> . IF 
+  STMT -> . WHILE 
+  STMT -> . FOR 
+  STMT -> . nikalo ; 
+  STMT -> . jari ; 
+  STMT -> . wapas VAL ; 
+  STMT -> . likho EXP ; 
+  STMT -> . padho id ; 
+  STMT -> . BLOCK 
+  STMT -> . dhacha id STRUCTREST 
+  IF -> . agar ( CON ) BLOCK ELSE 
+  WHILE -> . jabtak ( CON ) BLOCK 
+  FOR -> . liye ( id = EXP ; CON ; id STEP ) BLOCK 
+
+State 18:
+  STMT -> nikalo . ; 
+
+State 19:
+  STMT -> jari . ; 
+
+State 20:
+  STMT -> wapas . VAL ; 
+  VAL -> . EXP 
+  VAL -> .
+  EXP -> . T EXP' 
+  T -> . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+
+State 21:
+  STMT -> likho . EXP ; 
+  EXP -> . T EXP' 
+  T -> . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+
+State 22:
+  STMT -> padho . id ; 
+
+State 23:
+  STMT -> dhacha . id STRUCTREST 
+
+State 24:
+  IF -> agar . ( CON ) BLOCK ELSE 
+
+State 25:
+  WHILE -> jabtak . ( CON ) BLOCK 
+
+State 26:
+  FOR -> liye . ( id = EXP ; CON ; id STEP ) BLOCK 
+
+State 27:
+  PRG -> ITEM PRG .
+
+State 28:
+  STMT -> TYPE id . DECL ; 
+  DECL -> . [ num ] 
+  DECL -> . = EXP 
+  DECL -> .
+
+State 29:
+  FUNC -> kaam TYPE . id ( PARAMS ) BLOCK 
+
+State 30:
+  STMT -> id IDREST . ; 
+
+State 31:
+  IDREST -> AOP . EXP 
+  EXP -> . T EXP' 
+  T -> . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+
+State 32:
+  IDREST -> ( . ARGS ) 
+  EXP -> . T EXP' 
+  T -> . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+  ARGS -> . EXP ARGS' 
+  ARGS -> .
+
+State 33:
+  IDREST -> [ . EXP ] = EXP 
+  EXP -> . T EXP' 
+  T -> . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+
+State 34:
+  AOP -> = .
+
+State 35:
+  IDREST -> ++ .
+
+State 36:
+  IDREST -> -- .
+
+State 37:
+  IDREST -> . . id AOP EXP 
+
+State 38:
+  AOP -> += .
+
+State 39:
+  AOP -> -= .
+
+State 40:
+  BLOCK -> shuru STMTS . khatam 
+
+State 41:
+  TYPE -> . int 
+  TYPE -> . float 
+  TYPE -> . char 
+  TYPE -> . bool 
+  TYPE -> . void 
+  BLOCK -> . shuru STMTS khatam 
+  STMTS -> . STMT STMTS 
+  STMTS -> STMT . STMTS 
+  STMTS -> .
+  STMT -> . TYPE id DECL ; 
+  STMT -> . id IDREST ; 
+  STMT -> . IF 
+  STMT -> . WHILE 
+  STMT -> . FOR 
+  STMT -> . nikalo ; 
+  STMT -> . jari ; 
+  STMT -> . wapas VAL ; 
+  STMT -> . likho EXP ; 
+  STMT -> . padho id ; 
+  STMT -> . BLOCK 
+  STMT -> . dhacha id STRUCTREST 
+  IF -> . agar ( CON ) BLOCK ELSE 
+  WHILE -> . jabtak ( CON ) BLOCK 
+  FOR -> . liye ( id = EXP ; CON ; id STEP ) BLOCK 
+
+State 42:
+  STMT -> nikalo ; .
+
+State 43:
+  STMT -> jari ; .
+
+State 44:
+  STMT -> wapas VAL . ; 
+
+State 45:
+  VAL -> EXP .
+
+State 46:
+  EXP -> T . EXP' 
+  EXP' -> . + T EXP' 
+  EXP' -> . - T EXP' 
+  EXP' -> .
+
+State 47:
+  T -> F . T' 
+  T' -> . * F T' 
+  T' -> . / F T' 
+  T' -> . % F T' 
+  T' -> .
+
+State 48:
+  F -> id . F' 
+  F' -> . ( ARGS ) 
+  F' -> . [ EXP ] 
+  F' -> . . id 
+  F' -> .
+
+State 49:
+  EXP -> . T EXP' 
+  T -> . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> ( . EXP ) 
+  F -> . - F 
+
+State 50:
+  F -> num .
+
+State 51:
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+  F -> - . F 
+
+State 52:
+  F -> str .
+
+State 53:
+  F -> chr .
+
+State 54:
+  F -> sach .
+
+State 55:
+  F -> jhoot .
+
+State 56:
+  STMT -> likho EXP . ; 
+
+State 57:
+  STMT -> padho id . ; 
+
+State 58:
+  STMT -> dhacha id . STRUCTREST 
+  STRUCTREST -> . shuru FIELDS khatam ; 
+  STRUCTREST -> . id ; 
+
+State 59:
+  IF -> agar ( . CON ) BLOCK ELSE 
+  CON -> . CMP CON' 
+  CMP -> . nahi CMP 
+  CMP -> . EXP CMP' 
+  EXP -> . T EXP' 
+  T -> . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+
+State 60:
+  WHILE -> jabtak ( . CON ) BLOCK 
+  CON -> . CMP CON' 
+  CMP -> . nahi CMP 
+  CMP -> . EXP CMP' 
+  EXP -> . T EXP' 
+  T -> . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+
+State 61:
+  FOR -> liye ( . id = EXP ; CON ; id STEP ) BLOCK 
+
+State 62:
+  STMT -> TYPE id DECL . ; 
+
+State 63:
+  DECL -> [ . num ] 
+
+State 64:
+  DECL -> = . EXP 
+  EXP -> . T EXP' 
+  T -> . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+
+State 65:
+  FUNC -> kaam TYPE id . ( PARAMS ) BLOCK 
+
+State 66:
+  STMT -> id IDREST ; .
+
+State 67:
+  IDREST -> AOP EXP .
+
+State 68:
+  ARGS -> EXP . ARGS' 
+  ARGS' -> . , EXP ARGS' 
+  ARGS' -> .
+
+State 69:
+  IDREST -> ( ARGS . ) 
+
+State 70:
+  IDREST -> [ EXP . ] = EXP 
+
+State 71:
+  IDREST -> . id . AOP EXP 
+  AOP -> . = 
+  AOP -> . += 
+  AOP -> . -= 
+
+State 72:
+  BLOCK -> shuru STMTS khatam .
+
+State 73:
+  STMTS -> STMT STMTS .
+
+State 74:
+  STMT -> wapas VAL ; .
+
+State 75:
+  EXP -> T EXP' .
+
+State 76:
+  EXP' -> + . T EXP' 
+  T -> . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+
+State 77:
+  EXP' -> - . T EXP' 
+  T -> . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+
+State 78:
+  T -> F T' .
+
+State 79:
+  T' -> * . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+
+State 80:
+  T' -> / . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+
+State 81:
+  T' -> % . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+
+State 82:
+  F -> id F' .
+
+State 83:
+  EXP -> . T EXP' 
+  T -> . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+  F' -> ( . ARGS ) 
+  ARGS -> . EXP ARGS' 
+  ARGS -> .
+
+State 84:
+  EXP -> . T EXP' 
+  T -> . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+  F' -> [ . EXP ] 
+
+State 85:
+  F' -> . . id 
+
+State 86:
+  F -> ( EXP . ) 
+
+State 87:
+  F -> - F .
+
+State 88:
+  STMT -> likho EXP ; .
+
+State 89:
+  STMT -> padho id ; .
+
+State 90:
+  STMT -> dhacha id STRUCTREST .
+
+State 91:
+  STRUCTREST -> id . ; 
+
+State 92:
+  TYPE -> . int 
+  TYPE -> . float 
+  TYPE -> . char 
+  TYPE -> . bool 
+  TYPE -> . void 
+  STRUCTREST -> shuru . FIELDS khatam ; 
+  FIELDS -> . TYPE id ; FIELDS 
+  FIELDS -> .
+
+State 93:
+  IF -> agar ( CON . ) BLOCK ELSE 
+
+State 94:
+  CON -> CMP . CON' 
+  CON' -> . aur CMP CON' 
+  CON' -> . ya CMP CON' 
+  CON' -> .
+
+State 95:
+  CMP -> EXP . CMP' 
+  CMP' -> . OPR EXP 
+  CMP' -> .
+  OPR -> . < 
+  OPR -> . > 
+  OPR -> . <= 
+  OPR -> . >= 
+  OPR -> . == 
+  OPR -> . != 
+
+State 96:
+  CMP -> . nahi CMP 
+  CMP -> nahi . CMP 
+  CMP -> . EXP CMP' 
+  EXP -> . T EXP' 
+  T -> . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+
+State 97:
+  WHILE -> jabtak ( CON . ) BLOCK 
+
+State 98:
+  FOR -> liye ( id . = EXP ; CON ; id STEP ) BLOCK 
+
+State 99:
+  STMT -> TYPE id DECL ; .
+
+State 100:
+  DECL -> [ num . ] 
+
+State 101:
+  DECL -> = EXP .
+
+State 102:
+  FUNC -> kaam TYPE id ( . PARAMS ) BLOCK 
+  PARAMS -> . TYPE id PARAMS' 
+  PARAMS -> .
+  TYPE -> . int 
+  TYPE -> . float 
+  TYPE -> . char 
+  TYPE -> . bool 
+  TYPE -> . void 
+
+State 103:
+  ARGS -> EXP ARGS' .
+
+State 104:
+  EXP -> . T EXP' 
+  T -> . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+  ARGS' -> , . EXP ARGS' 
+
+State 105:
+  IDREST -> ( ARGS ) .
+
+State 106:
+  IDREST -> [ EXP ] . = EXP 
+
+State 107:
+  IDREST -> . id AOP . EXP 
+  EXP -> . T EXP' 
+  T -> . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+
+State 108:
+  EXP' -> . + T EXP' 
+  EXP' -> + T . EXP' 
+  EXP' -> . - T EXP' 
+  EXP' -> .
+
+State 109:
+  EXP' -> . + T EXP' 
+  EXP' -> . - T EXP' 
+  EXP' -> - T . EXP' 
+  EXP' -> .
+
+State 110:
+  T' -> . * F T' 
+  T' -> * F . T' 
+  T' -> . / F T' 
+  T' -> . % F T' 
+  T' -> .
+
+State 111:
+  T' -> . * F T' 
+  T' -> . / F T' 
+  T' -> / F . T' 
+  T' -> . % F T' 
+  T' -> .
+
+State 112:
+  T' -> . * F T' 
+  T' -> . / F T' 
+  T' -> . % F T' 
+  T' -> % F . T' 
+  T' -> .
+
+State 113:
+  F' -> ( ARGS . ) 
+
+State 114:
+  F' -> [ EXP . ] 
+
+State 115:
+  F' -> . id .
+
+State 116:
+  F -> ( EXP ) .
+
+State 117:
+  STRUCTREST -> id ; .
+
+State 118:
+  FIELDS -> TYPE . id ; FIELDS 
+
+State 119:
+  STRUCTREST -> shuru FIELDS . khatam ; 
+
+State 120:
+  BLOCK -> . shuru STMTS khatam 
+  IF -> agar ( CON ) . BLOCK ELSE 
+
+State 121:
+  CON -> CMP CON' .
+
+State 122:
+  CON' -> aur . CMP CON' 
+  CMP -> . nahi CMP 
+  CMP -> . EXP CMP' 
+  EXP -> . T EXP' 
+  T -> . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+
+State 123:
+  CON' -> ya . CMP CON' 
+  CMP -> . nahi CMP 
+  CMP -> . EXP CMP' 
+  EXP -> . T EXP' 
+  T -> . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+
+State 124:
+  CMP -> EXP CMP' .
+
+State 125:
+  CMP' -> OPR . EXP 
+  EXP -> . T EXP' 
+  T -> . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+
+State 126:
+  OPR -> < .
+
+State 127:
+  OPR -> > .
+
+State 128:
+  OPR -> <= .
+
+State 129:
+  OPR -> >= .
+
+State 130:
+  OPR -> == .
+
+State 131:
+  OPR -> != .
+
+State 132:
+  CMP -> nahi CMP .
+
+State 133:
+  BLOCK -> . shuru STMTS khatam 
+  WHILE -> jabtak ( CON ) . BLOCK 
+
+State 134:
+  FOR -> liye ( id = . EXP ; CON ; id STEP ) BLOCK 
+  EXP -> . T EXP' 
+  T -> . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+
+State 135:
+  DECL -> [ num ] .
+
+State 136:
+  FUNC -> kaam TYPE id ( PARAMS . ) BLOCK 
+
+State 137:
+  PARAMS -> TYPE . id PARAMS' 
+
+State 138:
+  ARGS' -> . , EXP ARGS' 
+  ARGS' -> , EXP . ARGS' 
+  ARGS' -> .
+
+State 139:
+  IDREST -> [ EXP ] = . EXP 
+  EXP -> . T EXP' 
+  T -> . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+
+State 140:
+  IDREST -> . id AOP EXP .
+
+State 141:
+  EXP' -> + T EXP' .
+
+State 142:
+  EXP' -> - T EXP' .
+
+State 143:
+  T' -> * F T' .
+
+State 144:
+  T' -> / F T' .
+
+State 145:
+  T' -> % F T' .
+
+State 146:
+  F' -> ( ARGS ) .
+
+State 147:
+  F' -> [ EXP ] .
+
+State 148:
+  FIELDS -> TYPE id . ; FIELDS 
+
+State 149:
+  STRUCTREST -> shuru FIELDS khatam . ; 
+
+State 150:
+  IF -> agar ( CON ) BLOCK . ELSE 
+  ELSE -> . warna ELSEBODY 
+  ELSE -> .
+
+State 151:
+  CON' -> . aur CMP CON' 
+  CON' -> aur CMP . CON' 
+  CON' -> . ya CMP CON' 
+  CON' -> .
+
+State 152:
+  CON' -> . aur CMP CON' 
+  CON' -> . ya CMP CON' 
+  CON' -> ya CMP . CON' 
+  CON' -> .
+
+State 153:
+  CMP' -> OPR EXP .
+
+State 154:
+  WHILE -> jabtak ( CON ) BLOCK .
+
+State 155:
+  FOR -> liye ( id = EXP . ; CON ; id STEP ) BLOCK 
+
+State 156:
+  FUNC -> kaam TYPE id ( PARAMS ) . BLOCK 
+  BLOCK -> . shuru STMTS khatam 
+
+State 157:
+  PARAMS -> TYPE id . PARAMS' 
+  PARAMS' -> . , TYPE id PARAMS' 
+  PARAMS' -> .
+
+State 158:
+  ARGS' -> , EXP ARGS' .
+
+State 159:
+  IDREST -> [ EXP ] = EXP .
+
+State 160:
+  TYPE -> . int 
+  TYPE -> . float 
+  TYPE -> . char 
+  TYPE -> . bool 
+  TYPE -> . void 
+  FIELDS -> . TYPE id ; FIELDS 
+  FIELDS -> TYPE id ; . FIELDS 
+  FIELDS -> .
+
+State 161:
+  STRUCTREST -> shuru FIELDS khatam ; .
+
+State 162:
+  IF -> agar ( CON ) BLOCK ELSE .
+
+State 163:
+  BLOCK -> . shuru STMTS khatam 
+  IF -> . agar ( CON ) BLOCK ELSE 
+  ELSE -> warna . ELSEBODY 
+  ELSEBODY -> . BLOCK 
+  ELSEBODY -> . IF 
+
+State 164:
+  CON' -> aur CMP CON' .
+
+State 165:
+  CON' -> ya CMP CON' .
+
+State 166:
+  FOR -> liye ( id = EXP ; . CON ; id STEP ) BLOCK 
+  CON -> . CMP CON' 
+  CMP -> . nahi CMP 
+  CMP -> . EXP CMP' 
+  EXP -> . T EXP' 
+  T -> . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+
+State 167:
+  FUNC -> kaam TYPE id ( PARAMS ) BLOCK .
+
+State 168:
+  PARAMS -> TYPE id PARAMS' .
+
+State 169:
+  PARAMS' -> , . TYPE id PARAMS' 
+  TYPE -> . int 
+  TYPE -> . float 
+  TYPE -> . char 
+  TYPE -> . bool 
+  TYPE -> . void 
+
+State 170:
+  FIELDS -> TYPE id ; FIELDS .
+
+State 171:
+  ELSEBODY -> BLOCK .
+
+State 172:
+  ELSEBODY -> IF .
+
+State 173:
+  ELSE -> warna ELSEBODY .
+
+State 174:
+  FOR -> liye ( id = EXP ; CON . ; id STEP ) BLOCK 
+
+State 175:
+  PARAMS' -> , TYPE . id PARAMS' 
+
+State 176:
+  FOR -> liye ( id = EXP ; CON ; . id STEP ) BLOCK 
+
+State 177:
+  PARAMS' -> . , TYPE id PARAMS' 
+  PARAMS' -> , TYPE id . PARAMS' 
+  PARAMS' -> .
+
+State 178:
+  AOP -> . = 
+  AOP -> . += 
+  AOP -> . -= 
+  STEP -> . ++ 
+  STEP -> . -- 
+  STEP -> . AOP EXP 
+  FOR -> liye ( id = EXP ; CON ; id . STEP ) BLOCK 
+
+State 179:
+  PARAMS' -> , TYPE id PARAMS' .
+
+State 180:
+  STEP -> AOP . EXP 
+  EXP -> . T EXP' 
+  T -> . F T' 
+  F -> . id F' 
+  F -> . num 
+  F -> . str 
+  F -> . chr 
+  F -> . sach 
+  F -> . jhoot 
+  F -> . ( EXP ) 
+  F -> . - F 
+
+State 181:
+  FOR -> liye ( id = EXP ; CON ; id STEP . ) BLOCK 
+
+State 182:
+  STEP -> ++ .
+
+State 183:
+  STEP -> -- .
+
+State 184:
+  STEP -> AOP EXP .
+
+State 185:
+  BLOCK -> . shuru STMTS khatam 
+  FOR -> liye ( id = EXP ; CON ; id STEP ) . BLOCK 
+
+State 186:
+  FOR -> liye ( id = EXP ; CON ; id STEP ) BLOCK .
+
