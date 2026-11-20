@@ -5,6 +5,10 @@
 CITU is a procedural, C-like teaching language using Urdu reserved words. The
 authoritative LL(1) syntax grammar is `docs/grammar/grammar.txt`.
 
+The compiler supports two parser modes over this same grammar: `--parser=ll1`
+for predictive LL(1) parsing and `--parser=slr` for SLR(1) shift-reduce
+parsing. Both modes produce the same AST and use the same semantic analyzer.
+
 ## Reserved keywords
 
 | Keyword | Purpose |

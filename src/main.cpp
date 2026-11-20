@@ -1,6 +1,7 @@
 #include "lexer.hpp"
 #include "common.h"
 #include "astbuilder.hpp"
+#include "slr_parser.hpp"
 #include "semantic.hpp"
 #include <fstream>
 #include <sstream>
@@ -20,12 +21,15 @@ static const string PARSER_OUT_DIR   = "src/parser/output";
 static const string SEMANTIC_OUT_DIR = "src/semantic/output";
 static const string DEBUG_OUT_DIR    = "docs/outputs";
 
+enum class ParserMode { LL1, SLR };
+
 struct PipelineContext {
     string sourcePath;
     string grammarPath;
     string tokenStreamPath;   // src/lexer/output/tokens.citu.txt       (lexer -> parser)
     string astPath;           // src/parser/output/ast.citu.txt         (parser -> semantic)
     string typedAstPath;      // src/semantic/output/typed_ast.citu.txt (semantic -> codegen)
+    ParserMode parserMode = ParserMode::LL1;
 };
 
 static bool stageLex(PipelineContext& ctx) {
@@ -75,28 +79,42 @@ static bool stageParse(PipelineContext& ctx) {
         cout << "warning: cannot write " << ffPath << "\n";
     }
 
-    int recursive = checkLeftRecursion();
-    if (recursive > 0) {
-        cout << "\nGrammar has left recursion in " << recursive << " non-terminal(s). Fix grammar.txt.\n";
-        return false;
-    }
-    cout << "No left recursion found\n";
-
-    int conflicts = buildTable();
-    if (conflicts > 0) {
-        cout << "\nGrammar is NOT LL(1): " << conflicts << " conflict(s). Fix grammar.txt.\n";
-        return false;
-    }
-    cout << "No conflicts found in parsing table\n";
-
-    writeTableTXT(DEBUG_OUT_DIR + "/parsing_table.txt");
-
     if (!readTokens(ctx.tokenStreamPath) || !classifyAll()) {
         cout << "\nRESULT: REJECTED (0)\n";
         return false;
     }
 
-    int ok = parse(DEBUG_OUT_DIR + "/parse_trace.txt");
+    int ok = 0;
+
+    if (ctx.parserMode == ParserMode::LL1) {
+        int recursive = checkLeftRecursion();
+        if (recursive > 0) {
+            cout << "\nGrammar has left recursion in " << recursive << " non-terminal(s). Fix grammar.txt.\n";
+            return false;
+        }
+        cout << "No left recursion found\n";
+
+        int conflicts = buildTable();
+        if (conflicts > 0) {
+            cout << "\nGrammar is NOT LL(1): " << conflicts << " conflict(s). Fix grammar.txt.\n";
+            return false;
+        }
+        cout << "No conflicts found in LL(1) parsing table\n";
+        writeTableTXT(DEBUG_OUT_DIR + "/parsing_table.txt");
+        ok = parse(DEBUG_OUT_DIR + "/parse_trace.txt");
+    } else {
+        int conflicts = buildSLRTable();
+        writeSLRStatesTXT(DEBUG_OUT_DIR + "/slr_states.txt");
+        writeSLRTableTXT(DEBUG_OUT_DIR + "/slr_table.txt");
+
+        if (conflicts > 0) {
+            cout << "\nGrammar is NOT SLR(1): " << conflicts << " conflict(s):\n";
+            printSLRConflicts(cout);
+            return false;
+        }
+        cout << "No conflicts found in SLR(1) ACTION/GOTO table\n";
+        ok = parseSLR(DEBUG_OUT_DIR + "/slr_parse_trace.txt");
+    }
 
     if (!ok) {
         cout << "\nRESULT: REJECTED (0)\n";
@@ -208,7 +226,7 @@ static bool runPipeline(PipelineContext& ctx) {
 
 int main(int argc, char** argv) {
     if (argc < 3) {
-        cout << "usage: " << argv[0] << " <source.citu> <grammar.txt>\n";
+        cout << "usage: " << argv[0] << " <source.citu> <grammar.txt> [--parser=ll1|--parser=slr]\n";
         return 1;
     }
 
@@ -220,6 +238,21 @@ int main(int argc, char** argv) {
     PipelineContext ctx;
     ctx.sourcePath  = argv[1];
     ctx.grammarPath = argv[2];
+
+    if (argc >= 4) {
+        string option = argv[3];
+        if (option == "--parser=ll1") {
+            ctx.parserMode = ParserMode::LL1;
+        } else if (option == "--parser=slr") {
+            ctx.parserMode = ParserMode::SLR;
+        } else {
+            cout << "Unknown parser option '" << option
+                 << "'. Use --parser=ll1 or --parser=slr.\n";
+            return 1;
+        }
+    }
+
+    cout << "Parser mode: " << (ctx.parserMode == ParserMode::LL1 ? "LL(1)" : "SLR(1)") << "\n";
 
     bool ok = runPipeline(ctx);
 

@@ -1,11 +1,6 @@
 #include "common.h"
 #include "slr_parser.hpp"
 
-int fail(const string& type, const string& message) {
-    cout << "\nERROR [" << type << "]: " << message << "\n";
-    return 0;
-}
-
 namespace {
 
 struct Item {
