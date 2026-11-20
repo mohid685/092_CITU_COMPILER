@@ -13,7 +13,7 @@ source.citu
 
 | Location | Purpose |
 |---|---|
-| `docs/outputs/` | Debug lexer dump, FIRST/FOLLOW, parsing table, parse trace, semantic report |
+| `docs/outputs/` | Debug lexer dump, FIRST/FOLLOW, LL(1)/SLR(1) parser artifacts, semantic report |
 | `src/lexer/output/tokens.citu.txt` | Lexer-to-parser contract |
 | `src/parser/output/ast.citu.txt` | Parser-to-semantic contract |
 | `src/semantic/output/typed_ast.citu.txt` | Semantic-to-next-phase contract |
@@ -80,5 +80,7 @@ A later code-generation module can load this typed tree using the same reader.
 ## Debug artifacts
 
 `docs/outputs/` contains `lex_dump_debug.txt`, `first_follow.txt`,
-`parsing_table.txt`, `parse_trace.txt`, and `semantic_report.txt`. Terminal
-status messages remain unchanged.
+`parsing_table.txt`, `parse_trace.txt`, `slr_states.txt`, `slr_table.txt`,
+`slr_parse_trace.txt`, and `semantic_report.txt`. The selected parser mode
+does not change the lexer-to-parser or parser-to-semantic handoff formats.
+Terminal status messages remain unchanged.

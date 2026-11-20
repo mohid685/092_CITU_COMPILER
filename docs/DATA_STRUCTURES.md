@@ -7,7 +7,7 @@ This document covers the data structures used by the CITU compiler frontend.
 `LexToken` stores `TokenType type`, `string lexeme`, `int line`, and
 `int charIndex`. The lexer preserves source order in `vector<LexToken>`.
 
-## Grammar and predictive parser
+## Grammar and parser modes
 
 `Symbol` stores a grammar name and non-terminal flag. `Production` stores an
 integer left-hand-side symbol id and `vector<int>` right-hand-side ids.
@@ -21,6 +21,11 @@ table is `vector<vector<int>> table`, containing a production id or `-1`.
 `Token` is the parser form of a token: type, lexeme, line, and grammar
 terminal id. Parser input is stored in `vector<Token>` and `vector<int>`;
 the predictive parser uses `stack<int>` for grammar symbols.
+
+The SLR(1) parser constructs canonical LR(0) item sets, transition maps, and
+an ACTION/GOTO table. Its state stack is `vector<int>` and its grammar-symbol
+stack is another `vector<int>`. Both parser modes consume the same classified
+token vector and, after acceptance, pass it to the same AST builder.
 
 ## Abstract syntax tree
 
