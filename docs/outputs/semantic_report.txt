@@ -1,46 +1,24 @@
 --- Annotated AST ---
 Program   [line 1]   : void   // program
-  FuncDecl name=add type=int   [line 1]   : int   // function (int, int) -> int
-    Param name=a type=int   [line 1]   : int   // parameter
-    Param name=b type=int   [line 1]   : int   // parameter
-    Block   [line 2]   : void   // block
-      Return   [line 3]   : int   // return
-        BinaryOp op=+   [line 3]   : int   // operator +
-          Identifier name=a   [line 3]   : int   // parameter 'a' (declared line 1, scope level 1)
-          Identifier name=b   [line 3]   : int   // parameter 'b' (declared line 1, scope level 1)
-  Block   [line 6]   : void   // block
-    VarDecl name=total type=int   [line 7]   : int   // local variable (scope level 1)
-      IntLit value=0   [line 7]   : int   // literal
-    VarDecl name=i type=int   [line 8]   : int   // local variable (scope level 1)
-    For   [line 9]   : void   // for loop
-      Assign op==   [line 9]   : int   // assignment
-        Identifier name=i   [line 9]   : int   // variable 'i' (declared line 8, scope level 1)
-        IntLit value=0   [line 9]   : int   // literal
-      BinaryOp op=<   [line 9]   : bool   // operator <
-        Identifier name=i   [line 9]   : int   // variable 'i' (declared line 8, scope level 1)
-        IntLit value=5   [line 9]   : int   // literal
-      Assign op==   [line 9]   : int   // assignment
-        Identifier name=i   [line 9]   : int   // variable 'i' (declared line 8, scope level 1)
-        BinaryOp op=+   [line 9]   : int   // operator +
-          Identifier name=i   [line 9]   : int   // variable 'i' (declared line 8, scope level 1)
-          IntLit value=1   [line 9]   : int   // literal
-      Block   [line 10]   : void   // block
-        If   [line 11]   : void   // if statement
-          BinaryOp op===   [line 11]   : bool   // operator ==
-            Identifier name=i   [line 11]   : int   // variable 'i' (declared line 8, scope level 1)
-            IntLit value=2   [line 11]   : int   // literal
-          Block   [line 12]   : void   // block
-            Continue   [line 13]   : void   // continue
-          Block   [line 16]   : void   // block
-            Assign op==   [line 17]   : int   // assignment
-              Identifier name=total   [line 17]   : int   // variable 'total' (declared line 7, scope level 1)
-              BinaryOp op=+   [line 17]   : int   // operator +
-                Identifier name=total   [line 17]   : int   // variable 'total' (declared line 7, scope level 1)
-                Call name=add   [line 17]   : int   // call to 'add' (declared line 1)
-                  Identifier name=i   [line 17]   : int   // variable 'i' (declared line 8, scope level 1)
-                  IntLit value=1   [line 17]   : int   // literal
-    Print   [line 20]   : void   // print statement
-      Identifier name=total   [line 20]   : int   // variable 'total' (declared line 7, scope level 1)
+  StructDecl name=Point structType=Point   [line 1]   : struct   // struct 'Point' (2 field(s))
+    Field name=x type=int   [line 3]   : int   // field of struct 'Point'
+    Field name=y type=int   [line 4]   : int   // field of struct 'Point'
+  Block   [line 7]   : void   // block
+    VarDecl name=p struct=Point structType=Point type=struct   [line 8]   : struct   // local variable (scope level 1) (struct Point)
+    Assign op==   [line 10]   : int   // assignment
+      Member field=x   [line 10]   : int   // member 'x' of struct 'Point'
+        Identifier name=p structType=Point   [line 10]   : struct   // struct variable 'p' (struct Point, declared line 8)
+      IntLit value=10   [line 10]   : int   // literal
+    Assign op==   [line 11]   : int   // assignment
+      Member field=y   [line 11]   : int   // member 'y' of struct 'Point'
+        Identifier name=p structType=Point   [line 11]   : struct   // struct variable 'p' (struct Point, declared line 8)
+      IntLit value=20   [line 11]   : int   // literal
+    Print   [line 13]   : void   // print statement
+      Member field=x   [line 13]   : int   // member 'x' of struct 'Point'
+        Identifier name=p structType=Point   [line 13]   : struct   // struct variable 'p' (struct Point, declared line 8)
+    Print   [line 14]   : void   // print statement
+      Member field=y   [line 14]   : int   // member 'y' of struct 'Point'
+        Identifier name=p structType=Point   [line 14]   : struct   // struct variable 'p' (struct Point, declared line 8)
 
 --- Result ---
 no semantic errors

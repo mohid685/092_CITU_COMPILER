@@ -42,6 +42,8 @@ struct SemSymbol{
 
     bool isArray = false;     // CITU: `TYPE id [ num ] ;`
     string structName;        // set when type == Type::Struct
+
+    int arraySize = -1;
 };
 
 struct StructInfo{
@@ -128,6 +130,9 @@ private:
     Type visitMember(Node* n);             // CITU: id . id
 
     void checkCondition(Node* cond, const std::string& what);
+
+    void annotateStruct(Node* n, const string& structName, const string& note = "");
+    string structNameOf(const Node* t) const;
 
 
 };

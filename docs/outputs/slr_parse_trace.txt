@@ -1,96 +1,108 @@
 SLR(1) PARSE TRACE (state stack, symbol stack, input, action)
 --------------------------------------------------------------------------------
-1 | 0 | kaam void id ( ) shuru dhacha id shuru int id ; int id ; khatam ; dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 10
-2 | 0 kaam 10 | void id ( ) shuru dhacha id shuru int id ; int id ; khatam ; dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 16
-3 | 0 kaam 10 void 16 | id ( ) shuru dhacha id shuru int id ; int id ; khatam ; dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | reduce by (TYPE -> void)
-4 | 0 kaam 10 TYPE 29 | id ( ) shuru dhacha id shuru int id ; int id ; khatam ; dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 65
-5 | 0 kaam 10 TYPE 29 id 65 | ( ) shuru dhacha id shuru int id ; int id ; khatam ; dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 102
-6 | 0 kaam 10 TYPE 29 id 65 ( 102 | ) shuru dhacha id shuru int id ; int id ; khatam ; dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | reduce by (PARAMS -> eps)
-7 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 | ) shuru dhacha id shuru int id ; int id ; khatam ; dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 156
-8 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 | shuru dhacha id shuru int id ; int id ; khatam ; dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 17
-9 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 | dhacha id shuru int id ; int id ; khatam ; dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 23
-10 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 dhacha 23 | id shuru int id ; int id ; khatam ; dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 58
-11 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 dhacha 23 id 58 | shuru int id ; int id ; khatam ; dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 92
-12 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 dhacha 23 id 58 shuru 92 | int id ; int id ; khatam ; dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 12
-13 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 dhacha 23 id 58 shuru 92 int 12 | id ; int id ; khatam ; dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | reduce by (TYPE -> int)
-14 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 dhacha 23 id 58 shuru 92 TYPE 118 | id ; int id ; khatam ; dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 148
-15 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 dhacha 23 id 58 shuru 92 TYPE 118 id 148 | ; int id ; khatam ; dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 160
-16 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 dhacha 23 id 58 shuru 92 TYPE 118 id 148 ; 160 | int id ; khatam ; dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 12
-17 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 dhacha 23 id 58 shuru 92 TYPE 118 id 148 ; 160 int 12 | id ; khatam ; dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | reduce by (TYPE -> int)
-18 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 dhacha 23 id 58 shuru 92 TYPE 118 id 148 ; 160 TYPE 118 | id ; khatam ; dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 148
-19 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 dhacha 23 id 58 shuru 92 TYPE 118 id 148 ; 160 TYPE 118 id 148 | ; khatam ; dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 160
-20 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 dhacha 23 id 58 shuru 92 TYPE 118 id 148 ; 160 TYPE 118 id 148 ; 160 | khatam ; dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | reduce by (FIELDS -> eps)
-21 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 dhacha 23 id 58 shuru 92 TYPE 118 id 148 ; 160 TYPE 118 id 148 ; 160 FIELDS 170 | khatam ; dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | reduce by (FIELDS -> TYPE id ; FIELDS)
-22 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 dhacha 23 id 58 shuru 92 TYPE 118 id 148 ; 160 FIELDS 170 | khatam ; dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | reduce by (FIELDS -> TYPE id ; FIELDS)
-23 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 dhacha 23 id 58 shuru 92 FIELDS 119 | khatam ; dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 149
-24 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 dhacha 23 id 58 shuru 92 FIELDS 119 khatam 149 | ; dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 161
-25 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 dhacha 23 id 58 shuru 92 FIELDS 119 khatam 149 ; 161 | dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | reduce by (STRUCTREST -> shuru FIELDS khatam ;)
-26 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 dhacha 23 id 58 STRUCTREST 90 | dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | reduce by (STMT -> dhacha id STRUCTREST)
-27 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 | dhacha id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 23
-28 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 dhacha 23 | id id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 58
-29 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 dhacha 23 id 58 | id ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 91
-30 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 dhacha 23 id 58 id 91 | ; id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 117
-31 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 dhacha 23 id 58 id 91 ; 117 | id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | reduce by (STRUCTREST -> id ;)
-32 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 dhacha 23 id 58 STRUCTREST 90 | id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | reduce by (STMT -> dhacha id STRUCTREST)
-33 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 | id . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 11
-34 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 id 11 | . id = num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 37
-35 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 id 11 . 37 | id = num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 71
-36 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 id 11 . 37 id 71 | = num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 34
-37 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 id 11 . 37 id 71 = 34 | num ; id . id = id . id + num ; likho id . id ; khatam $  | reduce by (AOP -> =)
-38 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 | num ; id . id = id . id + num ; likho id . id ; khatam $  | shift 50
-39 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 num 50 | ; id . id = id . id + num ; likho id . id ; khatam $  | reduce by (F -> num)
-40 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 F 47 | ; id . id = id . id + num ; likho id . id ; khatam $  | reduce by (T' -> eps)
-41 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 F 47 T' 78 | ; id . id = id . id + num ; likho id . id ; khatam $  | reduce by (T -> F T')
-42 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 T 46 | ; id . id = id . id + num ; likho id . id ; khatam $  | reduce by (EXP' -> eps)
-43 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 T 46 EXP' 75 | ; id . id = id . id + num ; likho id . id ; khatam $  | reduce by (EXP -> T EXP')
-44 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 EXP 140 | ; id . id = id . id + num ; likho id . id ; khatam $  | reduce by (IDREST -> . id AOP EXP)
-45 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 id 11 IDREST 30 | ; id . id = id . id + num ; likho id . id ; khatam $  | shift 66
-46 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 id 11 IDREST 30 ; 66 | id . id = id . id + num ; likho id . id ; khatam $  | reduce by (STMT -> id IDREST ;)
-47 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 | id . id = id . id + num ; likho id . id ; khatam $  | shift 11
-48 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 id 11 | . id = id . id + num ; likho id . id ; khatam $  | shift 37
-49 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 id 11 . 37 | id = id . id + num ; likho id . id ; khatam $  | shift 71
-50 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 id 11 . 37 id 71 | = id . id + num ; likho id . id ; khatam $  | shift 34
-51 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 id 11 . 37 id 71 = 34 | id . id + num ; likho id . id ; khatam $  | reduce by (AOP -> =)
-52 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 | id . id + num ; likho id . id ; khatam $  | shift 48
-53 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 id 48 | . id + num ; likho id . id ; khatam $  | shift 85
-54 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 id 48 . 85 | id + num ; likho id . id ; khatam $  | shift 115
-55 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 id 48 . 85 id 115 | + num ; likho id . id ; khatam $  | reduce by (F' -> . id)
-56 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 id 48 F' 82 | + num ; likho id . id ; khatam $  | reduce by (F -> id F')
-57 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 F 47 | + num ; likho id . id ; khatam $  | reduce by (T' -> eps)
-58 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 F 47 T' 78 | + num ; likho id . id ; khatam $  | reduce by (T -> F T')
-59 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 T 46 | + num ; likho id . id ; khatam $  | shift 76
-60 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 T 46 + 76 | num ; likho id . id ; khatam $  | shift 50
-61 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 T 46 + 76 num 50 | ; likho id . id ; khatam $  | reduce by (F -> num)
-62 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 T 46 + 76 F 47 | ; likho id . id ; khatam $  | reduce by (T' -> eps)
-63 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 T 46 + 76 F 47 T' 78 | ; likho id . id ; khatam $  | reduce by (T -> F T')
-64 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 T 46 + 76 T 108 | ; likho id . id ; khatam $  | reduce by (EXP' -> eps)
-65 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 T 46 + 76 T 108 EXP' 141 | ; likho id . id ; khatam $  | reduce by (EXP' -> + T EXP')
-66 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 T 46 EXP' 75 | ; likho id . id ; khatam $  | reduce by (EXP -> T EXP')
-67 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 EXP 140 | ; likho id . id ; khatam $  | reduce by (IDREST -> . id AOP EXP)
-68 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 id 11 IDREST 30 | ; likho id . id ; khatam $  | shift 66
-69 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 id 11 IDREST 30 ; 66 | likho id . id ; khatam $  | reduce by (STMT -> id IDREST ;)
-70 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 | likho id . id ; khatam $  | shift 21
-71 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 | id . id ; khatam $  | shift 48
-72 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 id 48 | . id ; khatam $  | shift 85
-73 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 id 48 . 85 | id ; khatam $  | shift 115
-74 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 id 48 . 85 id 115 | ; khatam $  | reduce by (F' -> . id)
-75 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 id 48 F' 82 | ; khatam $  | reduce by (F -> id F')
-76 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 F 47 | ; khatam $  | reduce by (T' -> eps)
-77 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 F 47 T' 78 | ; khatam $  | reduce by (T -> F T')
-78 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 T 46 | ; khatam $  | reduce by (EXP' -> eps)
-79 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 T 46 EXP' 75 | ; khatam $  | reduce by (EXP -> T EXP')
-80 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 EXP 56 | ; khatam $  | shift 88
-81 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 EXP 56 ; 88 | khatam $  | reduce by (STMT -> likho EXP ;)
-82 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 STMT 41 | khatam $  | reduce by (STMTS -> eps)
-83 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 STMT 41 STMTS 73 | khatam $  | reduce by (STMTS -> STMT STMTS)
-84 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 STMTS 73 | khatam $  | reduce by (STMTS -> STMT STMTS)
-85 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMT 41 STMTS 73 | khatam $  | reduce by (STMTS -> STMT STMTS)
-86 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMT 41 STMTS 73 | khatam $  | reduce by (STMTS -> STMT STMTS)
-87 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMT 41 STMTS 73 | khatam $  | reduce by (STMTS -> STMT STMTS)
-88 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMTS 40 | khatam $  | shift 72
-89 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 shuru 17 STMTS 40 khatam 72 | $  | reduce by (BLOCK -> shuru STMTS khatam)
-90 | 0 kaam 10 TYPE 29 id 65 ( 102 PARAMS 136 ) 156 BLOCK 167 | $  | reduce by (FUNC -> kaam TYPE id ( PARAMS ) BLOCK)
-91 | 0 FUNC 3 | $  | reduce by (ITEM -> FUNC)
-92 | 0 ITEM 2 | $  | reduce by (PRG -> eps)
-93 | 0 ITEM 2 PRG 27 | $  | reduce by (PRG -> ITEM PRG)
-94 | 0 PRG 1 | $  | ACCEPT
+1 | 0 | dhacha id shuru int id ; int id ; khatam ; shuru dhacha id id ; id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 23
+2 | 0 dhacha 23 | id shuru int id ; int id ; khatam ; shuru dhacha id id ; id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 58
+3 | 0 dhacha 23 id 58 | shuru int id ; int id ; khatam ; shuru dhacha id id ; id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 92
+4 | 0 dhacha 23 id 58 shuru 92 | int id ; int id ; khatam ; shuru dhacha id id ; id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 12
+5 | 0 dhacha 23 id 58 shuru 92 int 12 | id ; int id ; khatam ; shuru dhacha id id ; id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (TYPE -> int)
+6 | 0 dhacha 23 id 58 shuru 92 TYPE 118 | id ; int id ; khatam ; shuru dhacha id id ; id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 148
+7 | 0 dhacha 23 id 58 shuru 92 TYPE 118 id 148 | ; int id ; khatam ; shuru dhacha id id ; id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 160
+8 | 0 dhacha 23 id 58 shuru 92 TYPE 118 id 148 ; 160 | int id ; khatam ; shuru dhacha id id ; id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 12
+9 | 0 dhacha 23 id 58 shuru 92 TYPE 118 id 148 ; 160 int 12 | id ; khatam ; shuru dhacha id id ; id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (TYPE -> int)
+10 | 0 dhacha 23 id 58 shuru 92 TYPE 118 id 148 ; 160 TYPE 118 | id ; khatam ; shuru dhacha id id ; id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 148
+11 | 0 dhacha 23 id 58 shuru 92 TYPE 118 id 148 ; 160 TYPE 118 id 148 | ; khatam ; shuru dhacha id id ; id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 160
+12 | 0 dhacha 23 id 58 shuru 92 TYPE 118 id 148 ; 160 TYPE 118 id 148 ; 160 | khatam ; shuru dhacha id id ; id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (FIELDS -> eps)
+13 | 0 dhacha 23 id 58 shuru 92 TYPE 118 id 148 ; 160 TYPE 118 id 148 ; 160 FIELDS 170 | khatam ; shuru dhacha id id ; id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (FIELDS -> TYPE id ; FIELDS)
+14 | 0 dhacha 23 id 58 shuru 92 TYPE 118 id 148 ; 160 FIELDS 170 | khatam ; shuru dhacha id id ; id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (FIELDS -> TYPE id ; FIELDS)
+15 | 0 dhacha 23 id 58 shuru 92 FIELDS 119 | khatam ; shuru dhacha id id ; id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 149
+16 | 0 dhacha 23 id 58 shuru 92 FIELDS 119 khatam 149 | ; shuru dhacha id id ; id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 161
+17 | 0 dhacha 23 id 58 shuru 92 FIELDS 119 khatam 149 ; 161 | shuru dhacha id id ; id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (STRUCTREST -> shuru FIELDS khatam ;)
+18 | 0 dhacha 23 id 58 STRUCTREST 90 | shuru dhacha id id ; id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (STMT -> dhacha id STRUCTREST)
+19 | 0 STMT 6 | shuru dhacha id id ; id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (ITEM -> STMT)
+20 | 0 ITEM 2 | shuru dhacha id id ; id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 17
+21 | 0 ITEM 2 shuru 17 | dhacha id id ; id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 23
+22 | 0 ITEM 2 shuru 17 dhacha 23 | id id ; id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 58
+23 | 0 ITEM 2 shuru 17 dhacha 23 id 58 | id ; id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 91
+24 | 0 ITEM 2 shuru 17 dhacha 23 id 58 id 91 | ; id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 117
+25 | 0 ITEM 2 shuru 17 dhacha 23 id 58 id 91 ; 117 | id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (STRUCTREST -> id ;)
+26 | 0 ITEM 2 shuru 17 dhacha 23 id 58 STRUCTREST 90 | id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (STMT -> dhacha id STRUCTREST)
+27 | 0 ITEM 2 shuru 17 STMT 41 | id . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 11
+28 | 0 ITEM 2 shuru 17 STMT 41 id 11 | . id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 37
+29 | 0 ITEM 2 shuru 17 STMT 41 id 11 . 37 | id = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 71
+30 | 0 ITEM 2 shuru 17 STMT 41 id 11 . 37 id 71 | = num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 34
+31 | 0 ITEM 2 shuru 17 STMT 41 id 11 . 37 id 71 = 34 | num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (AOP -> =)
+32 | 0 ITEM 2 shuru 17 STMT 41 id 11 . 37 id 71 AOP 107 | num ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 50
+33 | 0 ITEM 2 shuru 17 STMT 41 id 11 . 37 id 71 AOP 107 num 50 | ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (F -> num)
+34 | 0 ITEM 2 shuru 17 STMT 41 id 11 . 37 id 71 AOP 107 F 47 | ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (T' -> eps)
+35 | 0 ITEM 2 shuru 17 STMT 41 id 11 . 37 id 71 AOP 107 F 47 T' 78 | ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (T -> F T')
+36 | 0 ITEM 2 shuru 17 STMT 41 id 11 . 37 id 71 AOP 107 T 46 | ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (EXP' -> eps)
+37 | 0 ITEM 2 shuru 17 STMT 41 id 11 . 37 id 71 AOP 107 T 46 EXP' 75 | ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (EXP -> T EXP')
+38 | 0 ITEM 2 shuru 17 STMT 41 id 11 . 37 id 71 AOP 107 EXP 140 | ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (IDREST -> . id AOP EXP)
+39 | 0 ITEM 2 shuru 17 STMT 41 id 11 IDREST 30 | ; id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 66
+40 | 0 ITEM 2 shuru 17 STMT 41 id 11 IDREST 30 ; 66 | id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (STMT -> id IDREST ;)
+41 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 | id . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 11
+42 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 id 11 | . id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 37
+43 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 id 11 . 37 | id = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 71
+44 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 id 11 . 37 id 71 | = num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 34
+45 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 id 11 . 37 id 71 = 34 | num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (AOP -> =)
+46 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 | num ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 50
+47 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 num 50 | ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (F -> num)
+48 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 F 47 | ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (T' -> eps)
+49 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 F 47 T' 78 | ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (T -> F T')
+50 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 T 46 | ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (EXP' -> eps)
+51 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 T 46 EXP' 75 | ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (EXP -> T EXP')
+52 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 id 11 . 37 id 71 AOP 107 EXP 140 | ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (IDREST -> . id AOP EXP)
+53 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 id 11 IDREST 30 | ; likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 66
+54 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 id 11 IDREST 30 ; 66 | likho ( id . id ) ; likho ( id . id ) ; khatam $  | reduce by (STMT -> id IDREST ;)
+55 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 | likho ( id . id ) ; likho ( id . id ) ; khatam $  | shift 21
+56 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 likho 21 | ( id . id ) ; likho ( id . id ) ; khatam $  | shift 49
+57 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 likho 21 ( 49 | id . id ) ; likho ( id . id ) ; khatam $  | shift 48
+58 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 likho 21 ( 49 id 48 | . id ) ; likho ( id . id ) ; khatam $  | shift 85
+59 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 likho 21 ( 49 id 48 . 85 | id ) ; likho ( id . id ) ; khatam $  | shift 115
+60 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 likho 21 ( 49 id 48 . 85 id 115 | ) ; likho ( id . id ) ; khatam $  | reduce by (F' -> . id)
+61 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 likho 21 ( 49 id 48 F' 82 | ) ; likho ( id . id ) ; khatam $  | reduce by (F -> id F')
+62 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 likho 21 ( 49 F 47 | ) ; likho ( id . id ) ; khatam $  | reduce by (T' -> eps)
+63 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 likho 21 ( 49 F 47 T' 78 | ) ; likho ( id . id ) ; khatam $  | reduce by (T -> F T')
+64 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 likho 21 ( 49 T 46 | ) ; likho ( id . id ) ; khatam $  | reduce by (EXP' -> eps)
+65 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 likho 21 ( 49 T 46 EXP' 75 | ) ; likho ( id . id ) ; khatam $  | reduce by (EXP -> T EXP')
+66 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 likho 21 ( 49 EXP 86 | ) ; likho ( id . id ) ; khatam $  | shift 116
+67 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 likho 21 ( 49 EXP 86 ) 116 | ; likho ( id . id ) ; khatam $  | reduce by (F -> ( EXP ))
+68 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 likho 21 F 47 | ; likho ( id . id ) ; khatam $  | reduce by (T' -> eps)
+69 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 likho 21 F 47 T' 78 | ; likho ( id . id ) ; khatam $  | reduce by (T -> F T')
+70 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 likho 21 T 46 | ; likho ( id . id ) ; khatam $  | reduce by (EXP' -> eps)
+71 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 likho 21 T 46 EXP' 75 | ; likho ( id . id ) ; khatam $  | reduce by (EXP -> T EXP')
+72 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 likho 21 EXP 56 | ; likho ( id . id ) ; khatam $  | shift 88
+73 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 likho 21 EXP 56 ; 88 | likho ( id . id ) ; khatam $  | reduce by (STMT -> likho EXP ;)
+74 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 | likho ( id . id ) ; khatam $  | shift 21
+75 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 | ( id . id ) ; khatam $  | shift 49
+76 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 ( 49 | id . id ) ; khatam $  | shift 48
+77 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 ( 49 id 48 | . id ) ; khatam $  | shift 85
+78 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 ( 49 id 48 . 85 | id ) ; khatam $  | shift 115
+79 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 ( 49 id 48 . 85 id 115 | ) ; khatam $  | reduce by (F' -> . id)
+80 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 ( 49 id 48 F' 82 | ) ; khatam $  | reduce by (F -> id F')
+81 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 ( 49 F 47 | ) ; khatam $  | reduce by (T' -> eps)
+82 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 ( 49 F 47 T' 78 | ) ; khatam $  | reduce by (T -> F T')
+83 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 ( 49 T 46 | ) ; khatam $  | reduce by (EXP' -> eps)
+84 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 ( 49 T 46 EXP' 75 | ) ; khatam $  | reduce by (EXP -> T EXP')
+85 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 ( 49 EXP 86 | ) ; khatam $  | shift 116
+86 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 ( 49 EXP 86 ) 116 | ; khatam $  | reduce by (F -> ( EXP ))
+87 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 F 47 | ; khatam $  | reduce by (T' -> eps)
+88 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 F 47 T' 78 | ; khatam $  | reduce by (T -> F T')
+89 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 T 46 | ; khatam $  | reduce by (EXP' -> eps)
+90 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 T 46 EXP' 75 | ; khatam $  | reduce by (EXP -> T EXP')
+91 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 EXP 56 | ; khatam $  | shift 88
+92 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 likho 21 EXP 56 ; 88 | khatam $  | reduce by (STMT -> likho EXP ;)
+93 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 STMT 41 | khatam $  | reduce by (STMTS -> eps)
+94 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 STMT 41 STMTS 73 | khatam $  | reduce by (STMTS -> STMT STMTS)
+95 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 STMT 41 STMTS 73 | khatam $  | reduce by (STMTS -> STMT STMTS)
+96 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMT 41 STMTS 73 | khatam $  | reduce by (STMTS -> STMT STMTS)
+97 | 0 ITEM 2 shuru 17 STMT 41 STMT 41 STMTS 73 | khatam $  | reduce by (STMTS -> STMT STMTS)
+98 | 0 ITEM 2 shuru 17 STMT 41 STMTS 73 | khatam $  | reduce by (STMTS -> STMT STMTS)
+99 | 0 ITEM 2 shuru 17 STMTS 40 | khatam $  | shift 72
+100 | 0 ITEM 2 shuru 17 STMTS 40 khatam 72 | $  | reduce by (BLOCK -> shuru STMTS khatam)
+101 | 0 ITEM 2 BLOCK 5 | $  | reduce by (STMT -> BLOCK)
+102 | 0 ITEM 2 STMT 6 | $  | reduce by (ITEM -> STMT)
+103 | 0 ITEM 2 ITEM 2 | $  | reduce by (PRG -> eps)
+104 | 0 ITEM 2 ITEM 2 PRG 27 | $  | reduce by (PRG -> ITEM PRG)
+105 | 0 ITEM 2 PRG 27 | $  | reduce by (PRG -> ITEM PRG)
+106 | 0 PRG 1 | $  | ACCEPT
