@@ -1,4 +1,5 @@
 #include "semantic.hpp"
+#include <cstdlib>
 
 string typeToString(Type t) {
     string result;
@@ -228,6 +229,36 @@ void SemanticAnalyzer::annotate(Node* n, Type t, const string& note) {
     }
 }
 
+// Same as annotate(), but also stamps the concrete struct type name as a
+// first-class, machine-readable attribute (n->attrs["structType"]) rather
+// than leaving it recoverable only from free-text `note` prose. This is
+// what a later stage (codegen, or any other tool reading the serialized
+// typed AST) should read to resolve "which struct" -- not n->type, which
+// for every struct-typed node is just the generic literal word "struct".
+void SemanticAnalyzer::annotateStruct(Node* n, const string& structName, const string& note) {
+    annotate(n, Type::Struct, note);
+    n->attrs["structType"] = structName;
+}
+
+// Resolves the concrete struct type name of an assignment target/value,
+// when it's a bare struct-typed identifier. Returns "" for anything else
+// (Index/Member targets can never be struct-typed, since the grammar does
+// not allow struct-typed array elements or struct fields). Used only as
+// defensive hardening in visitAssign() -- see the comment there.
+string SemanticAnalyzer::structNameOf(const Node* t) const {
+    string result;
+
+    if (t != nullptr && t->kind == "Identifier") {
+        const SemSymbol* sym = symbols_.lookup(t->attr("name"));
+
+        if (sym != nullptr) {
+            result = sym->structName;
+        }
+    }
+
+    return result;
+}
+
 void SemanticAnalyzer::analyze(Node* root) {
     errors_.clear();
     structs_.clear();
@@ -392,7 +423,7 @@ void SemanticAnalyzer::visitStructDecl(Node* n) {
         dup = true;
     }
     else {
-        annotate(n, Type::Struct, "struct '" + name + "' (" + to_string(n->children.size()) + " field(s))");
+        annotateStruct(n, name, "struct '" + name + "' (" + to_string(n->children.size()) + " field(s))");
     }
 
     for (auto& c : n->children) {
@@ -437,6 +468,7 @@ void SemanticAnalyzer::visitVarDecl(Node* n) {
     string structName = n->attr("struct");
     Type declared = isStruct ? Type::Struct : stringToType(n->attr("type"));
     bool isArray = (n->attr("array") == "yes" || n->attr("array") == "true");
+    int arraySize = -1;
 
     if (name.empty()) {
         error(n, "variable declaration without a name");
@@ -466,6 +498,12 @@ void SemanticAnalyzer::visitVarDecl(Node* n) {
             if (n->child(0)->kind != "IntLit") {
                 error(n->child(0), "array size must be an integer literal");
             }
+            else {
+                // Recorded for later stages (codegen) so the declared
+                // element count doesn't have to be re-parsed out of the
+                // AST a second time; -1 (unset) if absent or invalid.
+                arraySize = atoi(n->child(0)->attr("value").c_str());
+            }
         }
     }
     else if (n->child(0) != nullptr) {
@@ -485,6 +523,7 @@ void SemanticAnalyzer::visitVarDecl(Node* n) {
     sym.type = declared;
     sym.decLine = n->line;
     sym.isArray = isArray;
+    sym.arraySize = arraySize;
     sym.structName = structName;
 
     if (!symbols_.declare(sym)) {
@@ -510,7 +549,12 @@ void SemanticAnalyzer::visitVarDecl(Node* n) {
             scopeNote += " (struct " + structName + ")";
         }
 
-        annotate(n, declared, scopeNote);
+        if (declared == Type::Struct) {
+            annotateStruct(n, structName, scopeNote);
+        }
+        else {
+            annotate(n, declared, scopeNote);
+        }
     }
 }
 
@@ -975,7 +1019,7 @@ Type SemanticAnalyzer::visitMember(Node* n) {
             annotate(n, Type::Error, "ERROR: member access on non-struct");
         }
         else {
-            annotate(target, Type::Struct, "struct variable '" + name + "' (struct " + sym->structName + ", declared line " + to_string(sym->decLine) + ")");
+            annotateStruct(target, sym->structName, "struct variable '" + name + "' (struct " + sym->structName + ", declared line " + to_string(sym->decLine) + ")");
 
             auto it = structs_.find(sym->structName);
 
@@ -1113,6 +1157,22 @@ Type SemanticAnalyzer::visitAssign(Node* n) {
             else if (op != "=") {
                 error(n, "unknown assignment operator '" + op + "'");
                 annotate(n, Type::Error, "ERROR: unknown assignment operator");
+                result = Type::Error;
+            }
+            // Defensive hardening, not a currently-reachable case: every
+            // bare struct-typed Identifier is already rejected outright by
+            // visitIdentifier() ("must be accessed through a field"), in
+            // both the target and value position, so tt/vt would already
+            // be Type::Error by this point for any struct variable used
+            // here today. This guard only matters if a later change ever
+            // introduces a legitimate whole-struct-copy path that bypasses
+            // that blanket rejection -- it ensures struct identity (not
+            // just "both are Type::Struct") would still be enforced.
+            else if (tt == Type::Struct && vt == Type::Struct &&
+                     structNameOf(target) != structNameOf(value)) {
+                error(n, "cannot assign '" + structNameOf(value) + "' to '" + tname +
+                         "' of struct type '" + structNameOf(target) + "'");
+                annotate(n, Type::Error, "ERROR: struct type mismatch in assignment");
                 result = Type::Error;
             }
             else if (!isAssignable(tt, vt)) {
