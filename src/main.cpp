@@ -26,9 +26,9 @@ enum class ParserMode { LL1, SLR };
 struct PipelineContext {
     string sourcePath;
     string grammarPath;
-    string tokenStreamPath;   // src/lexer/output/tokens.citu.txt       (lexer -> parser)
-    string astPath;           // src/parser/output/ast.citu.txt         (parser -> semantic)
-    string typedAstPath;      // src/semantic/output/typed_ast.citu.txt (semantic -> codegen)
+    string tokenStreamPath;   // src/lexer/output/tokens.citu       (lexer -> parser)
+    string astPath;           // src/parser/output/ast.citu         (parser -> semantic)
+    string typedAstPath;      // src/semantic/output/typed_ast.citu (semantic -> codegen)
     ParserMode parserMode = ParserMode::LL1;
 };
 
@@ -54,7 +54,7 @@ static bool stageLex(PipelineContext& ctx) {
         return false;
     }
 
-    ctx.tokenStreamPath = LEXER_OUT_DIR + "/tokens.citu.txt";
+    ctx.tokenStreamPath = LEXER_OUT_DIR + "/tokens.citu";
     lexer.dumpTokenStream(ctx.tokenStreamPath);
 
     cout << "Tokenization successful. Token stream written to " << ctx.tokenStreamPath << "\n";
@@ -131,7 +131,7 @@ static bool stageParse(PipelineContext& ctx) {
         return false;
     }
 
-    ctx.astPath = PARSER_OUT_DIR + "/ast.citu.txt";
+    ctx.astPath = PARSER_OUT_DIR + "/ast.citu";
     try {
         dumpASTText(ctx.astPath, root.get());
     } catch (const exception& e) {
@@ -194,7 +194,7 @@ static bool stageSemantic(PipelineContext& ctx) {
         cout << "warning: cannot write " << reportPath << "\n";
     }
     
-    ctx.typedAstPath = SEMANTIC_OUT_DIR + "/typed_ast.citu.txt";
+    ctx.typedAstPath = SEMANTIC_OUT_DIR + "/typed_ast.citu";
 
     try {
         dumpASTText(ctx.typedAstPath, root.get());
