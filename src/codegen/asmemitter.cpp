@@ -48,6 +48,8 @@ void AsmEmitter::rdataLine(const string& line) {
 string AsmEmitter::assemble() const {
     ostringstream out;
 
+    out << "default rel\n";
+
     for (const auto& e : externs_) {
         out << "extern " << e << "\n";
     }
