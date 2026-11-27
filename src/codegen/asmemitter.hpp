@@ -1,0 +1,36 @@
+#ifndef CG_ASMEMITTER_HPP
+#define CG_ASMEMITTER_HPP
+
+#include "operand.hpp"
+#include <string>
+#include <vector>
+#include <fstream>
+
+using namespace std;
+
+class AsmEmitter {
+public:
+    void externSym(const string& name);
+    void globalSym(const string& name);
+
+    void instr(const string& mnemonic);
+    void instr(const string& mnemonic, const Operand& a);
+    void instr(const string& mnemonic, const Operand& a, const Operand& b);
+
+    void label(const string& name);
+    void comment(const string& text);
+    void blank();
+
+    void dataLine(const string& line);
+    void bssLine(const string& line);
+    void rdataLine(const string& line);
+
+    string assemble() const;
+    void writeToFile(const string& path) const;
+
+private:
+    vector<string> externs_, globals_;
+    vector<string> text_, data_, bss_, rdata_;
+};
+
+#endif
