@@ -1,0 +1,27 @@
+dhacha Rect
+shuru
+    int width;
+    int height;
+khatam;
+
+kaam int area ( int w , int h )
+shuru
+    wapas w * h;
+khatam
+
+shuru
+    dhacha Rect r;
+    r.width = 5;
+    r.height = 5;
+
+    int a;
+    a = area ( r.width , r.height );
+
+    int bonus;
+    bonus = -10;
+
+    int total;
+    total = a + bonus;
+
+    likho ( total );
+khatam

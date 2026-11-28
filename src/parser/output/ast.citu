@@ -1,50 +1,51 @@
 CITU-AST 2
-# ===================================================================================
-# AST   (parser output)   |   nodes: 42   |   depth: 10
-# ===================================================================================
-# TREE                                            LINE     ATTRIBUTES              
-# -----------------------------------------------------------------------------------
-Program                                         line 1
-├── FuncDecl                                    line 1   name="add"  type="int"
-│   ├── Param                                   line 1   name="a"  type="int"
-│   ├── Param                                   line 1   name="b"  type="int"
-│   └── Block                                   line 2
-│       └── Return                              line 3
-│           └── BinaryOp                        line 3   op="+"
-│               ├── Identifier                  line 3   name="a"
-│               └── Identifier                  line 3   name="b"
-└── Block                                       line 6
-    ├── VarDecl                                 line 7   name="total"  type="int"
-    │   └── IntLit                              line 7   value="0"
-    ├── VarDecl                                 line 8   name="i"  type="int"
-    ├── For                                     line 9
-    │   ├── Assign                              line 9   op="="
-    │   │   ├── Identifier                      line 9   name="i"
-    │   │   └── IntLit                          line 9   value="0"
-    │   ├── BinaryOp                            line 9   op="<"
-    │   │   ├── Identifier                      line 9   name="i"
-    │   │   └── IntLit                          line 9   value="5"
-    │   ├── Assign                              line 9   op="="
-    │   │   ├── Identifier                      line 9   name="i"
-    │   │   └── BinaryOp                        line 9   op="+"
-    │   │       ├── Identifier                  line 9   name="i"
-    │   │       └── IntLit                      line 9   value="1"
-    │   └── Block                               line 10
-    │       └── If                              line 11
-    │           ├── BinaryOp                    line 11  op="=="
-    │           │   ├── Identifier              line 11  name="i"
-    │           │   └── IntLit                  line 11  value="2"
-    │           ├── Block                       line 12
-    │           │   └── Continue                line 13
-    │           └── Block                       line 16
-    │               └── Assign                  line 17  op="="
-    │                   ├── Identifier          line 17  name="total"
-    │                   └── BinaryOp            line 17  op="+"
-    │                       ├── Identifier      line 17  name="total"
-    │                       └── Call            line 17  name="add"
-    │                           ├── Identifier  line 17  name="i"
-    │                           └── IntLit      line 17  value="1"
-    └── Print                                   line 20
-        └── Identifier                          line 20  name="total"
-# ===================================================================================
+# =================================================================================
+# AST   (parser output)   |   nodes: 43   |   depth: 6
+# =================================================================================
+# TREE                            LINE     ATTRIBUTES                            
+# ---------------------------------------------------------------------------------
+Program                         line 1
+├── StructDecl                  line 1   name="Rect"
+│   ├── Field                   line 3   name="width"  type="int"
+│   └── Field                   line 4   name="height"  type="int"
+├── FuncDecl                    line 7   name="area"  type="int"
+│   ├── Param                   line 7   name="w"  type="int"
+│   ├── Param                   line 7   name="h"  type="int"
+│   └── Block                   line 8
+│       └── Return              line 9
+│           └── BinaryOp        line 9   op="*"
+│               ├── Identifier  line 9   name="w"
+│               └── Identifier  line 9   name="h"
+└── Block                       line 12
+    ├── VarDecl                 line 13  name="r"  struct="Rect"  type="struct"
+    ├── Assign                  line 14  op="="
+    │   ├── Member              line 14  field="width"
+    │   │   └── Identifier      line 14  name="r"
+    │   └── IntLit              line 14  value="5"
+    ├── Assign                  line 15  op="="
+    │   ├── Member              line 15  field="height"
+    │   │   └── Identifier      line 15  name="r"
+    │   └── IntLit              line 15  value="5"
+    ├── VarDecl                 line 17  name="a"  type="int"
+    ├── Assign                  line 18  op="="
+    │   ├── Identifier          line 18  name="a"
+    │   └── Call                line 18  name="area"
+    │       ├── Member          line 18  field="width"
+    │       │   └── Identifier  line 18  name="r"
+    │       └── Member          line 18  field="height"
+    │           └── Identifier  line 18  name="r"
+    ├── VarDecl                 line 20  name="bonus"  type="int"
+    ├── Assign                  line 21  op="="
+    │   ├── Identifier          line 21  name="bonus"
+    │   └── UnaryOp             line 21  op="-"
+    │       └── IntLit          line 21  value="10"
+    ├── VarDecl                 line 23  name="total"  type="int"
+    ├── Assign                  line 24  op="="
+    │   ├── Identifier          line 24  name="total"
+    │   └── BinaryOp            line 24  op="+"
+    │       ├── Identifier      line 24  name="a"
+    │       └── Identifier      line 24  name="bonus"
+    └── Print                   line 26
+        └── Identifier          line 26  name="total"
+# =================================================================================
 END

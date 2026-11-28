@@ -1,0 +1,8 @@
+int g_count;
+float g_ratio;
+bool g_flag;
+char g_grade;
+int g_scores[5];
+
+shuru
+khatam
