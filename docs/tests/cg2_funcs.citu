@@ -1,0 +1,26 @@
+kaam void noop ( )
+shuru
+khatam
+
+kaam int one_param ( int a )
+shuru
+    wapas a;
+khatam
+
+kaam float two_params ( float a , float b )
+shuru
+    wapas a;
+khatam
+
+kaam int four_params ( int a , int b , int c , int d )
+shuru
+    wapas a;
+khatam
+
+kaam int mixed_params ( int a , float b , int c , float d )
+shuru
+    wapas a;
+khatam
+
+shuru
+khatam

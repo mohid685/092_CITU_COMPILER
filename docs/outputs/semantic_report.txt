@@ -1,91 +1,47 @@
 --- Annotated AST ---
 Program   [line 1]   : void   // program
-  Block   [line 1]   : void   // block
-    VarDecl array=yes name=arr type=int   [line 2]   : int   // local variable (scope level 1) (array)
-      IntLit value=5   [line 2]   : -
-    VarDecl name=i type=int   [line 3]   : int   // local variable (scope level 1)
-      IntLit value=0   [line 3]   : int   // literal
-    Assign op==   [line 4]   : int   // assignment
-      Index   [line 4]   : int   // array index
-        Identifier name=arr   [line 4]   : int   // array 'arr' (declared line 2)
-        IntLit value=0   [line 4]   : int   // literal
-      UnaryOp op=-   [line 4]   : int   // operator -
-        IntLit value=10   [line 4]   : int   // literal
-    While   [line 6]   : void   // while loop
-      BinaryOp op=<   [line 6]   : bool   // operator <
-        Identifier name=i   [line 6]   : int   // variable 'i' (declared line 3, scope level 1)
-        IntLit value=5   [line 6]   : int   // literal
-      Block   [line 7]   : void   // block
-        Assign op==   [line 8]   : int   // assignment
-          Index   [line 8]   : int   // array index
-            Identifier name=arr   [line 8]   : int   // array 'arr' (declared line 2)
-            Identifier name=i   [line 8]   : int   // variable 'i' (declared line 3, scope level 1)
-          BinaryOp op=*   [line 8]   : int   // operator *
-            Identifier name=i   [line 8]   : int   // variable 'i' (declared line 3, scope level 1)
-            IntLit value=2   [line 8]   : int   // literal
-        IncDec op=++   [line 9]   : int   // operator ++
-          Identifier name=i   [line 9]   : int   // variable 'i' (declared line 3, scope level 1)
-    Assign op==   [line 12]   : int   // assignment
-      Identifier name=i   [line 12]   : int   // variable 'i' (declared line 3, scope level 1)
-      IntLit value=0   [line 12]   : int   // literal
-    While   [line 13]   : void   // while loop
-      BinaryOp op=aur   [line 13]   : bool   // operator aur
-        BinaryOp op=<   [line 13]   : bool   // operator <
-          Identifier name=i   [line 13]   : int   // variable 'i' (declared line 3, scope level 1)
-          IntLit value=5   [line 13]   : int   // literal
-        BinaryOp op=<   [line 13]   : bool   // operator <
-          Index   [line 13]   : int   // array index
-            Identifier name=arr   [line 13]   : int   // array 'arr' (declared line 2)
-            Identifier name=i   [line 13]   : int   // variable 'i' (declared line 3, scope level 1)
-          IntLit value=100   [line 13]   : int   // literal
-      Block   [line 14]   : void   // block
-        If   [line 15]   : void   // if statement
-          BinaryOp op=ya   [line 15]   : bool   // operator ya
-            BinaryOp op=<   [line 15]   : bool   // operator <
-              Identifier name=i   [line 15]   : int   // variable 'i' (declared line 3, scope level 1)
-              IntLit value=3   [line 15]   : int   // literal
-            UnaryOp op=nahi   [line 15]   : bool   // operator nahi
-              BinaryOp op===   [line 15]   : bool   // operator ==
-                Identifier name=i   [line 15]   : int   // variable 'i' (declared line 3, scope level 1)
-                IntLit value=0   [line 15]   : int   // literal
-          Block   [line 16]   : void   // block
-            Print   [line 17]   : void   // print statement
-              Index   [line 17]   : int   // array index
-                Identifier name=arr   [line 17]   : int   // array 'arr' (declared line 2)
-                Identifier name=i   [line 17]   : int   // variable 'i' (declared line 3, scope level 1)
-        Assign op==   [line 19]   : int   // assignment
-          Identifier name=i   [line 19]   : int   // variable 'i' (declared line 3, scope level 1)
-          BinaryOp op=+   [line 19]   : int   // operator +
-            Identifier name=i   [line 19]   : int   // variable 'i' (declared line 3, scope level 1)
-            IntLit value=1   [line 19]   : int   // literal
-    For   [line 22]   : void   // for loop
-      Assign op==   [line 22]   : int   // assignment
-        Identifier name=i   [line 22]   : int   // variable 'i' (declared line 3, scope level 1)
-        IntLit value=0   [line 22]   : int   // literal
-      BinaryOp op=<   [line 22]   : bool   // operator <
-        Identifier name=i   [line 22]   : int   // variable 'i' (declared line 3, scope level 1)
-        IntLit value=3   [line 22]   : int   // literal
-      IncDec op=++   [line 22]   : int   // operator ++
-        Identifier name=i   [line 22]   : int   // variable 'i' (declared line 3, scope level 1)
-      Block   [line 23]   : void   // block
-        Print   [line 24]   : void   // print statement
-          Identifier name=i   [line 24]   : int   // variable 'i' (declared line 3, scope level 1)
-    VarDecl name=grade type=char   [line 27]   : char   // local variable (scope level 1)
-      CharLit value='A'   [line 27]   : char   // literal
-    Read   [line 28]   : void   // read statement
-      Identifier name=grade   [line 28]   : char   // read target (declared line 27)
-    VarDecl name=passed type=bool   [line 29]   : bool   // local variable (scope level 1)
-      BoolLit value=sach   [line 29]   : bool   // literal
-    If   [line 30]   : void   // if statement
-      BinaryOp op===   [line 30]   : bool   // operator ==
-        Identifier name=passed   [line 30]   : bool   // variable 'passed' (declared line 29, scope level 1)
-        BoolLit value=sach   [line 30]   : bool   // literal
-      Block   [line 31]   : void   // block
-        Print   [line 32]   : void   // print statement
-          StringLit value="Pass"   [line 32]   : string   // literal
-      Block   [line 35]   : void   // block
-        Print   [line 36]   : void   // print statement
-          StringLit value="Fail"   [line 36]   : string   // literal
+  StructDecl name=Rect structType=Rect   [line 1]   : struct   // struct 'Rect' (2 field(s))
+    Field name=width type=int   [line 3]   : int   // field of struct 'Rect'
+    Field name=height type=int   [line 4]   : int   // field of struct 'Rect'
+  FuncDecl name=area type=int   [line 7]   : int   // function (int, int) -> int
+    Param name=w type=int   [line 7]   : int   // parameter
+    Param name=h type=int   [line 7]   : int   // parameter
+    Block   [line 8]   : void   // block
+      Return   [line 9]   : int   // return
+        BinaryOp op=*   [line 9]   : int   // operator *
+          Identifier name=w   [line 9]   : int   // parameter 'w' (declared line 7, scope level 1)
+          Identifier name=h   [line 9]   : int   // parameter 'h' (declared line 7, scope level 1)
+  Block   [line 12]   : void   // block
+    VarDecl name=r struct=Rect structType=Rect type=struct   [line 13]   : struct   // local variable (scope level 1) (struct Rect)
+    Assign op==   [line 14]   : int   // assignment
+      Member field=width   [line 14]   : int   // member 'width' of struct 'Rect'
+        Identifier name=r structType=Rect   [line 14]   : struct   // struct variable 'r' (struct Rect, declared line 13)
+      IntLit value=5   [line 14]   : int   // literal
+    Assign op==   [line 15]   : int   // assignment
+      Member field=height   [line 15]   : int   // member 'height' of struct 'Rect'
+        Identifier name=r structType=Rect   [line 15]   : struct   // struct variable 'r' (struct Rect, declared line 13)
+      IntLit value=5   [line 15]   : int   // literal
+    VarDecl name=a type=int   [line 17]   : int   // local variable (scope level 1)
+    Assign op==   [line 18]   : int   // assignment
+      Identifier name=a   [line 18]   : int   // variable 'a' (declared line 17, scope level 1)
+      Call name=area   [line 18]   : int   // call to 'area' (declared line 7)
+        Member field=width   [line 18]   : int   // member 'width' of struct 'Rect'
+          Identifier name=r structType=Rect   [line 18]   : struct   // struct variable 'r' (struct Rect, declared line 13)
+        Member field=height   [line 18]   : int   // member 'height' of struct 'Rect'
+          Identifier name=r structType=Rect   [line 18]   : struct   // struct variable 'r' (struct Rect, declared line 13)
+    VarDecl name=bonus type=int   [line 20]   : int   // local variable (scope level 1)
+    Assign op==   [line 21]   : int   // assignment
+      Identifier name=bonus   [line 21]   : int   // variable 'bonus' (declared line 20, scope level 1)
+      UnaryOp op=-   [line 21]   : int   // operator -
+        IntLit value=10   [line 21]   : int   // literal
+    VarDecl name=total type=int   [line 23]   : int   // local variable (scope level 1)
+    Assign op==   [line 24]   : int   // assignment
+      Identifier name=total   [line 24]   : int   // variable 'total' (declared line 23, scope level 1)
+      BinaryOp op=+   [line 24]   : int   // operator +
+        Identifier name=a   [line 24]   : int   // variable 'a' (declared line 17, scope level 1)
+        Identifier name=bonus   [line 24]   : int   // variable 'bonus' (declared line 20, scope level 1)
+    Print   [line 26]   : void   // print statement
+      Identifier name=total   [line 26]   : int   // variable 'total' (declared line 23, scope level 1)
 
 --- Result ---
 no semantic errors

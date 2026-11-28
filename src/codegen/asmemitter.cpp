@@ -21,6 +21,10 @@ void AsmEmitter::instr(const string& m, const Operand& a, const Operand& b) {
     text_.push_back("    " + m + " " + a.str() + ", " + b.str());
 }
 
+void AsmEmitter::instr(const string& m, const Operand& a, const Operand& b, const Operand& c) {
+    text_.push_back("    " + m + " " + a.str() + ", " + b.str() + ", " + c.str());
+}
+
 void AsmEmitter::label(const string& name) {
     text_.push_back(name + ":");
 }
@@ -47,6 +51,8 @@ void AsmEmitter::rdataLine(const string& line) {
 
 string AsmEmitter::assemble() const {
     ostringstream out;
+
+    out << "default rel\n";
 
     for (const auto& e : externs_) {
         out << "extern " << e << "\n";
