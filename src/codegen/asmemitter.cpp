@@ -21,6 +21,10 @@ void AsmEmitter::instr(const string& m, const Operand& a, const Operand& b) {
     text_.push_back("    " + m + " " + a.str() + ", " + b.str());
 }
 
+void AsmEmitter::instr(const string& m, const Operand& a, const Operand& b, const Operand& c) {
+    text_.push_back("    " + m + " " + a.str() + ", " + b.str() + ", " + c.str());
+}
+
 void AsmEmitter::label(const string& name) {
     text_.push_back(name + ":");
 }

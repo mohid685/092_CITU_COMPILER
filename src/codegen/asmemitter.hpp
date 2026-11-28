@@ -16,6 +16,7 @@ public:
     void instr(const string& mnemonic);
     void instr(const string& mnemonic, const Operand& a);
     void instr(const string& mnemonic, const Operand& a, const Operand& b);
+    void instr(const string& mnemonic, const Operand& a, const Operand& b, const Operand& c);
 
     void label(const string& name);
     void comment(const string& text);
