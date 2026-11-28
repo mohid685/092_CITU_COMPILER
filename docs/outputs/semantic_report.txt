@@ -1,91 +1,46 @@
 --- Annotated AST ---
 Program   [line 1]   : void   // program
-  Block   [line 1]   : void   // block
-    VarDecl array=yes name=arr type=int   [line 2]   : int   // local variable (scope level 1) (array)
-      IntLit value=5   [line 2]   : -
-    VarDecl name=i type=int   [line 3]   : int   // local variable (scope level 1)
-      IntLit value=0   [line 3]   : int   // literal
-    Assign op==   [line 4]   : int   // assignment
-      Index   [line 4]   : int   // array index
-        Identifier name=arr   [line 4]   : int   // array 'arr' (declared line 2)
-        IntLit value=0   [line 4]   : int   // literal
-      UnaryOp op=-   [line 4]   : int   // operator -
-        IntLit value=10   [line 4]   : int   // literal
-    While   [line 6]   : void   // while loop
-      BinaryOp op=<   [line 6]   : bool   // operator <
-        Identifier name=i   [line 6]   : int   // variable 'i' (declared line 3, scope level 1)
-        IntLit value=5   [line 6]   : int   // literal
-      Block   [line 7]   : void   // block
-        Assign op==   [line 8]   : int   // assignment
-          Index   [line 8]   : int   // array index
-            Identifier name=arr   [line 8]   : int   // array 'arr' (declared line 2)
-            Identifier name=i   [line 8]   : int   // variable 'i' (declared line 3, scope level 1)
-          BinaryOp op=*   [line 8]   : int   // operator *
-            Identifier name=i   [line 8]   : int   // variable 'i' (declared line 3, scope level 1)
-            IntLit value=2   [line 8]   : int   // literal
-        IncDec op=++   [line 9]   : int   // operator ++
-          Identifier name=i   [line 9]   : int   // variable 'i' (declared line 3, scope level 1)
-    Assign op==   [line 12]   : int   // assignment
-      Identifier name=i   [line 12]   : int   // variable 'i' (declared line 3, scope level 1)
-      IntLit value=0   [line 12]   : int   // literal
-    While   [line 13]   : void   // while loop
-      BinaryOp op=aur   [line 13]   : bool   // operator aur
-        BinaryOp op=<   [line 13]   : bool   // operator <
-          Identifier name=i   [line 13]   : int   // variable 'i' (declared line 3, scope level 1)
-          IntLit value=5   [line 13]   : int   // literal
-        BinaryOp op=<   [line 13]   : bool   // operator <
-          Index   [line 13]   : int   // array index
-            Identifier name=arr   [line 13]   : int   // array 'arr' (declared line 2)
-            Identifier name=i   [line 13]   : int   // variable 'i' (declared line 3, scope level 1)
-          IntLit value=100   [line 13]   : int   // literal
-      Block   [line 14]   : void   // block
-        If   [line 15]   : void   // if statement
-          BinaryOp op=ya   [line 15]   : bool   // operator ya
-            BinaryOp op=<   [line 15]   : bool   // operator <
-              Identifier name=i   [line 15]   : int   // variable 'i' (declared line 3, scope level 1)
-              IntLit value=3   [line 15]   : int   // literal
-            UnaryOp op=nahi   [line 15]   : bool   // operator nahi
-              BinaryOp op===   [line 15]   : bool   // operator ==
-                Identifier name=i   [line 15]   : int   // variable 'i' (declared line 3, scope level 1)
-                IntLit value=0   [line 15]   : int   // literal
+  FuncDecl name=add type=int   [line 1]   : int   // function (int, int) -> int
+    Param name=a type=int   [line 1]   : int   // parameter
+    Param name=b type=int   [line 1]   : int   // parameter
+    Block   [line 2]   : void   // block
+      Return   [line 3]   : int   // return
+        BinaryOp op=+   [line 3]   : int   // operator +
+          Identifier name=a   [line 3]   : int   // parameter 'a' (declared line 1, scope level 1)
+          Identifier name=b   [line 3]   : int   // parameter 'b' (declared line 1, scope level 1)
+  Block   [line 6]   : void   // block
+    VarDecl name=total type=int   [line 7]   : int   // local variable (scope level 1)
+      IntLit value=0   [line 7]   : int   // literal
+    VarDecl name=i type=int   [line 8]   : int   // local variable (scope level 1)
+    For   [line 9]   : void   // for loop
+      Assign op==   [line 9]   : int   // assignment
+        Identifier name=i   [line 9]   : int   // variable 'i' (declared line 8, scope level 1)
+        IntLit value=0   [line 9]   : int   // literal
+      BinaryOp op=<   [line 9]   : bool   // operator <
+        Identifier name=i   [line 9]   : int   // variable 'i' (declared line 8, scope level 1)
+        IntLit value=5   [line 9]   : int   // literal
+      Assign op==   [line 9]   : int   // assignment
+        Identifier name=i   [line 9]   : int   // variable 'i' (declared line 8, scope level 1)
+        BinaryOp op=+   [line 9]   : int   // operator +
+          Identifier name=i   [line 9]   : int   // variable 'i' (declared line 8, scope level 1)
+          IntLit value=1   [line 9]   : int   // literal
+      Block   [line 10]   : void   // block
+        If   [line 11]   : void   // if statement
+          BinaryOp op===   [line 11]   : bool   // operator ==
+            Identifier name=i   [line 11]   : int   // variable 'i' (declared line 8, scope level 1)
+            IntLit value=2   [line 11]   : int   // literal
+          Block   [line 12]   : void   // block
+            Continue   [line 13]   : void   // continue
           Block   [line 16]   : void   // block
-            Print   [line 17]   : void   // print statement
-              Index   [line 17]   : int   // array index
-                Identifier name=arr   [line 17]   : int   // array 'arr' (declared line 2)
-                Identifier name=i   [line 17]   : int   // variable 'i' (declared line 3, scope level 1)
-        Assign op==   [line 19]   : int   // assignment
-          Identifier name=i   [line 19]   : int   // variable 'i' (declared line 3, scope level 1)
-          BinaryOp op=+   [line 19]   : int   // operator +
-            Identifier name=i   [line 19]   : int   // variable 'i' (declared line 3, scope level 1)
-            IntLit value=1   [line 19]   : int   // literal
-    For   [line 22]   : void   // for loop
-      Assign op==   [line 22]   : int   // assignment
-        Identifier name=i   [line 22]   : int   // variable 'i' (declared line 3, scope level 1)
-        IntLit value=0   [line 22]   : int   // literal
-      BinaryOp op=<   [line 22]   : bool   // operator <
-        Identifier name=i   [line 22]   : int   // variable 'i' (declared line 3, scope level 1)
-        IntLit value=3   [line 22]   : int   // literal
-      IncDec op=++   [line 22]   : int   // operator ++
-        Identifier name=i   [line 22]   : int   // variable 'i' (declared line 3, scope level 1)
-      Block   [line 23]   : void   // block
-        Print   [line 24]   : void   // print statement
-          Identifier name=i   [line 24]   : int   // variable 'i' (declared line 3, scope level 1)
-    VarDecl name=grade type=char   [line 27]   : char   // local variable (scope level 1)
-      CharLit value='A'   [line 27]   : char   // literal
-    Read   [line 28]   : void   // read statement
-      Identifier name=grade   [line 28]   : char   // read target (declared line 27)
-    VarDecl name=passed type=bool   [line 29]   : bool   // local variable (scope level 1)
-      BoolLit value=sach   [line 29]   : bool   // literal
-    If   [line 30]   : void   // if statement
-      BinaryOp op===   [line 30]   : bool   // operator ==
-        Identifier name=passed   [line 30]   : bool   // variable 'passed' (declared line 29, scope level 1)
-        BoolLit value=sach   [line 30]   : bool   // literal
-      Block   [line 31]   : void   // block
-        Print   [line 32]   : void   // print statement
-          StringLit value="Pass"   [line 32]   : string   // literal
-      Block   [line 35]   : void   // block
-        Print   [line 36]   : void   // print statement
-          StringLit value="Fail"   [line 36]   : string   // literal
+            Assign op==   [line 17]   : int   // assignment
+              Identifier name=total   [line 17]   : int   // variable 'total' (declared line 7, scope level 1)
+              BinaryOp op=+   [line 17]   : int   // operator +
+                Identifier name=total   [line 17]   : int   // variable 'total' (declared line 7, scope level 1)
+                Call name=add   [line 17]   : int   // call to 'add' (declared line 1)
+                  Identifier name=i   [line 17]   : int   // variable 'i' (declared line 8, scope level 1)
+                  IntLit value=1   [line 17]   : int   // literal
+    Print   [line 20]   : void   // print statement
+      Identifier name=total   [line 20]   : int   // variable 'total' (declared line 7, scope level 1)
 
 --- Result ---
 no semantic errors

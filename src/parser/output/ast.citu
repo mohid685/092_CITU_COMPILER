@@ -1,95 +1,50 @@
 CITU-AST 2
-# ==========================================================================================
-# AST   (parser output)   |   nodes: 87   |   depth: 9
-# ==========================================================================================
-# TREE                                        LINE     ATTRIBUTES                         
-# ------------------------------------------------------------------------------------------
-Program                                     line 1
-└── Block                                   line 1
-    ├── VarDecl                             line 2   array="yes"  name="arr"  type="int"
-    │   └── IntLit                          line 2   value="5"
-    ├── VarDecl                             line 3   name="i"  type="int"
-    │   └── IntLit                          line 3   value="0"
-    ├── Assign                              line 4   op="="
-    │   ├── Index                           line 4
-    │   │   ├── Identifier                  line 4   name="arr"
-    │   │   └── IntLit                      line 4   value="0"
-    │   └── UnaryOp                         line 4   op="-"
-    │       └── IntLit                      line 4   value="10"
-    ├── While                               line 6
-    │   ├── BinaryOp                        line 6   op="<"
-    │   │   ├── Identifier                  line 6   name="i"
-    │   │   └── IntLit                      line 6   value="5"
-    │   └── Block                           line 7
-    │       ├── Assign                      line 8   op="="
-    │       │   ├── Index                   line 8
-    │       │   │   ├── Identifier          line 8   name="arr"
-    │       │   │   └── Identifier          line 8   name="i"
-    │       │   └── BinaryOp                line 8   op="*"
-    │       │       ├── Identifier          line 8   name="i"
-    │       │       └── IntLit              line 8   value="2"
-    │       └── IncDec                      line 9   op="++"
-    │           └── Identifier              line 9   name="i"
-    ├── Assign                              line 12  op="="
-    │   ├── Identifier                      line 12  name="i"
-    │   └── IntLit                          line 12  value="0"
-    ├── While                               line 13
-    │   ├── BinaryOp                        line 13  op="aur"
-    │   │   ├── BinaryOp                    line 13  op="<"
-    │   │   │   ├── Identifier              line 13  name="i"
-    │   │   │   └── IntLit                  line 13  value="5"
-    │   │   └── BinaryOp                    line 13  op="<"
-    │   │       ├── Index                   line 13
-    │   │       │   ├── Identifier          line 13  name="arr"
-    │   │       │   └── Identifier          line 13  name="i"
-    │   │       └── IntLit                  line 13  value="100"
-    │   └── Block                           line 14
-    │       ├── If                          line 15
-    │       │   ├── BinaryOp                line 15  op="ya"
-    │       │   │   ├── BinaryOp            line 15  op="<"
-    │       │   │   │   ├── Identifier      line 15  name="i"
-    │       │   │   │   └── IntLit          line 15  value="3"
-    │       │   │   └── UnaryOp             line 15  op="nahi"
-    │       │   │       └── BinaryOp        line 15  op="=="
-    │       │   │           ├── Identifier  line 15  name="i"
-    │       │   │           └── IntLit      line 15  value="0"
-    │       │   └── Block                   line 16
-    │       │       └── Print               line 17
-    │       │           └── Index           line 17
-    │       │               ├── Identifier  line 17  name="arr"
-    │       │               └── Identifier  line 17  name="i"
-    │       └── Assign                      line 19  op="="
-    │           ├── Identifier              line 19  name="i"
-    │           └── BinaryOp                line 19  op="+"
-    │               ├── Identifier          line 19  name="i"
-    │               └── IntLit              line 19  value="1"
-    ├── For                                 line 22
-    │   ├── Assign                          line 22  op="="
-    │   │   ├── Identifier                  line 22  name="i"
-    │   │   └── IntLit                      line 22  value="0"
-    │   ├── BinaryOp                        line 22  op="<"
-    │   │   ├── Identifier                  line 22  name="i"
-    │   │   └── IntLit                      line 22  value="3"
-    │   ├── IncDec                          line 22  op="++"
-    │   │   └── Identifier                  line 22  name="i"
-    │   └── Block                           line 23
-    │       └── Print                       line 24
-    │           └── Identifier              line 24  name="i"
-    ├── VarDecl                             line 27  name="grade"  type="char"
-    │   └── CharLit                         line 27  value="'A'"
-    ├── Read                                line 28
-    │   └── Identifier                      line 28  name="grade"
-    ├── VarDecl                             line 29  name="passed"  type="bool"
-    │   └── BoolLit                         line 29  value="sach"
-    └── If                                  line 30
-        ├── BinaryOp                        line 30  op="=="
-        │   ├── Identifier                  line 30  name="passed"
-        │   └── BoolLit                     line 30  value="sach"
-        ├── Block                           line 31
-        │   └── Print                       line 32
-        │       └── StringLit               line 32  value="\"Pass\""
-        └── Block                           line 35
-            └── Print                       line 36
-                └── StringLit               line 36  value="\"Fail\""
-# ==========================================================================================
+# ===================================================================================
+# AST   (parser output)   |   nodes: 42   |   depth: 10
+# ===================================================================================
+# TREE                                            LINE     ATTRIBUTES              
+# -----------------------------------------------------------------------------------
+Program                                         line 1
+├── FuncDecl                                    line 1   name="add"  type="int"
+│   ├── Param                                   line 1   name="a"  type="int"
+│   ├── Param                                   line 1   name="b"  type="int"
+│   └── Block                                   line 2
+│       └── Return                              line 3
+│           └── BinaryOp                        line 3   op="+"
+│               ├── Identifier                  line 3   name="a"
+│               └── Identifier                  line 3   name="b"
+└── Block                                       line 6
+    ├── VarDecl                                 line 7   name="total"  type="int"
+    │   └── IntLit                              line 7   value="0"
+    ├── VarDecl                                 line 8   name="i"  type="int"
+    ├── For                                     line 9
+    │   ├── Assign                              line 9   op="="
+    │   │   ├── Identifier                      line 9   name="i"
+    │   │   └── IntLit                          line 9   value="0"
+    │   ├── BinaryOp                            line 9   op="<"
+    │   │   ├── Identifier                      line 9   name="i"
+    │   │   └── IntLit                          line 9   value="5"
+    │   ├── Assign                              line 9   op="="
+    │   │   ├── Identifier                      line 9   name="i"
+    │   │   └── BinaryOp                        line 9   op="+"
+    │   │       ├── Identifier                  line 9   name="i"
+    │   │       └── IntLit                      line 9   value="1"
+    │   └── Block                               line 10
+    │       └── If                              line 11
+    │           ├── BinaryOp                    line 11  op="=="
+    │           │   ├── Identifier              line 11  name="i"
+    │           │   └── IntLit                  line 11  value="2"
+    │           ├── Block                       line 12
+    │           │   └── Continue                line 13
+    │           └── Block                       line 16
+    │               └── Assign                  line 17  op="="
+    │                   ├── Identifier          line 17  name="total"
+    │                   └── BinaryOp            line 17  op="+"
+    │                       ├── Identifier      line 17  name="total"
+    │                       └── Call            line 17  name="add"
+    │                           ├── Identifier  line 17  name="i"
+    │                           └── IntLit      line 17  value="1"
+    └── Print                                   line 20
+        └── Identifier                          line 20  name="total"
+# ===================================================================================
 END

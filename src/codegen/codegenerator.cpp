@@ -1038,9 +1038,6 @@ void CodeGenerator::genCall(Node* n) {
         pushResult(f);
     }
 
-    bool padded;
-    alignedCallBegin(padded);
-
     for (int i = (int)n->children.size() - 1; i >= 0; i--) {
         if (argIsFloat[i]) {
             emitter_.instr("movss", Operand::reg(fltRegs[i]), Operand::mem("rsp", 0));
@@ -1051,6 +1048,9 @@ void CodeGenerator::genCall(Node* n) {
         }
         stackDepth_--;
     }
+
+    bool padded;
+    alignedCallBegin(padded);
 
     emitter_.instr("call", Operand::label(name));
     alignedCallEnd(padded);
