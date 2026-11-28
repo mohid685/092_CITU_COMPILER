@@ -1,0 +1,37 @@
+@echo off
+setlocal enabledelayedexpansion
+
+if not exist bin mkdir bin
+
+set SRC_LIST=
+for /r src %%f in (*.cpp) do (
+    set "fname=%%~nxf"
+    set "fpath=%%f"
+    set "skip=0"
+
+    if /I "!fname!"=="main.cpp" (
+        echo !fpath! | findstr /I /C:"\src\main.cpp" >nul
+        if errorlevel 1 set "skip=1"
+    )
+    if /I "!fname!"=="slr_main.cpp" set "skip=1"
+    if /I "!fname!"=="codegen_main.cpp" set "skip=1"
+    echo !fname! | findstr /I /B "test_" >nul
+    if not errorlevel 1 set "skip=1"
+
+    if "!skip!"=="0" set SRC_LIST=!SRC_LIST! "%%f"
+)
+
+echo Building bin\citu_compiler.exe from:
+echo !SRC_LIST!
+echo.
+
+g++ -std=c++17 -O2 -Isrc/lexer -Isrc/parser -Isrc/semantic -Isrc/codegen -o bin/citu_compiler.exe !SRC_LIST!
+
+if errorlevel 1 (
+    echo.
+    echo *** BUILD FAILED ***
+    exit /b 1
+) else (
+    echo.
+    echo *** BUILD SUCCEEDED -^> bin\citu_compiler.exe ***
+)

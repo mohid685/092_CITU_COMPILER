@@ -10,19 +10,25 @@ build.bat
 
 This compiles every `.cpp` under `src/` into `bin\citu_compiler.exe`, automatically picking up any new file you add. On failure it prints `*** BUILD FAILED ***` and stops; on success, `*** BUILD SUCCEEDED ***`.
 
-## Run (frontend → code generation)
-
-Four steps, in order. Swap the `.citu` filename and the `--parser=` flag — everything else stays the same regardless of which test file or parser you use.
+## Run (lex → parse → semantic analysis → codegen)
 
 ```
-bin\citu_compiler.exe docs\tests\test1.citu docs\grammar\grammar.txt --parser=ll1
-bin\codegen_test.exe src\semantic\output\typed_ast.citu test1
-nasm -f win64 src\codegen\output\test1.asm -o src\codegen\output\test1.obj
-gcc src\codegen\output\test1.obj -o src\codegen\output\test1.exe
-src\codegen\output\test1.exe
+bin\citu_compiler.exe docs\tests\cg_stress.citu docs\grammar\grammar.txt --parser=ll1 --emit-exe
 ```
 
-**Note:** the `nasm` step is a placeholder for the project's own assembler, and `gcc`'s linking step is a placeholder for the project's own linker — both are planned replacements in a later phase. Once those exist, this same four-step shape (compile → assemble → link → run) stays the same; only the assemble/link commands themselves change.
+This one command does everything: tokenizes, parses (LL(1) or SLR(1) — swap the flag), runs semantic analysis, generates NASM assembly, and (with `--emit-exe`) assembles and links it into a real Windows executable via `nasm`/`gcc`( later to be swapped with citu's own assembler and linker ). Swap the `.citu` filename and `--parser=` value freely; both flags can appear in any order.
+
+Run the result:
+
+```
+src\codegen\output\<basename>.exe
+```
+
+where `<basename>` matches the input file's name without extension (e.g. `cg_stress.citu` → `cg_stress.exe`).
+
+Omit `--emit-exe` to stop after generating `src\codegen\output\<basename>.asm` without assembling/linking.
+
+**Note:** `nasm`/`gcc` here are placeholders for the project's own assembler/linker, planned for a later phase — once those exist, this same one-command pipeline shape stays the same, only the internal assemble/link step changes.
 
 ## Compiler Pipeline
 

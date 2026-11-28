@@ -3,6 +3,7 @@
 #include "astbuilder.hpp"
 #include "slr_parser.hpp"
 #include "semantic.hpp"
+#include "codegenerator.hpp"
 #include <fstream>
 #include <sstream>
 #include <iostream>
@@ -19,16 +20,31 @@
 static const string LEXER_OUT_DIR    = "src/lexer/output";
 static const string PARSER_OUT_DIR   = "src/parser/output";
 static const string SEMANTIC_OUT_DIR = "src/semantic/output";
+static const string CODEGEN_OUT_DIR  = "src/codegen/output";
 static const string DEBUG_OUT_DIR    = "docs/outputs";
 
 enum class ParserMode { LL1, SLR };
 
+static string baseNameNoExt(const string& path) {
+    size_t slash = path.find_last_of("/\\");
+    string name = (slash == string::npos) ? path : path.substr(slash + 1);
+
+    size_t dot = name.find_last_of('.');
+    if (dot != string::npos) {
+        name = name.substr(0, dot);
+    }
+
+    return name;
+}
+
 struct PipelineContext {
     string sourcePath;
     string grammarPath;
-    string tokenStreamPath;   // src/lexer/output/tokens.citu       (lexer -> parser)
-    string astPath;           // src/parser/output/ast.citu         (parser -> semantic)
-    string typedAstPath;      // src/semantic/output/typed_ast.citu (semantic -> codegen)
+    string tokenStreamPath;
+    string astPath;
+    string typedAstPath;
+    string asmPath;
+    bool emitExe = false;
     ParserMode parserMode = ParserMode::LL1;
 };
 
@@ -62,8 +78,9 @@ static bool stageLex(PipelineContext& ctx) {
 }
 
 static bool stageParse(PipelineContext& ctx) {
-    if (!loadGrammar(ctx.grammarPath))
+    if (!loadGrammar(ctx.grammarPath)) {
         return false;
+    }
 
     cout << "Grammar loaded correctly from " << ctx.grammarPath << "\n";
 
@@ -71,11 +88,13 @@ static bool stageParse(PipelineContext& ctx) {
 
     string ffPath = DEBUG_OUT_DIR + "/first_follow.txt";
     ofstream ff(ffPath.c_str());
+
     if (ff) {
         printFirstFollow(ff);
         ff.close();
         cout << "FIRST and FOLLOW sets saved to: " << ffPath << "\n";
-    } else {
+    }
+    else {
         cout << "warning: cannot write " << ffPath << "\n";
     }
 
@@ -88,21 +107,26 @@ static bool stageParse(PipelineContext& ctx) {
 
     if (ctx.parserMode == ParserMode::LL1) {
         int recursive = checkLeftRecursion();
+
         if (recursive > 0) {
             cout << "\nGrammar has left recursion in " << recursive << " non-terminal(s). Fix grammar.txt.\n";
             return false;
         }
+
         cout << "No left recursion found\n";
 
         int conflicts = buildTable();
+
         if (conflicts > 0) {
             cout << "\nGrammar is NOT LL(1): " << conflicts << " conflict(s). Fix grammar.txt.\n";
             return false;
         }
+
         cout << "No conflicts found in LL(1) parsing table\n";
         writeTableTXT(DEBUG_OUT_DIR + "/parsing_table.txt");
         ok = parse(DEBUG_OUT_DIR + "/parse_trace.txt");
-    } else {
+    }
+    else {
         int conflicts = buildSLRTable();
         writeSLRStatesTXT(DEBUG_OUT_DIR + "/slr_states.txt");
         writeSLRTableTXT(DEBUG_OUT_DIR + "/slr_table.txt");
@@ -112,6 +136,7 @@ static bool stageParse(PipelineContext& ctx) {
             printSLRConflicts(cout);
             return false;
         }
+
         cout << "No conflicts found in SLR(1) ACTION/GOTO table\n";
         ok = parseSLR(DEBUG_OUT_DIR + "/slr_parse_trace.txt");
     }
@@ -124,17 +149,21 @@ static bool stageParse(PipelineContext& ctx) {
     cout << "\nRESULT: ACCEPTED (1)\n";
 
     unique_ptr<Node> root;
+
     try {
         root = buildAST();
-    } catch (const exception& e) {
+    }
+    catch (const exception& e) {
         cout << "\nAST construction failed: " << e.what() << "\n";
         return false;
     }
 
     ctx.astPath = PARSER_OUT_DIR + "/ast.citu";
+
     try {
         dumpASTText(ctx.astPath, root.get());
-    } catch (const exception& e) {
+    }
+    catch (const exception& e) {
         cout << "\nFailed to write AST file: " << e.what() << "\n";
         return false;
     }
@@ -143,32 +172,34 @@ static bool stageParse(PipelineContext& ctx) {
     return true;
 }
 
-
 static void printAnnotatedAST(const Node* n, int depth, ostream& os) {
     os << string(depth * 2, ' ') << n->kind;
 
-    for (const auto& kv : n->attrs)
+    for (const auto& kv : n->attrs) {
         os << " " << kv.first << "=" << kv.second;
+    }
 
     os << "   [line " << n->line << "]";
     os << "   : " << (n->type.empty() ? "-" : n->type);
 
-    if (!n->note.empty())
+    if (!n->note.empty()) {
         os << "   // " << n->note;
+    }
 
     os << "\n";
 
-    for (const auto& c : n->children)
+    for (const auto& c : n->children) {
         printAnnotatedAST(c.get(), depth + 1, os);
+    }
 }
 
 static bool stageSemantic(PipelineContext& ctx) {
-
     unique_ptr<Node> root;
-    
+
     try {
         root = loadASTText(ctx.astPath);
-    } catch (const exception& e) {
+    }
+    catch (const exception& e) {
         cout << "\nFailed to load AST file: " << e.what() << "\n";
         return false;
     }
@@ -184,22 +215,26 @@ static bool stageSemantic(PipelineContext& ctx) {
         printAnnotatedAST(root.get(), 0, rep);
         rep << "\n--- Result ---\n";
 
-        if (sa.hasErrors())
+        if (sa.hasErrors()) {
             sa.printErrors(rep);
-        else
+        }
+        else {
             rep << "no semantic errors\n";
+        }
 
         cout << "Semantic analysis report saved to: " << reportPath << "\n";
-    } else {
+    }
+    else {
         cout << "warning: cannot write " << reportPath << "\n";
     }
-    
+
     ctx.typedAstPath = SEMANTIC_OUT_DIR + "/typed_ast.citu";
 
     try {
         dumpASTText(ctx.typedAstPath, root.get());
         cout << "Typed AST written to: " << ctx.typedAstPath << "\n";
-    } catch (const exception& e) {
+    }
+    catch (const exception& e) {
         cout << "warning: failed to write typed AST: " << e.what() << "\n";
     }
 
@@ -214,12 +249,75 @@ static bool stageSemantic(PipelineContext& ctx) {
     return true;
 }
 
-static bool runPipeline(PipelineContext& ctx) {
-    if (!stageLex(ctx))      return false;
-    if (!stageParse(ctx))    return false;
-    if (!stageSemantic(ctx)) return false;
+static bool stageCodeGen(PipelineContext& ctx) {
+    unique_ptr<Node> root;
 
-    // if (!stageCodeGen(ctx)) return false;
+    try {
+        root = loadASTText(ctx.typedAstPath);
+    }
+    catch (const exception& e) {
+        cout << "\nFailed to load typed AST for code generation: " << e.what() << "\n";
+        return false;
+    }
+
+    CodeGenerator cg;
+    string asmText = cg.generate(root.get());
+
+    string base = baseNameNoExt(ctx.sourcePath);
+    ctx.asmPath = CODEGEN_OUT_DIR + "/" + base + ".asm";
+
+    ofstream out(ctx.asmPath);
+
+    if (!out.is_open()) {
+        cout << "\nwarning: cannot write " << ctx.asmPath << "\n";
+        return false;
+    }
+
+    out << asmText;
+    out.close();
+
+    cout << "Assembly written to: " << ctx.asmPath << "\n";
+
+    if (ctx.emitExe) {
+        string objPath = CODEGEN_OUT_DIR + "/" + base + ".obj";
+        string exePath = CODEGEN_OUT_DIR + "/" + base + ".exe";
+
+        string asmCmd = "nasm -f win64 \"" + ctx.asmPath + "\" -o \"" + objPath + "\"";
+        string linkCmd = "gcc \"" + objPath + "\" -o \"" + exePath + "\"";
+
+        cout << "Assembling: " << asmCmd << "\n";
+
+        if (system(asmCmd.c_str()) != 0) {
+            cout << "\nnasm assembly failed.\n";
+            return false;
+        }
+
+        cout << "Linking: " << linkCmd << "\n";
+
+        if (system(linkCmd.c_str()) != 0) {
+            cout << "\nlinking failed.\n";
+            return false;
+        }
+
+        cout << "Executable written to: " << exePath << "\n";
+    }
+
+    return true;
+}
+
+static bool runPipeline(PipelineContext& ctx) {
+    if (!stageLex(ctx)) {
+        return false;
+    }
+    if (!stageParse(ctx)) {
+        return false;
+    }
+    if (!stageSemantic(ctx)) {
+        return false;
+    }
+    if (!stageCodeGen(ctx)) {
+        return false;
+    }
 
     return true;
 }
@@ -233,21 +331,28 @@ int main(int argc, char** argv) {
     MAKE_DIR(LEXER_OUT_DIR.c_str());
     MAKE_DIR(PARSER_OUT_DIR.c_str());
     MAKE_DIR(SEMANTIC_OUT_DIR.c_str());
+    MAKE_DIR(CODEGEN_OUT_DIR.c_str());
     MAKE_DIR(DEBUG_OUT_DIR.c_str());
 
     PipelineContext ctx;
-    ctx.sourcePath  = argv[1];
+    ctx.sourcePath = argv[1];
     ctx.grammarPath = argv[2];
 
-    if (argc >= 4) {
-        string option = argv[3];
+    for (int i = 3; i < argc; i++) {
+        string option = argv[i];
+
         if (option == "--parser=ll1") {
             ctx.parserMode = ParserMode::LL1;
-        } else if (option == "--parser=slr") {
+        }
+        else if (option == "--parser=slr") {
             ctx.parserMode = ParserMode::SLR;
-        } else {
-            cout << "Unknown parser option '" << option
-                 << "'. Use --parser=ll1 or --parser=slr.\n";
+        }
+        else if (option == "--emit-exe") {
+            ctx.emitExe = true;
+        }
+        else {
+            cout << "Unknown option '" << option
+                 << "'. Use --parser=ll1, --parser=slr, and/or --emit-exe.\n";
             return 1;
         }
     }
@@ -256,5 +361,10 @@ int main(int argc, char** argv) {
 
     bool ok = runPipeline(ctx);
 
-    return ok ? 0 : 1;
+    if (ok) {
+        return 0;
+    }
+    else {
+        return 1;
+    }
 }

@@ -1,0 +1,138 @@
+dhacha Rect
+shuru
+    int width ;
+    int height ;
+khatam ;
+
+int g_base = 100 ;
+
+kaam int area ( int w , int h )
+shuru
+    wapas w * h ;
+khatam
+
+kaam bool isEven ( int n )
+shuru
+    bool result ;
+    agar ( n % 2 == 0 )
+    shuru
+        result = sach ;
+    khatam
+    warna
+    shuru
+        result = jhoot ;
+    khatam
+    wapas result ;
+khatam
+
+kaam int clampAdd ( int a , int b , int limit )
+shuru
+    agar ( a + b > limit )
+    shuru
+        wapas limit ;
+    khatam
+    warna
+    shuru
+        wapas a + b ;
+    khatam
+khatam
+
+shuru
+    dhacha Rect r ;
+    r.width = 6 ;
+    r.height = 7 ;
+
+    int a ;
+    a = area ( r.width , r.height ) ;
+    likho ( a ) ;
+
+    int total ;
+    total = g_base + a ;
+
+    int i ;
+    int sum ;
+    sum = 0 ;
+    liye ( i = 0 ; i < 10 ; i = i + 1 )
+    shuru
+        agar ( i == 5 )
+        shuru
+            jari ;
+        khatam
+        agar ( isEven ( i ) )
+        shuru
+            sum += i ;
+        khatam
+        warna
+        shuru
+            sum -= 1 ;
+        khatam
+    khatam
+    likho ( sum ) ;
+
+    int capped ;
+    capped = clampAdd ( total , sum , 150 ) ;
+    likho ( capped ) ;
+
+    int w ;
+    w = 0 ;
+    jabtak ( w < 3 )
+    shuru
+        likho ( w ) ;
+        w = w + 1 ;
+    khatam
+    w ++ ;
+    likho ( w ) ;
+
+    int arr [ 5 ] ;
+    liye ( i = 0 ; i < 5 ; i = i + 1 )
+    shuru
+        arr [ i ] = i * i ;
+    khatam
+    int arrSum ;
+    arrSum = 0 ;
+    liye ( i = 0 ; i < 5 ; i = i + 1 )
+    shuru
+        arrSum = arrSum + arr [ i ] ;
+    khatam
+    likho ( arrSum ) ;
+
+    int k ;
+    int firstOver3 ;
+    firstOver3 = -1 ;
+    liye ( k = 0 ; k < 10 ; k = k + 1 )
+    shuru
+        agar ( k > 3 )
+        shuru
+            firstOver3 = k ;
+            nikalo ;
+        khatam
+    khatam
+    likho ( firstOver3 ) ;
+
+    bool flag ;
+    flag = isEven ( capped ) ;
+    likho ( flag ) ;
+
+    char grade ;
+    agar ( capped >= 150 )
+    shuru
+        grade = 'A' ;
+    khatam
+    warna agar ( capped >= 100 )
+    shuru
+        grade = 'B' ;
+    khatam
+    warna
+    shuru
+        grade = 'C' ;
+    khatam
+    likho ( grade ) ;
+
+    likho ( total ) ;
+
+    int userVal ;
+    padho userVal ;
+    likho ( userVal ) ;
+
+    likho ( "Stress test finished" ) ;
+khatam
