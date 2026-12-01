@@ -35,8 +35,6 @@ f:
     call printf
     add rsp, 32
     mov eax, [rbp-8]
-    jmp ret_f_1
-ret_f_1:
     mov rbx, [rbp-32]
     mov rsp, rbp
     pop rbp
@@ -134,7 +132,6 @@ main:
     lea rcx, fmt_1
     call printf
     add rsp, 32
-ret_main:
     mov rbx, [rbp-48]
     mov rsp, rbp
     pop rbp
