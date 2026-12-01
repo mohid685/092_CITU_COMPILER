@@ -19,6 +19,7 @@ public:
     void instr(const string& mnemonic, const Operand& a, const Operand& b, const Operand& c);
 
     void label(const string& name);
+    void functionLabel(const string& name);
     void comment(const string& text);
     void blank();
 

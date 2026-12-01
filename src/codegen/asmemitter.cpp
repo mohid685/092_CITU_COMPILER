@@ -29,6 +29,11 @@ void AsmEmitter::label(const string& name) {
     text_.push_back(name + ":");
 }
 
+void AsmEmitter::functionLabel(const string& name) {
+    globalSym(name);
+    label(name);
+}
+
 void AsmEmitter::comment(const string& c) {
     text_.push_back("    ; " + c);
 }

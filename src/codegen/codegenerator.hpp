@@ -72,6 +72,7 @@ private:
     void genUnaryOp(Node* n);
     void genCall(Node* n);
     void genIncDec(Node* n);
+    bool mayClobberRbx(const Node* n) const;
 
     Operand computeAddress(Node* target);
 
