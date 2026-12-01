@@ -229,7 +229,6 @@ void CodeGenerator::declareGlobalSymbol(Node* n) {
 string CodeGenerator::generate(Node* root) {
     emitter_.externSym("printf");
     emitter_.externSym("scanf");
-    emitter_.globalSym("main");
 
     vector<Node*> funcDecls, topLevel;
 
@@ -304,20 +303,18 @@ void CodeGenerator::genFunction(Node* n) {
     }
 
     int localBytes = body ? sumLocalDecls(body) : 0;
-    int frameSize = roundUp8i(-frameCursor + localBytes);
-
-    if (frameSize == 0) {
-        frameSize = 16;
-    }
+    int saveOff = -frameCursor + localBytes + 8;      // rbx save slot, below all locals
+    int frameSize = ((saveOff + 15) / 16) * 16;       // multiple of 16 keeps rsp aligned
 
     frameCursor -= localBytes;
 
     currentRetLabel_ = newLabel("ret_" + name);
 
-    emitter_.label(name);
+    emitter_.functionLabel(name);
     emitter_.instr("push", Operand::reg("rbp"));
     emitter_.instr("mov", Operand::reg("rbp"), Operand::reg("rsp"));
     emitter_.instr("sub", Operand::reg("rsp"), Operand::imm(frameSize));
+    emitter_.instr("mov", Operand::mem("rbp", -saveOff), Operand::reg("rbx"));
 
     for (auto& ph : paramHoming) {
         const CGSymbol& sym = ph.first;
@@ -338,6 +335,7 @@ void CodeGenerator::genFunction(Node* n) {
     }
 
     emitter_.label(currentRetLabel_);
+    emitter_.instr("mov", Operand::reg("rbx"), Operand::mem("rbp", -saveOff));
     emitter_.instr("mov", Operand::reg("rsp"), Operand::reg("rbp"));
     emitter_.instr("pop", Operand::reg("rbp"));
     emitter_.instr("ret");
@@ -354,22 +352,22 @@ void CodeGenerator::genMain(const vector<Node*>& items) {
         }
     }
 
-    int frameSize = roundUp8i(localBytes);
-    if (frameSize == 0) {
-        frameSize = 16;
-    }
+    int saveOff = roundUp8i(localBytes) + 8;
+    int frameSize = ((saveOff + 15) / 16) * 16;
 
     currentRetLabel_ = "ret_main";
 
-    emitter_.label("main");
+    emitter_.functionLabel("main");
     emitter_.instr("push", Operand::reg("rbp"));
     emitter_.instr("mov", Operand::reg("rbp"), Operand::reg("rsp"));
     emitter_.instr("sub", Operand::reg("rsp"), Operand::imm(frameSize));
+    emitter_.instr("mov", Operand::mem("rbp", -saveOff), Operand::reg("rbx"));
 
     int cursor = 0;
     genTopLevelInitsAndStmts(items, cursor);
 
     emitter_.label("ret_main");
+    emitter_.instr("mov", Operand::reg("rbx"), Operand::mem("rbp", -saveOff));
     emitter_.instr("mov", Operand::reg("rsp"), Operand::reg("rbp"));
     emitter_.instr("pop", Operand::reg("rbp"));
     emitter_.instr("xor", Operand::reg("eax"), Operand::reg("eax"));
@@ -825,10 +823,22 @@ void CodeGenerator::genAssign(Node* n) {
     bool isFloat = (target->type == "float");
     bool isString = (target->type == "string");
 
+    bool saveAddr = (addr.base == "rbx") && mayClobberRbx(value);
+
+    if (saveAddr) {
+        emitter_.instr("push", Operand::reg("rbx"));
+        stackDepth_++;
+    }
+
     genExpr(value);
 
     if (op == "=" && isFloat && value->type != "float") {
         emitter_.instr("cvtsi2ss", Operand::reg("xmm0"), Operand::reg("eax"));
+    }
+
+    if (saveAddr) {
+        emitter_.instr("pop", Operand::reg("rbx"));
+        stackDepth_--;
     }
 
     if (op == "=") {
@@ -1007,7 +1017,7 @@ void CodeGenerator::genIncDec(Node* n) {
         emitter_.instr("movss", addr, Operand::reg("xmm0"));
     }
     else {
-        emitter_.instr(mnemonic, addr);
+        emitter_.instr(mnemonic, Operand::sized(addr, 4));
         emitter_.instr("mov", Operand::reg("eax"), addr);
     }
 }
@@ -1054,4 +1064,10 @@ void CodeGenerator::genCall(Node* n) {
 
     emitter_.instr("call", Operand::label(name));
     alignedCallEnd(padded);
+}
+
+bool CodeGenerator::mayClobberRbx(const Node* n) const {
+    const string& k = n->kind;
+    return !(k == "IntLit" || k == "FloatLit" || k == "BoolLit" ||
+             k == "CharLit" || k == "StringLit" || k == "Identifier");
 }
