@@ -1,0 +1,29 @@
+dhacha P
+shuru
+    int x ;
+    int y ;
+khatam ;
+
+kaam int f ( int a , int b , int c )
+shuru
+    likho ( a + b + c ) ;
+    wapas a ;
+khatam
+
+shuru
+    int a[3] ;
+    int i ;
+    int n ;
+    dhacha P p ;
+    a[0] = 5 ;
+    a[1] = 9 ;
+    a[0] = a[1] ;
+    n = 10 ;
+    p.x = n / 2 ;
+    i = 1 ;
+    i++ ;
+    likho ( a[0] ) ;
+    likho ( p.x ) ;
+    likho ( i ) ;
+    likho ( f ( 1 , 2 , 3 ) ) ;
+khatam

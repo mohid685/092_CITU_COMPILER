@@ -30,6 +30,7 @@ void AsmEmitter::label(const string& name) {
 }
 
 void AsmEmitter::functionLabel(const string& name) {
+    globalSym(name);
     text_.push_back(AsmItem::label(name, true));
 }
 

@@ -1,6 +1,9 @@
 default rel
 extern printf
 extern scanf
+global area
+global isEven
+global clampAdd
 global main
 
 section .data
@@ -19,7 +22,8 @@ section .text
 area:
     push rbp
     mov rbp, rsp
-    sub rsp, 16
+    sub rsp, 32
+    mov [rbp-24], rbx
     mov [rbp-8], rcx
     mov [rbp-16], rdx
     mov eax, [rbp-8]
@@ -29,6 +33,7 @@ area:
     imul eax, ecx
     jmp ret_area_1
 ret_area_1:
+    mov rbx, [rbp-24]
     mov rsp, rbp
     pop rbp
     ret
@@ -36,7 +41,8 @@ ret_area_1:
 isEven:
     push rbp
     mov rbp, rsp
-    sub rsp, 16
+    sub rsp, 32
+    mov [rbp-24], rbx
     mov [rbp-8], rcx
     mov eax, [rbp-8]
     push rax
@@ -65,6 +71,7 @@ endif_4:
     mov eax, [rbp-16]
     jmp ret_isEven_2
 ret_isEven_2:
+    mov rbx, [rbp-24]
     mov rsp, rbp
     pop rbp
     ret
@@ -72,7 +79,8 @@ ret_isEven_2:
 clampAdd:
     push rbp
     mov rbp, rsp
-    sub rsp, 24
+    sub rsp, 32
+    mov [rbp-32], rbx
     mov [rbp-8], rcx
     mov [rbp-16], rdx
     mov [rbp-24], r8
@@ -101,6 +109,7 @@ else_6:
     jmp ret_clampAdd_5
 endif_7:
 ret_clampAdd_5:
+    mov rbx, [rbp-32]
     mov rsp, rbp
     pop rbp
     ret
@@ -108,7 +117,8 @@ ret_clampAdd_5:
 main:
     push rbp
     mov rbp, rsp
-    sub rsp, 128
+    sub rsp, 144
+    mov [rbp-136], rbx
     lea rbx, [rbp-8]
     mov eax, 6
     mov [rbx], eax
@@ -243,7 +253,7 @@ wstart_15:
     mov [rbp-56], eax
     jmp wstart_15
 wend_16:
-    inc [rbp-56]
+    inc dword [rbp-56]
     mov eax, [rbp-56]
     mov eax, [rbp-56]
     sub rsp, 32
@@ -268,11 +278,13 @@ fstart_17:
     imul r10, r10, 4
     lea rbx, [rbp-80]
     add rbx, r10
+    push rbx
     mov eax, [rbp-32]
     push rax
     mov eax, [rbp-32]
     pop rcx
     imul eax, ecx
+    pop rbx
     mov [rbx], eax
 fcont_18:
     mov eax, [rbp-32]
@@ -439,6 +451,7 @@ endif_29:
     call printf
     add rsp, 32
 ret_main:
+    mov rbx, [rbp-136]
     mov rsp, rbp
     pop rbp
     xor eax, eax
