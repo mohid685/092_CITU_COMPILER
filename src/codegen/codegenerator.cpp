@@ -1,4 +1,5 @@
 #include "codegenerator.hpp"
+#include "optimizer.hpp"
 #include <cstdlib>
 #include <stdexcept>
 
@@ -226,7 +227,7 @@ void CodeGenerator::declareGlobalSymbol(Node* n) {
     }
 }
 
-string CodeGenerator::generate(Node* root) {
+string CodeGenerator::generate(Node* root, bool enableCTP1, OptimizationReport* report) {
     emitter_.externSym("printf");
     emitter_.externSym("scanf");
 
@@ -257,6 +258,16 @@ string CodeGenerator::generate(Node* root) {
     }
 
     genMain(topLevel);
+
+    if (report != nullptr) {
+        *report = OptimizationReport();
+    }
+    if (enableCTP1) {
+        OptimizationReport result = optimizeCTP1(emitter_.text());
+        if (report != nullptr) {
+            *report = result;
+        }
+    }
 
     return emitter_.assemble();
 }

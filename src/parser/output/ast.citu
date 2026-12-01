@@ -1,270 +1,76 @@
 CITU-AST 2
-# ==========================================================================================
-# AST   (parser output)   |   nodes: 262   |   depth: 8
-# ==========================================================================================
-# TREE                                    LINE      ATTRIBUTES                            
-# ------------------------------------------------------------------------------------------
-Program                                 line 1
-├── StructDecl                          line 1    name="Rect"
-│   ├── Field                           line 3    name="width"  type="int"
-│   └── Field                           line 4    name="height"  type="int"
-├── VarDecl                             line 7    name="g_base"  type="int"
-│   └── IntLit                          line 7    value="100"
-├── FuncDecl                            line 9    name="area"  type="int"
-│   ├── Param                           line 9    name="w"  type="int"
-│   ├── Param                           line 9    name="h"  type="int"
-│   └── Block                           line 10
-│       └── Return                      line 11
-│           └── BinaryOp                line 11   op="*"
-│               ├── Identifier          line 11   name="w"
-│               └── Identifier          line 11   name="h"
-├── FuncDecl                            line 14   name="isEven"  type="bool"
-│   ├── Param                           line 14   name="n"  type="int"
-│   └── Block                           line 15
-│       ├── VarDecl                     line 16   name="result"  type="bool"
-│       ├── If                          line 17
-│       │   ├── BinaryOp                line 17   op="=="
-│       │   │   ├── BinaryOp            line 17   op="%"
-│       │   │   │   ├── Identifier      line 17   name="n"
-│       │   │   │   └── IntLit          line 17   value="2"
-│       │   │   └── IntLit              line 17   value="0"
-│       │   ├── Block                   line 18
-│       │   │   └── Assign              line 19   op="="
-│       │   │       ├── Identifier      line 19   name="result"
-│       │   │       └── BoolLit         line 19   value="sach"
-│       │   └── Block                   line 22
-│       │       └── Assign              line 23   op="="
-│       │           ├── Identifier      line 23   name="result"
-│       │           └── BoolLit         line 23   value="jhoot"
-│       └── Return                      line 25
-│           └── Identifier              line 25   name="result"
-├── FuncDecl                            line 28   name="clampAdd"  type="int"
-│   ├── Param                           line 28   name="a"  type="int"
-│   ├── Param                           line 28   name="b"  type="int"
-│   ├── Param                           line 28   name="limit"  type="int"
-│   └── Block                           line 29
-│       └── If                          line 30
-│           ├── BinaryOp                line 30   op=">"
-│           │   ├── BinaryOp            line 30   op="+"
-│           │   │   ├── Identifier      line 30   name="a"
-│           │   │   └── Identifier      line 30   name="b"
-│           │   └── Identifier          line 30   name="limit"
-│           ├── Block                   line 31
-│           │   └── Return              line 32
-│           │       └── Identifier      line 32   name="limit"
-│           └── Block                   line 35
-│               └── Return              line 36
-│                   └── BinaryOp        line 36   op="+"
-│                       ├── Identifier  line 36   name="a"
-│                       └── Identifier  line 36   name="b"
-└── Block                               line 40
-    ├── VarDecl                         line 41   name="r"  struct="Rect"  type="struct"
-    ├── Assign                          line 42   op="="
-    │   ├── Member                      line 42   field="width"
-    │   │   └── Identifier              line 42   name="r"
-    │   └── IntLit                      line 42   value="6"
-    ├── Assign                          line 43   op="="
-    │   ├── Member                      line 43   field="height"
-    │   │   └── Identifier              line 43   name="r"
-    │   └── IntLit                      line 43   value="7"
-    ├── VarDecl                         line 45   name="a"  type="int"
-    ├── Assign                          line 46   op="="
-    │   ├── Identifier                  line 46   name="a"
-    │   └── Call                        line 46   name="area"
-    │       ├── Member                  line 46   field="width"
-    │       │   └── Identifier          line 46   name="r"
-    │       └── Member                  line 46   field="height"
-    │           └── Identifier          line 46   name="r"
-    ├── Print                           line 47
-    │   └── Identifier                  line 47   name="a"
-    ├── VarDecl                         line 49   name="total"  type="int"
-    ├── Assign                          line 50   op="="
-    │   ├── Identifier                  line 50   name="total"
-    │   └── BinaryOp                    line 50   op="+"
-    │       ├── Identifier              line 50   name="g_base"
-    │       └── Identifier              line 50   name="a"
-    ├── VarDecl                         line 52   name="i"  type="int"
-    ├── VarDecl                         line 53   name="sum"  type="int"
-    ├── Assign                          line 54   op="="
-    │   ├── Identifier                  line 54   name="sum"
-    │   └── IntLit                      line 54   value="0"
-    ├── For                             line 55
-    │   ├── Assign                      line 55   op="="
-    │   │   ├── Identifier              line 55   name="i"
-    │   │   └── IntLit                  line 55   value="0"
-    │   ├── BinaryOp                    line 55   op="<"
-    │   │   ├── Identifier              line 55   name="i"
-    │   │   └── IntLit                  line 55   value="10"
-    │   ├── Assign                      line 55   op="="
-    │   │   ├── Identifier              line 55   name="i"
-    │   │   └── BinaryOp                line 55   op="+"
-    │   │       ├── Identifier          line 55   name="i"
-    │   │       └── IntLit              line 55   value="1"
-    │   └── Block                       line 56
-    │       ├── If                      line 57
-    │       │   ├── BinaryOp            line 57   op="=="
-    │       │   │   ├── Identifier      line 57   name="i"
-    │       │   │   └── IntLit          line 57   value="5"
-    │       │   └── Block               line 58
-    │       │       └── Continue        line 59
-    │       └── If                      line 61
-    │           ├── Call                line 61   name="isEven"
-    │           │   └── Identifier      line 61   name="i"
-    │           ├── Block               line 62
-    │           │   └── Assign          line 63   op="+="
-    │           │       ├── Identifier  line 63   name="sum"
-    │           │       └── Identifier  line 63   name="i"
-    │           └── Block               line 66
-    │               └── Assign          line 67   op="-="
-    │                   ├── Identifier  line 67   name="sum"
-    │                   └── IntLit      line 67   value="1"
-    ├── Print                           line 70
-    │   └── Identifier                  line 70   name="sum"
-    ├── VarDecl                         line 72   name="capped"  type="int"
-    ├── Assign                          line 73   op="="
-    │   ├── Identifier                  line 73   name="capped"
-    │   └── Call                        line 73   name="clampAdd"
-    │       ├── Identifier              line 73   name="total"
-    │       ├── Identifier              line 73   name="sum"
-    │       └── IntLit                  line 73   value="150"
-    ├── Print                           line 74
-    │   └── Identifier                  line 74   name="capped"
-    ├── VarDecl                         line 76   name="w"  type="int"
-    ├── Assign                          line 77   op="="
-    │   ├── Identifier                  line 77   name="w"
-    │   └── IntLit                      line 77   value="0"
-    ├── While                           line 78
-    │   ├── BinaryOp                    line 78   op="<"
-    │   │   ├── Identifier              line 78   name="w"
-    │   │   └── IntLit                  line 78   value="3"
-    │   └── Block                       line 79
-    │       ├── Print                   line 80
-    │       │   └── Identifier          line 80   name="w"
-    │       └── Assign                  line 81   op="="
-    │           ├── Identifier          line 81   name="w"
-    │           └── BinaryOp            line 81   op="+"
-    │               ├── Identifier      line 81   name="w"
-    │               └── IntLit          line 81   value="1"
-    ├── IncDec                          line 83   op="++"
-    │   └── Identifier                  line 83   name="w"
-    ├── Print                           line 84
-    │   └── Identifier                  line 84   name="w"
-    ├── VarDecl                         line 86   array="yes"  name="arr"  type="int"
-    │   └── IntLit                      line 86   value="5"
-    ├── For                             line 87
-    │   ├── Assign                      line 87   op="="
-    │   │   ├── Identifier              line 87   name="i"
-    │   │   └── IntLit                  line 87   value="0"
-    │   ├── BinaryOp                    line 87   op="<"
-    │   │   ├── Identifier              line 87   name="i"
-    │   │   └── IntLit                  line 87   value="5"
-    │   ├── Assign                      line 87   op="="
-    │   │   ├── Identifier              line 87   name="i"
-    │   │   └── BinaryOp                line 87   op="+"
-    │   │       ├── Identifier          line 87   name="i"
-    │   │       └── IntLit              line 87   value="1"
-    │   └── Block                       line 88
-    │       └── Assign                  line 89   op="="
-    │           ├── Index               line 89
-    │           │   ├── Identifier      line 89   name="arr"
-    │           │   └── Identifier      line 89   name="i"
-    │           └── BinaryOp            line 89   op="*"
-    │               ├── Identifier      line 89   name="i"
-    │               └── Identifier      line 89   name="i"
-    ├── VarDecl                         line 91   name="arrSum"  type="int"
-    ├── Assign                          line 92   op="="
-    │   ├── Identifier                  line 92   name="arrSum"
-    │   └── IntLit                      line 92   value="0"
-    ├── For                             line 93
-    │   ├── Assign                      line 93   op="="
-    │   │   ├── Identifier              line 93   name="i"
-    │   │   └── IntLit                  line 93   value="0"
-    │   ├── BinaryOp                    line 93   op="<"
-    │   │   ├── Identifier              line 93   name="i"
-    │   │   └── IntLit                  line 93   value="5"
-    │   ├── Assign                      line 93   op="="
-    │   │   ├── Identifier              line 93   name="i"
-    │   │   └── BinaryOp                line 93   op="+"
-    │   │       ├── Identifier          line 93   name="i"
-    │   │       └── IntLit              line 93   value="1"
-    │   └── Block                       line 94
-    │       └── Assign                  line 95   op="="
-    │           ├── Identifier          line 95   name="arrSum"
-    │           └── BinaryOp            line 95   op="+"
-    │               ├── Identifier      line 95   name="arrSum"
-    │               └── Index           line 95
-    │                   ├── Identifier  line 95   name="arr"
-    │                   └── Identifier  line 95   name="i"
-    ├── Print                           line 97
-    │   └── Identifier                  line 97   name="arrSum"
-    ├── VarDecl                         line 99   name="k"  type="int"
-    ├── VarDecl                         line 100  name="firstOver3"  type="int"
-    ├── Assign                          line 101  op="="
-    │   ├── Identifier                  line 101  name="firstOver3"
-    │   └── UnaryOp                     line 101  op="-"
-    │       └── IntLit                  line 101  value="1"
-    ├── For                             line 102
-    │   ├── Assign                      line 102  op="="
-    │   │   ├── Identifier              line 102  name="k"
-    │   │   └── IntLit                  line 102  value="0"
-    │   ├── BinaryOp                    line 102  op="<"
-    │   │   ├── Identifier              line 102  name="k"
-    │   │   └── IntLit                  line 102  value="10"
-    │   ├── Assign                      line 102  op="="
-    │   │   ├── Identifier              line 102  name="k"
-    │   │   └── BinaryOp                line 102  op="+"
-    │   │       ├── Identifier          line 102  name="k"
-    │   │       └── IntLit              line 102  value="1"
-    │   └── Block                       line 103
-    │       └── If                      line 104
-    │           ├── BinaryOp            line 104  op=">"
-    │           │   ├── Identifier      line 104  name="k"
-    │           │   └── IntLit          line 104  value="3"
-    │           └── Block               line 105
-    │               ├── Assign          line 106  op="="
-    │               │   ├── Identifier  line 106  name="firstOver3"
-    │               │   └── Identifier  line 106  name="k"
-    │               └── Break           line 107
-    ├── Print                           line 110
-    │   └── Identifier                  line 110  name="firstOver3"
-    ├── VarDecl                         line 112  name="flag"  type="bool"
-    ├── Assign                          line 113  op="="
-    │   ├── Identifier                  line 113  name="flag"
-    │   └── Call                        line 113  name="isEven"
-    │       └── Identifier              line 113  name="capped"
-    ├── Print                           line 114
-    │   └── Identifier                  line 114  name="flag"
-    ├── VarDecl                         line 116  name="grade"  type="char"
-    ├── If                              line 117
-    │   ├── BinaryOp                    line 117  op=">="
-    │   │   ├── Identifier              line 117  name="capped"
-    │   │   └── IntLit                  line 117  value="150"
-    │   ├── Block                       line 118
-    │   │   └── Assign                  line 119  op="="
-    │   │       ├── Identifier          line 119  name="grade"
-    │   │       └── CharLit             line 119  value="'A'"
-    │   └── If                          line 121
-    │       ├── BinaryOp                line 121  op=">="
-    │       │   ├── Identifier          line 121  name="capped"
-    │       │   └── IntLit              line 121  value="100"
-    │       ├── Block                   line 122
-    │       │   └── Assign              line 123  op="="
-    │       │       ├── Identifier      line 123  name="grade"
-    │       │       └── CharLit         line 123  value="'B'"
-    │       └── Block                   line 126
-    │           └── Assign              line 127  op="="
-    │               ├── Identifier      line 127  name="grade"
-    │               └── CharLit         line 127  value="'C'"
-    ├── Print                           line 129
-    │   └── Identifier                  line 129  name="grade"
-    ├── Print                           line 131
-    │   └── Identifier                  line 131  name="total"
-    ├── VarDecl                         line 133  name="userVal"  type="int"
-    ├── Read                            line 134
-    │   └── Identifier                  line 134  name="userVal"
-    ├── Print                           line 135
-    │   └── Identifier                  line 135  name="userVal"
-    └── Print                           line 137
-        └── StringLit                   line 137  value="\"Stress test finished\""
-# ==========================================================================================
+# ==================================================================================
+# AST   (parser output)   |   nodes: 68   |   depth: 7
+# ==================================================================================
+# TREE                                LINE     ATTRIBUTES                         
+# ----------------------------------------------------------------------------------
+Program                             line 1
+├── StructDecl                      line 1   name="P"
+│   ├── Field                       line 3   name="x"  type="int"
+│   └── Field                       line 4   name="y"  type="int"
+├── FuncDecl                        line 7   name="f"  type="int"
+│   ├── Param                       line 7   name="a"  type="int"
+│   ├── Param                       line 7   name="b"  type="int"
+│   ├── Param                       line 7   name="c"  type="int"
+│   └── Block                       line 8
+│       ├── Print                   line 9
+│       │   └── BinaryOp            line 9   op="+"
+│       │       ├── BinaryOp        line 9   op="+"
+│       │       │   ├── Identifier  line 9   name="a"
+│       │       │   └── Identifier  line 9   name="b"
+│       │       └── Identifier      line 9   name="c"
+│       └── Return                  line 10
+│           └── Identifier          line 10  name="a"
+└── Block                           line 13
+    ├── VarDecl                     line 14  array="yes"  name="a"  type="int"
+    │   └── IntLit                  line 14  value="3"
+    ├── VarDecl                     line 15  name="i"  type="int"
+    ├── VarDecl                     line 16  name="n"  type="int"
+    ├── VarDecl                     line 17  name="p"  struct="P"  type="struct"
+    ├── Assign                      line 18  op="="
+    │   ├── Index                   line 18
+    │   │   ├── Identifier          line 18  name="a"
+    │   │   └── IntLit              line 18  value="0"
+    │   └── IntLit                  line 18  value="5"
+    ├── Assign                      line 19  op="="
+    │   ├── Index                   line 19
+    │   │   ├── Identifier          line 19  name="a"
+    │   │   └── IntLit              line 19  value="1"
+    │   └── IntLit                  line 19  value="9"
+    ├── Assign                      line 20  op="="
+    │   ├── Index                   line 20
+    │   │   ├── Identifier          line 20  name="a"
+    │   │   └── IntLit              line 20  value="0"
+    │   └── Index                   line 20
+    │       ├── Identifier          line 20  name="a"
+    │       └── IntLit              line 20  value="1"
+    ├── Assign                      line 21  op="="
+    │   ├── Identifier              line 21  name="n"
+    │   └── IntLit                  line 21  value="10"
+    ├── Assign                      line 22  op="="
+    │   ├── Member                  line 22  field="x"
+    │   │   └── Identifier          line 22  name="p"
+    │   └── BinaryOp                line 22  op="/"
+    │       ├── Identifier          line 22  name="n"
+    │       └── IntLit              line 22  value="2"
+    ├── Assign                      line 23  op="="
+    │   ├── Identifier              line 23  name="i"
+    │   └── IntLit                  line 23  value="1"
+    ├── IncDec                      line 24  op="++"
+    │   └── Identifier              line 24  name="i"
+    ├── Print                       line 25
+    │   └── Index                   line 25
+    │       ├── Identifier          line 25  name="a"
+    │       └── IntLit              line 25  value="0"
+    ├── Print                       line 26
+    │   └── Member                  line 26  field="x"
+    │       └── Identifier          line 26  name="p"
+    ├── Print                       line 27
+    │   └── Identifier              line 27  name="i"
+    └── Print                       line 28
+        └── Call                    line 28  name="f"
+            ├── IntLit              line 28  value="1"
+            ├── IntLit              line 28  value="2"
+            └── IntLit              line 28  value="3"
+# ==================================================================================
 END

@@ -31,8 +31,6 @@ area:
     mov eax, [rbp-16]
     pop rcx
     imul eax, ecx
-    jmp ret_area_1
-ret_area_1:
     mov rbx, [rbp-24]
     mov rsp, rbp
     pop rbp
@@ -69,8 +67,6 @@ else_3:
     mov [rbp-16], eax
 endif_4:
     mov eax, [rbp-16]
-    jmp ret_isEven_2
-ret_isEven_2:
     mov rbx, [rbp-24]
     mov rsp, rbp
     pop rbp
@@ -99,15 +95,12 @@ clampAdd:
     je else_6
     mov eax, [rbp-24]
     jmp ret_clampAdd_5
-    jmp endif_7
 else_6:
     mov eax, [rbp-8]
     push rax
     mov eax, [rbp-16]
     pop rcx
     add eax, ecx
-    jmp ret_clampAdd_5
-endif_7:
 ret_clampAdd_5:
     mov rbx, [rbp-32]
     mov rsp, rbp
@@ -286,7 +279,6 @@ fstart_17:
     imul eax, ecx
     pop rbx
     mov [rbx], eax
-fcont_18:
     mov eax, [rbp-32]
     push rax
     mov eax, 1
@@ -320,7 +312,6 @@ fstart_20:
     pop rcx
     add eax, ecx
     mov [rbp-88], eax
-fcont_21:
     mov eax, [rbp-32]
     push rax
     mov eax, 1
@@ -363,7 +354,6 @@ fstart_23:
     mov [rbp-104], eax
     jmp fend_25
 endif_27:
-fcont_24:
     mov eax, [rbp-96]
     push rax
     mov eax, 1
@@ -450,7 +440,6 @@ endif_29:
     lea rcx, fmt_4
     call printf
     add rsp, 32
-ret_main:
     mov rbx, [rbp-136]
     mov rsp, rbp
     pop rbp

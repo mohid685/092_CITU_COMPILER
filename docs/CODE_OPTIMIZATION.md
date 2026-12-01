@@ -48,6 +48,22 @@ Both passes consume and produce the same structured representation. CTP-2 must n
 
 The optimizer is not an assembler or linker. It must emit a valid instruction stream that the existing NASM-based toolchain can consume.
 
+## Current implementation boundary
+
+CTP-1 runs by default in the main compiler pipeline. Use `--opt=0` to disable optimization for a baseline; `--opt=1` explicitly enables it. CTP-2 is not implemented.
+
+The implemented CTP-1 rules are:
+
+- **Redundant instructions:** remove same-register moves only for full-width 64-bit general-purpose registers. A 32-bit self-move is retained because it zero-extends the corresponding 64-bit register.
+- **Algebraic and constant simplification:** fold adjacent constant `add`, `sub`, and `imul` operations; simplify register `add`/`sub` by zero and `imul` by one. These transformations require the affected flags to be dead. Narrow-register operations are rewritten as same-width `mov` instructions when removing them would lose zero-extension or truncation behavior.
+- **Local register-copy propagation:** propagate copies through straight-line, same-width general-purpose register `mov` instructions. Facts are invalidated on writes to overlapping register aliases and at labels or other instructions.
+- **Jump simplification:** remove duplicate direct jumps and direct jumps to the following internal label. Remove unreferenced non-function labels.
+- **Straight-line unreachable-code elimination:** remove instructions after a direct unconditional jump or return up to the next referenced label or function entry. Unknown indirect jumps conservatively preserve potential targets.
+
+The optimizer changes only structured text items; data sections, extern declarations, and global declarations remain outside its input. Unsupported instructions and operand forms are left unchanged. Flag analysis recognizes the supported x86 status-flag readers and writers and stops conservatively at labels, control-flow boundaries, calls, and unknown instructions. The compiler reports measured instruction counts, rewrites, and per-rule applications when optimization is enabled.
+
+**CTP-1 status: complete for this defined conservative rule set.** Broader instruction-effect coverage and all CTP-2 CFG/data-flow analyses remain future work; do not treat CTP-1 as implementing CTP-2.
+
 ## Shared optimizer infrastructure
 
 ### Structured assembly representation
@@ -196,7 +212,7 @@ Remove instructions that have no useful effect and whose removal does not change
 
 Initial candidate patterns include:
 
-- Self-moves such as `mov eax, eax`.
+- Same-register moves whose exact operand-width semantics make them redundant. In this x86-64 backend, a 32-bit self-move such as `mov eax, eax` is not generally removable because it clears the upper half of `rax`; CTP-1 removes only supported full-width general-purpose register self-moves.
 - Identity operations such as adding or subtracting zero, but only when the effect on flags is proven irrelevant.
 - Other narrowly defined identity patterns when the exact instruction semantics are modeled.
 

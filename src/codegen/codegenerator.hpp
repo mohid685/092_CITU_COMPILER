@@ -11,6 +11,8 @@
 
 using namespace std;
 
+struct OptimizationReport;
+
 struct FuncSig {
     vector<CGType> paramTypes;
     CGType retType = CGType::Void;
@@ -18,7 +20,7 @@ struct FuncSig {
 
 class CodeGenerator {
 public:
-    string generate(Node* root);
+    string generate(Node* root, bool enableCTP1 = true, OptimizationReport* report = nullptr);
 
 private:
     AsmEmitter emitter_;
