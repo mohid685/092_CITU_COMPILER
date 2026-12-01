@@ -10,36 +10,35 @@ void AsmEmitter::globalSym(const string& name) {
 }
 
 void AsmEmitter::instr(const string& m) {
-    text_.push_back("    " + m);
+    text_.push_back(AsmItem::instr(m));
 }
 
 void AsmEmitter::instr(const string& m, const Operand& a) {
-    text_.push_back("    " + m + " " + a.str());
+    text_.push_back(AsmItem::instr(m, { a }));
 }
 
 void AsmEmitter::instr(const string& m, const Operand& a, const Operand& b) {
-    text_.push_back("    " + m + " " + a.str() + ", " + b.str());
+    text_.push_back(AsmItem::instr(m, { a, b }));
 }
 
 void AsmEmitter::instr(const string& m, const Operand& a, const Operand& b, const Operand& c) {
-    text_.push_back("    " + m + " " + a.str() + ", " + b.str() + ", " + c.str());
+    text_.push_back(AsmItem::instr(m, { a, b, c }));
 }
 
 void AsmEmitter::label(const string& name) {
-    text_.push_back(name + ":");
+    text_.push_back(AsmItem::label(name));
 }
 
 void AsmEmitter::functionLabel(const string& name) {
-    globalSym(name);
-    label(name);
+    text_.push_back(AsmItem::label(name, true));
 }
 
 void AsmEmitter::comment(const string& c) {
-    text_.push_back("    ; " + c);
+    text_.push_back(AsmItem::comment(c));
 }
 
 void AsmEmitter::blank() {
-    text_.push_back("");
+    text_.push_back(AsmItem::blank());
 }
 
 void AsmEmitter::dataLine(const string& line) {
@@ -83,8 +82,8 @@ string AsmEmitter::assemble() const {
     }
 
     out << "\nsection .text\n";
-    for (const auto& l : text_) {
-        out << l << "\n";
+    for (const auto& it : text_) {
+        out << it.toText() << "\n";
     }
 
     return out.str();
