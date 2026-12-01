@@ -4,6 +4,7 @@
 #include "slr_parser.hpp"
 #include "semantic.hpp"
 #include "codegenerator.hpp"
+#include "optimizer.hpp"
 #include <fstream>
 #include <sstream>
 #include <iostream>
@@ -45,6 +46,7 @@ struct PipelineContext {
     string typedAstPath;
     string asmPath;
     bool emitExe = false;
+    bool optimizeCTP1 = true;
     ParserMode parserMode = ParserMode::LL1;
 };
 
@@ -261,7 +263,19 @@ static bool stageCodeGen(PipelineContext& ctx) {
     }
 
     CodeGenerator cg;
-    string asmText = cg.generate(root.get());
+    OptimizationReport optimizationReport;
+    string asmText = cg.generate(root.get(), ctx.optimizeCTP1, &optimizationReport);
+    if (ctx.optimizeCTP1) {
+        cout << "\nCTP-1 optimization report\n";
+        cout << "Instructions before: " << optimizationReport.instructionsBefore << "\n";
+        cout << "Instructions after: " << optimizationReport.instructionsAfter << "\n";
+        cout << "Instructions removed: " << optimizationReport.instructionsRemoved << "\n";
+        cout << "Instructions rewritten: " << optimizationReport.instructionsRewritten << "\n";
+        cout << "Instruction reduction: " << optimizationReport.reductionPercent() << "%\n";
+        for (const auto& rule : optimizationReport.ruleApplications) {
+            cout << rule.first << ": " << rule.second << "\n";
+        }
+    }
 
     string base = baseNameNoExt(ctx.sourcePath);
     ctx.asmPath = CODEGEN_OUT_DIR + "/" + base + ".asm";
@@ -324,7 +338,8 @@ static bool runPipeline(PipelineContext& ctx) {
 
 int main(int argc, char** argv) {
     if (argc < 3) {
-        cout << "usage: " << argv[0] << " <source.citu> <grammar.txt> [--parser=ll1|--parser=slr]\n";
+        cout << "usage: " << argv[0] << " <source.citu> <grammar.txt> "
+             << "[--parser=ll1|--parser=slr] [--opt=0|--opt=1 (default: 1)] [--emit-exe]\n";
         return 1;
     }
 
@@ -350,9 +365,15 @@ int main(int argc, char** argv) {
         else if (option == "--emit-exe") {
             ctx.emitExe = true;
         }
+        else if (option == "--opt=0") {
+            ctx.optimizeCTP1 = false;
+        }
+        else if (option == "--opt=1") {
+            ctx.optimizeCTP1 = true;
+        }
         else {
             cout << "Unknown option '" << option
-                 << "'. Use --parser=ll1, --parser=slr, and/or --emit-exe.\n";
+                 << "'. Use --parser=ll1, --parser=slr, --opt=0, --opt=1, and/or --emit-exe.\n";
             return 1;
         }
     }
