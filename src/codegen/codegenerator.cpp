@@ -1,5 +1,6 @@
 #include "codegenerator.hpp"
 #include "optimizer.hpp"
+#include "ctp2.hpp"
 #include <cstdlib>
 #include <stdexcept>
 
@@ -227,7 +228,12 @@ void CodeGenerator::declareGlobalSymbol(Node* n) {
     }
 }
 
-string CodeGenerator::generate(Node* root, bool enableCTP1, OptimizationReport* report) {
+string CodeGenerator::generate(Node* root, int optimizationLevel,
+    OptimizationReport* ctp1Report, CTP2AnalysisReport* ctp2Report) {
+    if (optimizationLevel < 0 || optimizationLevel > 2) {
+        throw invalid_argument("optimization level must be between 0 and 2");
+    }
+
     emitter_.externSym("printf");
     emitter_.externSym("scanf");
 
@@ -259,13 +265,22 @@ string CodeGenerator::generate(Node* root, bool enableCTP1, OptimizationReport* 
 
     genMain(topLevel);
 
-    if (report != nullptr) {
-        *report = OptimizationReport();
+    if (ctp1Report != nullptr) {
+        *ctp1Report = OptimizationReport();
     }
-    if (enableCTP1) {
+    if (optimizationLevel >= 1) {
         OptimizationReport result = optimizeCTP1(emitter_.text());
-        if (report != nullptr) {
-            *report = result;
+        if (ctp1Report != nullptr) {
+            *ctp1Report = result;
+        }
+    }
+    if (ctp2Report != nullptr) {
+        *ctp2Report = CTP2AnalysisReport();
+    }
+    if (optimizationLevel >= 2) {
+        CTP2AnalysisReport result = analyzeCTP2(emitter_.text());
+        if (ctp2Report != nullptr) {
+            *ctp2Report = result;
         }
     }
 
