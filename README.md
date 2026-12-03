@@ -10,13 +10,13 @@ build.bat
 
 This compiles every `.cpp` under `src/` into `bin\citu_compiler.exe`, automatically picking up any new file you add. On failure it prints `*** BUILD FAILED ***` and stops; on success, `*** BUILD SUCCEEDED ***`.
 
-## Run (lex → parse → semantic analysis → codegen → CTP-1)
+## Run (lex → parse → semantic analysis → codegen → CTP-1, optional CTP-2 analysis)
 
 ```
 bin\citu_compiler.exe docs\tests\cg_stress.citu docs\grammar\grammar.txt --parser=ll1 --opt=1 --emit-exe
 ```
 
-This one command does everything: tokenizes, parses (LL(1) or SLR(1) — swap the flag), runs semantic analysis, generates assembly, applies CTP-1 optimization, and (with `--emit-exe`) assembles and links it into a Windows executable via NASM/GCC. CTP-1 is enabled by default; use `--opt=0` to disable it and produce an unoptimized baseline. `--opt=1` explicitly enables it. Swap the `.citu` filename and `--parser=` value freely; the flags can appear in any order.
+This one command does everything: tokenizes, parses (LL(1) or SLR(1) — swap the flag), runs semantic analysis, generates assembly, applies CTP-1 optimization, and (with `--emit-exe`) assembles and links it into a Windows executable via NASM/GCC. CTP-1 is enabled by default; use `--opt=0` to disable optimization and produce an unoptimized baseline, or `--opt=1` to enable CTP-1 explicitly. `--opt=2` opts into CTP-1 plus the current CTP-2 control-flow graph analysis; CTP-2 does not rewrite assembly yet. Swap the `.citu` filename and `--parser=` value freely; the flags can appear in any order.
 
 Run the result:
 
@@ -48,7 +48,7 @@ CITU Source Code
        |
        ▼
 CITU Compiler (C++)
-  [Lexer → Parser (LL(1) or SLR(1)) → Semantic Analysis → Code Generation → CTP-1]
+  [Lexer → Parser (LL(1) or SLR(1)) → Semantic Analysis → Code Generation → CTP-1 → optional CTP-2 analysis]
        |
        ▼
 Assembly (program.asm)

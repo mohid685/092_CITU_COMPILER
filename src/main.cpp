@@ -5,6 +5,7 @@
 #include "semantic.hpp"
 #include "codegenerator.hpp"
 #include "optimizer.hpp"
+#include "ctp2.hpp"
 #include <fstream>
 #include <sstream>
 #include <iostream>
@@ -46,7 +47,7 @@ struct PipelineContext {
     string typedAstPath;
     string asmPath;
     bool emitExe = false;
-    bool optimizeCTP1 = true;
+    int optimizationLevel = 1;
     ParserMode parserMode = ParserMode::LL1;
 };
 
@@ -263,18 +264,34 @@ static bool stageCodeGen(PipelineContext& ctx) {
     }
 
     CodeGenerator cg;
-    OptimizationReport optimizationReport;
-    string asmText = cg.generate(root.get(), ctx.optimizeCTP1, &optimizationReport);
-    if (ctx.optimizeCTP1) {
+    OptimizationReport ctp1Report;
+    CTP2AnalysisReport ctp2Report;
+    string asmText;
+    try {
+        asmText = cg.generate(root.get(), ctx.optimizationLevel, &ctp1Report, &ctp2Report);
+    }
+    catch (const exception& e) {
+        cout << "\nCode generation/optimization failed: " << e.what() << "\n";
+        return false;
+    }
+    if (ctx.optimizationLevel >= 1) {
         cout << "\nCTP-1 optimization report\n";
-        cout << "Instructions before: " << optimizationReport.instructionsBefore << "\n";
-        cout << "Instructions after: " << optimizationReport.instructionsAfter << "\n";
-        cout << "Instructions removed: " << optimizationReport.instructionsRemoved << "\n";
-        cout << "Instructions rewritten: " << optimizationReport.instructionsRewritten << "\n";
-        cout << "Instruction reduction: " << optimizationReport.reductionPercent() << "%\n";
-        for (const auto& rule : optimizationReport.ruleApplications) {
+        cout << "Instructions before: " << ctp1Report.instructionsBefore << "\n";
+        cout << "Instructions after: " << ctp1Report.instructionsAfter << "\n";
+        cout << "Instructions removed: " << ctp1Report.instructionsRemoved << "\n";
+        cout << "Instructions rewritten: " << ctp1Report.instructionsRewritten << "\n";
+        cout << "Instruction reduction: " << ctp1Report.reductionPercent() << "%\n";
+        for (const auto& rule : ctp1Report.ruleApplications) {
             cout << rule.first << ": " << rule.second << "\n";
         }
+    }
+    if (ctx.optimizationLevel >= 2) {
+        cout << "\nCTP-2 CFG analysis (rewrite rules not yet enabled)\n";
+        cout << "Functions: " << ctp2Report.functionCount << "\n";
+        cout << "Basic blocks: " << ctp2Report.basicBlockCount << "\n";
+        cout << "Control-flow edges: " << ctp2Report.controlFlowEdgeCount << "\n";
+        cout << "Indirect jumps (conservatively unanalyzed): "
+             << ctp2Report.indirectJumpCount << "\n";
     }
 
     string base = baseNameNoExt(ctx.sourcePath);
@@ -339,7 +356,7 @@ static bool runPipeline(PipelineContext& ctx) {
 int main(int argc, char** argv) {
     if (argc < 3) {
         cout << "usage: " << argv[0] << " <source.citu> <grammar.txt> "
-             << "[--parser=ll1|--parser=slr] [--opt=0|--opt=1 (default: 1)] [--emit-exe]\n";
+             << "[--parser=ll1|--parser=slr] [--opt=0|--opt=1|--opt=2 (default: 1)] [--emit-exe]\n";
         return 1;
     }
 
@@ -366,14 +383,17 @@ int main(int argc, char** argv) {
             ctx.emitExe = true;
         }
         else if (option == "--opt=0") {
-            ctx.optimizeCTP1 = false;
+            ctx.optimizationLevel = 0;
         }
         else if (option == "--opt=1") {
-            ctx.optimizeCTP1 = true;
+            ctx.optimizationLevel = 1;
+        }
+        else if (option == "--opt=2") {
+            ctx.optimizationLevel = 2;
         }
         else {
             cout << "Unknown option '" << option
-                 << "'. Use --parser=ll1, --parser=slr, --opt=0, --opt=1, and/or --emit-exe.\n";
+                 << "'. Use --parser=ll1, --parser=slr, --opt=0, --opt=1, --opt=2, and/or --emit-exe.\n";
             return 1;
         }
     }

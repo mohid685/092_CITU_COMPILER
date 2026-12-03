@@ -50,7 +50,7 @@ The optimizer is not an assembler or linker. It must emit a valid instruction st
 
 ## Current implementation boundary
 
-CTP-1 runs by default in the main compiler pipeline. Use `--opt=0` to disable optimization for a baseline; `--opt=1` explicitly enables it. CTP-2 is not implemented.
+CTP-1 runs by default in the main compiler pipeline. Use `--opt=0` to disable optimization for a baseline and `--opt=1` to select CTP-1 explicitly. `--opt=2` runs CTP-1 followed by the current CTP-2 CFG analysis; it is opt-in and does not yet rewrite instructions.
 
 The implemented CTP-1 rules are:
 
@@ -62,7 +62,13 @@ The implemented CTP-1 rules are:
 
 The optimizer changes only structured text items; data sections, extern declarations, and global declarations remain outside its input. Unsupported instructions and operand forms are left unchanged. Flag analysis recognizes the supported x86 status-flag readers and writers and stops conservatively at labels, control-flow boundaries, calls, and unknown instructions. The compiler reports measured instruction counts, rewrites, and per-rule applications when optimization is enabled.
 
-**CTP-1 status: complete for this defined conservative rule set.** Broader instruction-effect coverage and all CTP-2 CFG/data-flow analyses remain future work; do not treat CTP-1 as implementing CTP-2.
+**CTP-1 status: complete for this defined conservative rule set.** Broader instruction-effect coverage and CTP-2 data-flow analyses and transformations remain future work; do not treat CTP-1 as implementing CTP-2.
+
+### CTP-2 implementation status
+
+The first CTP-2 stage constructs a function-aware basic-block graph after CTP-1 and reports function, block, edge, and indirect-jump counts. It identifies labels and branch boundaries, resolves direct branch targets within their owning function, and does not create fallthrough edges across function boundaries. Missing/duplicate labels and cross-function jumps are reported as optimization errors. Indirect jumps are flagged as unanalyzed; no CTP-2 transformation is applied yet.
+
+**CTP-2 status: CFG foundation only.** Constant propagation, branch rewriting, unreachable-block elimination, dead-store elimination, CSE, and strength reduction remain pending.
 
 ### End-to-end CTP-1 regression program
 
