@@ -64,6 +64,12 @@ The optimizer changes only structured text items; data sections, extern declarat
 
 **CTP-1 status: complete for this defined conservative rule set.** Broader instruction-effect coverage and all CTP-2 CFG/data-flow analyses remain future work; do not treat CTP-1 as implementing CTP-2.
 
+### End-to-end CTP-1 regression program
+
+`docs/tests/optimizer_ctp1.citu` exercises return-path cleanup, unreachable statements after returns, loop `break`/`continue` paths, and source-level identity arithmetic through the normal compiler pipeline. Run it with the default optimization or `--opt=1`, then again with `--opt=0`; both executions should print the same values (`40`, `7`, `9`, `8`). The optimized run should report applications of control-flow cleanup rules.
+
+This CITU test intentionally validates only optimizations that the current code generator emits in recognizable forms. The code generator lowers arithmetic expressions to register-based instructions, so source-level identities need not trigger the optimizer's immediate-operand identity rules. A zero count for such rules is not itself a test failure; compare program behavior and confirm that applicable control-flow rules run.
+
 ## Shared optimizer infrastructure
 
 ### Structured assembly representation

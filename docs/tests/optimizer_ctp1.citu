@@ -1,0 +1,55 @@
+kaam int choose ( int value )
+shuru
+    agar ( value > 0 )
+    shuru
+        wapas 7 ;
+        likho ( 901 ) ;
+    khatam
+    warna
+    shuru
+        wapas 9 ;
+        likho ( 902 ) ;
+    khatam
+
+    likho ( 903 ) ;
+    wapas 11 ;
+    likho ( 904 ) ;
+khatam
+
+kaam int loopTotal ( )
+shuru
+    int i ;
+    int total ;
+    i = 0 ;
+    total = 0 ;
+
+    jabtak ( i < 6 )
+    shuru
+        i ++ ;
+        agar ( i == 2 )
+        shuru
+            jari ;
+        khatam
+        agar ( i == 5 )
+        shuru
+            nikalo ;
+        khatam
+        total += i ;
+    khatam
+
+    wapas total ;
+    total = 999 ;
+khatam
+
+shuru
+    int value ;
+    value = 40 ;
+    value += 0 ;
+    value -= 0 ;
+    value = value * 1 ;
+    likho ( value ) ;
+
+    likho ( choose ( 1 ) ) ;
+    likho ( choose ( -1 ) ) ;
+    likho ( loopTotal ( ) ) ;
+khatam

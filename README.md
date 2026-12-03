@@ -30,6 +30,16 @@ Omit `--emit-exe` to stop after generating `src\codegen\output\<basename>.asm` w
 
 **Note:** NASM/GCC are currently used for assembly and linking; the project's own assembler/linker are planned for a later phase.
 
+## CTP-1 regression test
+
+Run the dedicated CITU test through the normal compiler pipeline:
+
+```
+bin\citu_compiler.exe docs\tests\optimizer_ctp1.citu docs\grammar\grammar.txt --parser=ll1 --emit-exe
+```
+
+The program should print `40`, `7`, `9`, and `8`, each on its own line. The compiler's CTP-1 report should show instruction reduction and control-flow rule applications. Run the same command with `--opt=0` to check that the unoptimized executable prints the same results.
+
 ## Compiler Pipeline
 
 ```text
