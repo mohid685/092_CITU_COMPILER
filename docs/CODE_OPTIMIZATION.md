@@ -50,7 +50,7 @@ The optimizer is not an assembler or linker. It must emit a valid instruction st
 
 ## Current implementation boundary
 
-CTP-1 runs by default in the main compiler pipeline. Use `--opt=0` to disable optimization for a baseline and `--opt=1` to select CTP-1 explicitly. `--opt=2` runs CTP-1 followed by the current CTP-2 CFG analysis; it is opt-in and does not yet rewrite instructions.
+CTP-1 runs by default in the main compiler pipeline. Use `--opt=0` to disable optimization for a baseline and `--opt=1` to select CTP-1 explicitly. `--opt=2` runs CTP-1 followed by the current CTP-2 passes; it remains opt-in.
 
 The implemented CTP-1 rules are:
 
@@ -66,9 +66,11 @@ The optimizer changes only structured text items; data sections, extern declarat
 
 ### CTP-2 implementation status
 
-The first CTP-2 stage constructs a function-aware basic-block graph after CTP-1 and reports function, block, edge, and indirect-jump counts. It identifies labels and branch boundaries, resolves direct branch targets within their owning function, and does not create fallthrough edges across function boundaries. Missing/duplicate labels and cross-function jumps are reported as optimization errors. Indirect jumps are flagged as unanalyzed; no CTP-2 transformation is applied yet.
+The first CTP-2 stage constructs a function-aware basic-block graph after CTP-1 and reports function, block, edge, and indirect-jump counts. It identifies labels and branch boundaries, resolves direct branch targets within their owning function, and does not create fallthrough edges across function boundaries. Missing/duplicate labels and cross-function jumps are reported as optimization errors. Indirect jumps conservatively connect to every block in their function.
 
-**CTP-2 status: CFG foundation only.** Constant propagation, branch rewriting, unreachable-block elimination, dead-store elimination, CSE, and strength reduction remain pending.
+The second stage performs forward, width-aware integer constant propagation over reachable CFG blocks. Equal constants are retained at predecessor merges; conflicting or unknown values are discarded. Supported register-to-register uses are rewritten to immediates only when the target instruction form and immediate encoding preserve the exact value. Writes to registers, partial aliases, calls, and unknown instructions invalidate facts conservatively. Memory values, branch outcomes, and floating-point values are not propagated. `docs/tests/optimizer_ctp2.citu` exercises loop/branch control flow and requires at least one constant-operand rewrite; compare `--opt=2` with `--opt=1` and require identical runtime output.
+
+**CTP-2 status: CFG foundation and conservative integer register constant propagation.** Constant-branch rewriting, unreachable-block elimination, dead-store elimination, CSE, and strength reduction remain pending.
 
 ### End-to-end CTP-1 regression program
 

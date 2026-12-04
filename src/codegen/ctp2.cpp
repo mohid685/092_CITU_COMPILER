@@ -1,6 +1,10 @@
 #include "ctp2.hpp"
 #include <algorithm>
 #include <cctype>
+#include <cstdint>
+#include <deque>
+#include <limits>
+#include <map>
 #include <set>
 #include <stdexcept>
 
@@ -195,6 +199,9 @@ bool buildCTP2ControlFlowGraph(const std::vector<AsmItem>& items,
                     }
                     function.hasIndirectJump = true;
                     ++graph.indirectJumpCount;
+                    for (const CTP2BasicBlock& possibleTarget : function.blocks) {
+                        addEdge(function, block.id, possibleTarget.id);
+                    }
                 }
                 else {
                     const auto label = labels.find(target);
@@ -233,7 +240,538 @@ bool buildCTP2ControlFlowGraph(const std::vector<AsmItem>& items,
     return true;
 }
 
-CTP2AnalysisReport analyzeCTP2(const std::vector<AsmItem>& items) {
+namespace {
+
+struct RegisterInfo {
+    std::string family;
+    unsigned int width;
+    unsigned int bitOffset;
+};
+
+using ConstantState = std::map<std::string, std::uint64_t>;
+
+std::string lowercaseRegister(const std::string& value) {
+    std::string result = value;
+    std::transform(result.begin(), result.end(), result.begin(),
+        [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+    return result;
+}
+
+bool getRegisterInfo(const std::string& rawName, RegisterInfo& info) {
+    static const char* const registers[][5] = {
+        { "rax", "eax", "ax", "al", "ah" },
+        { "rbx", "ebx", "bx", "bl", "bh" },
+        { "rcx", "ecx", "cx", "cl", "ch" },
+        { "rdx", "edx", "dx", "dl", "dh" },
+        { "rsi", "esi", "si", "sil", nullptr },
+        { "rdi", "edi", "di", "dil", nullptr },
+        { "rbp", "ebp", "bp", "bpl", nullptr },
+        { "rsp", "esp", "sp", "spl", nullptr },
+        { "r8", "r8d", "r8w", "r8b", nullptr },
+        { "r9", "r9d", "r9w", "r9b", nullptr },
+        { "r10", "r10d", "r10w", "r10b", nullptr },
+        { "r11", "r11d", "r11w", "r11b", nullptr },
+        { "r12", "r12d", "r12w", "r12b", nullptr },
+        { "r13", "r13d", "r13w", "r13b", nullptr },
+        { "r14", "r14d", "r14w", "r14b", nullptr },
+        { "r15", "r15d", "r15w", "r15b", nullptr }
+    };
+
+    const std::string name = lowercaseRegister(rawName);
+    for (const auto& family : registers) {
+        if (name == family[0]) {
+            info = { family[0], 64, 0 };
+            return true;
+        }
+        if (name == family[1]) {
+            info = { family[0], 32, 0 };
+            return true;
+        }
+        if (name == family[2]) {
+            info = { family[0], 16, 0 };
+            return true;
+        }
+        if (name == family[3]) {
+            info = { family[0], 8, 0 };
+            return true;
+        }
+        if (family[4] != nullptr && name == family[4]) {
+            info = { family[0], 8, 8 };
+            return true;
+        }
+    }
+
+    return false;
+}
+
+std::uint64_t widthMask(unsigned int width) {
+    if (width >= 64) {
+        return std::numeric_limits<std::uint64_t>::max();
+    }
+    return (std::uint64_t(1) << width) - 1;
+}
+
+bool knownRegisterValue(const ConstantState& state, const Operand& operand,
+    std::uint64_t& value) {
+    RegisterInfo info;
+    if (operand.kind != OperandKind::Register ||
+        !getRegisterInfo(operand.text, info)) {
+        return false;
+    }
+
+    const auto found = state.find(info.family);
+    if (found == state.end()) {
+        return false;
+    }
+
+    value = (found->second >> info.bitOffset) & widthMask(info.width);
+    return true;
+}
+
+bool knownOperandValue(const ConstantState& state, const Operand& operand,
+    unsigned int width, std::uint64_t& value) {
+    if (operand.kind == OperandKind::Immediate) {
+        value = static_cast<std::uint64_t>(operand.immVal) & widthMask(width);
+        return true;
+    }
+
+    if (operand.kind != OperandKind::Register) {
+        return false;
+    }
+
+    RegisterInfo info;
+    if (!getRegisterInfo(operand.text, info) || info.width < width ||
+        !knownRegisterValue(state, operand, value)) {
+        return false;
+    }
+    value &= widthMask(width);
+    return true;
+}
+
+void writeRegisterValue(ConstantState& state, const Operand& destination,
+    bool isKnown, std::uint64_t value) {
+    RegisterInfo info;
+    if (destination.kind != OperandKind::Register ||
+        !getRegisterInfo(destination.text, info)) {
+        return;
+    }
+
+    if (!isKnown) {
+        state.erase(info.family);
+        return;
+    }
+
+    const std::uint64_t mask = widthMask(info.width);
+    value &= mask;
+    if (info.width == 64) {
+        state[info.family] = value;
+    }
+    else if (info.width == 32) {
+        state[info.family] = value;
+    }
+    else {
+        const auto previous = state.find(info.family);
+        if (previous == state.end()) {
+            return;
+        }
+        const std::uint64_t shiftedMask = mask << info.bitOffset;
+        state[info.family] = (previous->second & ~shiftedMask) |
+            (value << info.bitOffset);
+    }
+}
+
+void killRegister(ConstantState& state, const Operand& operand) {
+    writeRegisterValue(state, operand, false, 0);
+}
+
+std::uint64_t arithmeticResult(const std::string& mnemonic,
+    std::uint64_t left, std::uint64_t right, unsigned int width) {
+    if (mnemonic == "add") {
+        return (left + right) & widthMask(width);
+    }
+    if (mnemonic == "sub") {
+        return (left - right) & widthMask(width);
+    }
+    if (mnemonic == "imul") {
+        return (left * right) & widthMask(width);
+    }
+    if (mnemonic == "and") {
+        return left & right & widthMask(width);
+    }
+    if (mnemonic == "or") {
+        return (left | right) & widthMask(width);
+    }
+    return (left ^ right) & widthMask(width);
+}
+
+bool supportedBinaryArithmetic(const std::string& mnemonic) {
+    return mnemonic == "add" || mnemonic == "sub" || mnemonic == "imul" ||
+        mnemonic == "and" || mnemonic == "or" || mnemonic == "xor";
+}
+
+void killAllConstants(ConstantState& state) {
+    state.clear();
+}
+
+void transferInstruction(const AsmItem& item, ConstantState& state) {
+    const std::string mnemonic = lowercase(item.mnemonic);
+    if (mnemonic == "call" || mnemonic == "syscall" || mnemonic == "int") {
+        killAllConstants(state);
+        return;
+    }
+
+    if (mnemonic == "mov" && item.ops.size() == 2) {
+        if (item.ops[0].kind != OperandKind::Register) {
+            return;
+        }
+        RegisterInfo destinationInfo;
+        if (!getRegisterInfo(item.ops[0].text, destinationInfo)) {
+            return;
+        }
+        std::uint64_t value = 0;
+        const bool known = knownOperandValue(state, item.ops[1],
+            destinationInfo.width, value);
+        writeRegisterValue(state, item.ops[0], known, value);
+        return;
+    }
+
+    if (supportedBinaryArithmetic(mnemonic) &&
+        item.ops.size() == 2 && item.ops[0].kind == OperandKind::Register) {
+        RegisterInfo destinationInfo;
+        if (!getRegisterInfo(item.ops[0].text, destinationInfo)) {
+            return;
+        }
+
+        std::uint64_t left = 0;
+        std::uint64_t right = 0;
+        const bool leftKnown = knownRegisterValue(state, item.ops[0], left);
+        const bool rightKnown = knownOperandValue(state, item.ops[1],
+            destinationInfo.width, right);
+        if (mnemonic == "xor" && item.ops[1].kind == OperandKind::Register &&
+            lowercaseRegister(item.ops[0].text) ==
+                lowercaseRegister(item.ops[1].text)) {
+            writeRegisterValue(state, item.ops[0], true, 0);
+        }
+        else {
+            writeRegisterValue(state, item.ops[0], leftKnown && rightKnown,
+                arithmeticResult(mnemonic, left, right, destinationInfo.width));
+        }
+        return;
+    }
+
+    if (mnemonic == "imul" && item.ops.size() == 3 &&
+        item.ops[0].kind == OperandKind::Register) {
+        RegisterInfo destinationInfo;
+        if (!getRegisterInfo(item.ops[0].text, destinationInfo)) {
+            return;
+        }
+        std::uint64_t left = 0;
+        std::uint64_t right = 0;
+        const bool leftKnown = knownOperandValue(state, item.ops[1],
+            destinationInfo.width, left);
+        const bool rightKnown = knownOperandValue(state, item.ops[2],
+            destinationInfo.width, right);
+        writeRegisterValue(state, item.ops[0], leftKnown && rightKnown,
+            arithmeticResult("imul", left, right, destinationInfo.width));
+        return;
+    }
+
+    if ((mnemonic == "inc" || mnemonic == "dec" || mnemonic == "neg" ||
+            mnemonic == "not") &&
+        item.ops.size() == 1 && item.ops[0].kind == OperandKind::Register) {
+        RegisterInfo destinationInfo;
+        if (!getRegisterInfo(item.ops[0].text, destinationInfo)) {
+            return;
+        }
+
+        std::uint64_t value = 0;
+        const bool known = knownRegisterValue(state, item.ops[0], value);
+        if (known && mnemonic == "inc") {
+            ++value;
+        }
+        else if (known && mnemonic == "dec") {
+            --value;
+        }
+        else if (known && mnemonic == "neg") {
+            value = std::uint64_t(0) - value;
+        }
+        else if (known && mnemonic == "not") {
+            value = ~value;
+        }
+        writeRegisterValue(state, item.ops[0], known, value);
+        return;
+    }
+
+    if (mnemonic == "lea" && !item.ops.empty()) {
+        killRegister(state, item.ops[0]);
+        return;
+    }
+
+    if ((mnemonic == "movzx" || mnemonic == "movsx" ||
+            mnemonic == "movsxd") && !item.ops.empty()) {
+        killRegister(state, item.ops[0]);
+        return;
+    }
+
+    if (mnemonic == "push") {
+        state.erase("rsp");
+        return;
+    }
+    if (mnemonic == "pop") {
+        if (!item.ops.empty()) {
+            killRegister(state, item.ops[0]);
+        }
+        state.erase("rsp");
+        return;
+    }
+    if (mnemonic == "cdq" || mnemonic == "cqo" || mnemonic == "cwd") {
+        state.erase("rdx");
+        return;
+    }
+    if (mnemonic == "cbw" || mnemonic == "cwde" || mnemonic == "cdqe") {
+        state.erase("rax");
+        return;
+    }
+    if (mnemonic == "idiv" || mnemonic == "div" ||
+        mnemonic == "mul") {
+        state.erase("rax");
+        state.erase("rdx");
+        return;
+    }
+    if (mnemonic == "imul") {
+        state.erase("rax");
+        state.erase("rdx");
+        return;
+    }
+    if (mnemonic == "ret" || mnemonic == "retf" ||
+        mnemonic == "iret" || mnemonic == "iretd" || mnemonic == "iretq" ||
+        mnemonic == "jmp" || isConditionalBranch(mnemonic) ||
+        mnemonic == "cmp" || mnemonic == "test" ||
+        mnemonic == "nop" || mnemonic == "clc" ||
+        mnemonic == "stc" || mnemonic == "cmc" ||
+        mnemonic == "comiss" || mnemonic == "ucomiss" ||
+        mnemonic == "movss" || mnemonic == "addss" ||
+        mnemonic == "subss" || mnemonic == "mulss" ||
+        mnemonic == "divss" || mnemonic == "cvtsi2ss" ||
+        mnemonic == "cvtss2sd" ||
+        (mnemonic.size() > 3 && mnemonic.compare(0, 3, "set") == 0)) {
+        if (mnemonic.compare(0, 4, "loop") == 0) {
+            state.erase("rcx");
+        }
+        if (mnemonic.size() > 3 && mnemonic.compare(0, 3, "set") == 0 &&
+            !item.ops.empty()) {
+            killRegister(state, item.ops[0]);
+        }
+        return;
+    }
+
+    if (mnemonic.size() > 4 && mnemonic.compare(0, 4, "cmov") == 0) {
+        if (!item.ops.empty()) {
+            killRegister(state, item.ops[0]);
+        }
+        return;
+    }
+
+    if (mnemonic == "add" || mnemonic == "sub" ||
+        mnemonic == "and" || mnemonic == "or" ||
+        mnemonic == "xor" || mnemonic == "imul") {
+        if (!item.ops.empty()) {
+            killRegister(state, item.ops[0]);
+        }
+        return;
+    }
+
+    killAllConstants(state);
+}
+
+std::map<std::string, std::uint64_t> mergePredecessors(
+    const CTP2FunctionCFG& function, std::size_t blockId,
+    const std::vector<ConstantState>& outgoing,
+    const std::vector<bool>& reachable) {
+    ConstantState merged;
+    bool firstPredecessor = true;
+    for (std::size_t predecessor : function.blocks[blockId].predecessors) {
+        if (!reachable[predecessor]) {
+            continue;
+        }
+        if (firstPredecessor) {
+            merged = outgoing[predecessor];
+            firstPredecessor = false;
+            continue;
+        }
+
+        for (auto it = merged.begin(); it != merged.end();) {
+            const auto other = outgoing[predecessor].find(it->first);
+            if (other == outgoing[predecessor].end() || other->second != it->second) {
+                it = merged.erase(it);
+            }
+            else {
+                ++it;
+            }
+        }
+    }
+    return merged;
+}
+
+bool immediateFitsInstructionWidth(std::uint64_t value, unsigned int width) {
+    if (width <= 32) {
+        return true;
+    }
+
+    const std::uint32_t low = static_cast<std::uint32_t>(value);
+    const std::uint64_t signExtended = (low & 0x80000000u) != 0
+        ? (std::uint64_t(0xffffffff) << 32) | low
+        : low;
+    return value == signExtended;
+}
+
+long long immediateForInstruction(std::uint64_t value, unsigned int width) {
+    value &= widthMask(width);
+    if (width <= 32) {
+        const std::uint32_t low = static_cast<std::uint32_t>(value);
+        if (low <= static_cast<std::uint32_t>(
+                std::numeric_limits<std::int32_t>::max())) {
+            return static_cast<long long>(low);
+        }
+        return static_cast<long long>(std::numeric_limits<std::int32_t>::min()) +
+            static_cast<long long>(low - 0x80000000u);
+    }
+    if (value <= static_cast<std::uint64_t>(std::numeric_limits<long long>::max())) {
+        return static_cast<long long>(value);
+    }
+    const std::uint64_t offset = value - (std::uint64_t(1) << 63);
+    return std::numeric_limits<long long>::min() + static_cast<long long>(offset);
+}
+
+bool replaceRegisterWithConstant(AsmItem& item, std::size_t operandIndex,
+    const ConstantState& state, unsigned int requiredWidth,
+    std::size_t& propagated) {
+    if (operandIndex >= item.ops.size() ||
+        item.ops[operandIndex].kind != OperandKind::Register) {
+        return false;
+    }
+    RegisterInfo sourceInfo;
+    if (!getRegisterInfo(item.ops[operandIndex].text, sourceInfo) ||
+        sourceInfo.width != requiredWidth) {
+        return false;
+    }
+
+    std::uint64_t value = 0;
+    if (!knownRegisterValue(state, item.ops[operandIndex], value) ||
+        !immediateFitsInstructionWidth(value, requiredWidth)) {
+        return false;
+    }
+
+    item.ops[operandIndex] = Operand::imm(immediateForInstruction(value, requiredWidth));
+    ++propagated;
+    return true;
+}
+
+void propagateInstructionOperands(AsmItem& item, const ConstantState& state,
+    std::size_t& propagated) {
+    if (item.kind != AsmItem::Kind::Instr || item.ops.size() < 2) {
+        return;
+    }
+
+    const std::string mnemonic = lowercase(item.mnemonic);
+    RegisterInfo destinationInfo;
+    if (item.ops[0].kind != OperandKind::Register ||
+        !getRegisterInfo(item.ops[0].text, destinationInfo)) {
+        return;
+    }
+
+    if (mnemonic == "mov" && item.ops.size() == 2) {
+        replaceRegisterWithConstant(item, 1, state, destinationInfo.width, propagated);
+        return;
+    }
+
+    if ((mnemonic == "add" || mnemonic == "sub" ||
+            mnemonic == "and" || mnemonic == "or" ||
+            mnemonic == "xor" || mnemonic == "cmp" ||
+            mnemonic == "test" || mnemonic == "imul") &&
+        item.ops.size() == 2) {
+        replaceRegisterWithConstant(item, 1, state, destinationInfo.width, propagated);
+        return;
+    }
+
+    if (mnemonic == "imul" && item.ops.size() == 3) {
+        replaceRegisterWithConstant(item, 2, state, destinationInfo.width, propagated);
+    }
+}
+
+struct FunctionDataflow {
+    std::vector<ConstantState> incoming;
+    std::vector<ConstantState> outgoing;
+    std::vector<bool> reachable;
+};
+
+FunctionDataflow solveConstants(const std::vector<AsmItem>& items,
+    const CTP2FunctionCFG& function, std::size_t& iterations) {
+    FunctionDataflow dataflow;
+    const std::size_t blockCount = function.blocks.size();
+    dataflow.incoming.resize(blockCount);
+    dataflow.outgoing.resize(blockCount);
+    dataflow.reachable.assign(blockCount, false);
+    if (blockCount == 0) {
+        return dataflow;
+    }
+
+    std::deque<std::size_t> worklist;
+    std::vector<bool> queued(blockCount, false);
+    worklist.push_back(0);
+    queued[0] = true;
+
+    while (!worklist.empty()) {
+        const std::size_t blockId = worklist.front();
+        worklist.pop_front();
+        queued[blockId] = false;
+        ++iterations;
+
+        ConstantState incoming;
+        if (blockId != 0) {
+            bool hasReachablePredecessor = false;
+            for (std::size_t predecessor : function.blocks[blockId].predecessors) {
+                hasReachablePredecessor =
+                    hasReachablePredecessor || dataflow.reachable[predecessor];
+            }
+            if (!hasReachablePredecessor) {
+                continue;
+            }
+            incoming = mergePredecessors(function, blockId,
+                dataflow.outgoing, dataflow.reachable);
+        }
+
+        const bool firstVisit = !dataflow.reachable[blockId];
+        const bool inputChanged = dataflow.incoming[blockId] != incoming;
+        dataflow.incoming[blockId] = incoming;
+        dataflow.reachable[blockId] = true;
+
+        ConstantState outgoing = incoming;
+        const CTP2BasicBlock& block = function.blocks[blockId];
+        for (std::size_t i = block.firstItem; i < block.endItem; ++i) {
+            if (items[i].kind == AsmItem::Kind::Instr) {
+                transferInstruction(items[i], outgoing);
+            }
+        }
+
+        const bool outputChanged = dataflow.outgoing[blockId] != outgoing;
+        dataflow.outgoing[blockId] = outgoing;
+        if (firstVisit || inputChanged || outputChanged) {
+            for (std::size_t successor : block.successors) {
+                if (!queued[successor]) {
+                    worklist.push_back(successor);
+                    queued[successor] = true;
+                }
+            }
+        }
+    }
+
+    return dataflow;
+}
+
+} // namespace
+
+CTP2AnalysisReport optimizeCTP2(std::vector<AsmItem>& items) {
     CTP2ControlFlowGraph graph;
     std::string error;
     if (!buildCTP2ControlFlowGraph(items, graph, error)) {
@@ -247,6 +785,25 @@ CTP2AnalysisReport analyzeCTP2(const std::vector<AsmItem>& items) {
         report.basicBlockCount += function.blocks.size();
         for (const CTP2BasicBlock& block : function.blocks) {
             report.controlFlowEdgeCount += block.successors.size();
+        }
+
+        FunctionDataflow dataflow = solveConstants(items, function, report.dataflowIterations);
+        for (std::size_t blockId = 0; blockId < function.blocks.size(); ++blockId) {
+            if (!dataflow.reachable[blockId]) {
+                continue;
+            }
+            report.knownConstantsAtBlockExit += dataflow.outgoing[blockId].size();
+
+            ConstantState state = dataflow.incoming[blockId];
+            const CTP2BasicBlock& block = function.blocks[blockId];
+            for (std::size_t i = block.firstItem; i < block.endItem; ++i) {
+                if (items[i].kind != AsmItem::Kind::Instr) {
+                    continue;
+                }
+                propagateInstructionOperands(items[i], state,
+                    report.constantOperandPropagations);
+                transferInstruction(items[i], state);
+            }
         }
     }
     return report;

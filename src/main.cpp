@@ -286,12 +286,17 @@ static bool stageCodeGen(PipelineContext& ctx) {
         }
     }
     if (ctx.optimizationLevel >= 2) {
-        cout << "\nCTP-2 CFG analysis (rewrite rules not yet enabled)\n";
+        cout << "\nCTP-2 optimization report\n";
         cout << "Functions: " << ctp2Report.functionCount << "\n";
         cout << "Basic blocks: " << ctp2Report.basicBlockCount << "\n";
         cout << "Control-flow edges: " << ctp2Report.controlFlowEdgeCount << "\n";
         cout << "Indirect jumps (conservatively unanalyzed): "
              << ctp2Report.indirectJumpCount << "\n";
+        cout << "Dataflow block visits: " << ctp2Report.dataflowIterations << "\n";
+        cout << "Known register constants at block exits: "
+             << ctp2Report.knownConstantsAtBlockExit << "\n";
+        cout << "Constant operands propagated: "
+             << ctp2Report.constantOperandPropagations << "\n";
     }
 
     string base = baseNameNoExt(ctx.sourcePath);

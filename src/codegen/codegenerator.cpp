@@ -278,7 +278,7 @@ string CodeGenerator::generate(Node* root, int optimizationLevel,
         *ctp2Report = CTP2AnalysisReport();
     }
     if (optimizationLevel >= 2) {
-        CTP2AnalysisReport result = analyzeCTP2(emitter_.text());
+        CTP2AnalysisReport result = optimizeCTP2(emitter_.text());
         if (ctp2Report != nullptr) {
             *ctp2Report = result;
         }
