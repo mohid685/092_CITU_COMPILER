@@ -38,6 +38,9 @@ struct CTP2AnalysisReport {
     std::size_t dataflowIterations = 0;
     std::size_t knownConstantsAtBlockExit = 0;
     std::size_t constantOperandPropagations = 0;
+    std::size_t constantBranchesFolded = 0;
+    std::size_t unreachableBlocksRemoved = 0;
+    std::size_t unreachableInstructionsRemoved = 0;
 };
 
 bool buildCTP2ControlFlowGraph(

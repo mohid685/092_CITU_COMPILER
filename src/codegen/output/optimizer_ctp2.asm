@@ -66,7 +66,6 @@ fend_4:
     mov rsp, rbp
     pop rbp
     ret
-
 main:
     push rbp
     mov rbp, rsp
@@ -74,14 +73,7 @@ main:
     mov [rbp-8], rbx
     mov eax, 0
     cmp eax, 0
-    je else_7
-    mov eax, 91
-    sub rsp, 32
-    mov edx, 91
-    lea rcx, fmt_1
-    call printf
-    add rsp, 32
-    jmp endif_8
+    jmp else_7
 else_7:
     mov eax, 42
     sub rsp, 32

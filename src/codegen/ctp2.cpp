@@ -311,6 +311,14 @@ std::uint64_t widthMask(unsigned int width) {
     return (std::uint64_t(1) << width) - 1;
 }
 
+unsigned int immediateWidthBits(const Operand& operand) {
+    if (operand.width == 1 || operand.width == 2 ||
+        operand.width == 4 || operand.width == 8) {
+        return static_cast<unsigned int>(operand.width) * 8;
+    }
+    return 32;
+}
+
 bool knownRegisterValue(const ConstantState& state, const Operand& operand,
     std::uint64_t& value) {
     RegisterInfo info;
@@ -663,6 +671,7 @@ bool replaceRegisterWithConstant(AsmItem& item, std::size_t operandIndex,
     }
 
     item.ops[operandIndex] = Operand::imm(immediateForInstruction(value, requiredWidth));
+    item.ops[operandIndex].width = static_cast<int>(requiredWidth / 8);
     ++propagated;
     return true;
 }
@@ -681,14 +690,25 @@ void propagateInstructionOperands(AsmItem& item, const ConstantState& state,
     }
 
     if (mnemonic == "mov" && item.ops.size() == 2) {
+        if (item.ops[1].kind == OperandKind::Register) {
+            RegisterInfo sourceInfo;
+            if (getRegisterInfo(item.ops[1].text, sourceInfo) &&
+                sourceInfo.width == destinationInfo.width) {
+                replaceRegisterWithConstant(item, 1, state,
+                    destinationInfo.width, propagated);
+            }
+        }
+        return;
+    }
+
+    if (mnemonic == "cmp" || mnemonic == "test") {
         replaceRegisterWithConstant(item, 1, state, destinationInfo.width, propagated);
         return;
     }
 
     if ((mnemonic == "add" || mnemonic == "sub" ||
             mnemonic == "and" || mnemonic == "or" ||
-            mnemonic == "xor" || mnemonic == "cmp" ||
-            mnemonic == "test" || mnemonic == "imul") &&
+            mnemonic == "xor" || mnemonic == "imul") &&
         item.ops.size() == 2) {
         replaceRegisterWithConstant(item, 1, state, destinationInfo.width, propagated);
         return;
@@ -769,42 +789,294 @@ FunctionDataflow solveConstants(const std::vector<AsmItem>& items,
     return dataflow;
 }
 
-} // namespace
-
-CTP2AnalysisReport optimizeCTP2(std::vector<AsmItem>& items) {
-    CTP2ControlFlowGraph graph;
-    std::string error;
-    if (!buildCTP2ControlFlowGraph(items, graph, error)) {
-        throw std::runtime_error("CTP-2 CFG construction failed: " + error);
+bool evenParity(std::uint8_t value) {
+    bool parity = true;
+    while (value != 0) {
+        parity = !parity;
+        value = static_cast<std::uint8_t>(value & (value - 1));
     }
+    return parity;
+}
 
-    CTP2AnalysisReport report;
-    report.functionCount = graph.functions.size();
-    report.indirectJumpCount = graph.indirectJumpCount;
+bool evaluateConditionalBranch(const std::string& rawMnemonic,
+    std::uint64_t left, std::uint64_t right, unsigned int width,
+    bool& result) {
+    const std::string mnemonic = lowercase(rawMnemonic);
+    const std::uint64_t mask = widthMask(width);
+    left &= mask;
+    right &= mask;
+    const std::uint64_t difference = (left - right) & mask;
+    const std::uint64_t sign = std::uint64_t(1) << (width - 1);
+    const bool carry = left < right;
+    const bool zero = left == right;
+    const bool signFlag = (difference & sign) != 0;
+    const bool overflow = (((left ^ right) & (left ^ difference) & sign) != 0);
+    const bool parity = evenParity(static_cast<std::uint8_t>(difference));
+
+    if (mnemonic == "je" || mnemonic == "jz") result = zero;
+    else if (mnemonic == "jne" || mnemonic == "jnz") result = !zero;
+    else if (mnemonic == "jb" || mnemonic == "jc" || mnemonic == "jnae") result = carry;
+    else if (mnemonic == "jae" || mnemonic == "jnb" || mnemonic == "jnc") result = !carry;
+    else if (mnemonic == "jbe" || mnemonic == "jna") result = carry || zero;
+    else if (mnemonic == "ja" || mnemonic == "jnbe") result = !carry && !zero;
+    else if (mnemonic == "jl" || mnemonic == "jnge") result = signFlag != overflow;
+    else if (mnemonic == "jge" || mnemonic == "jnl") result = signFlag == overflow;
+    else if (mnemonic == "jle" || mnemonic == "jng") result = zero || (signFlag != overflow);
+    else if (mnemonic == "jg" || mnemonic == "jnle") result = !zero && (signFlag == overflow);
+    else if (mnemonic == "jo") result = overflow;
+    else if (mnemonic == "jno") result = !overflow;
+    else if (mnemonic == "js") result = signFlag;
+    else if (mnemonic == "jns") result = !signFlag;
+    else if (mnemonic == "jp" || mnemonic == "jpe") result = parity;
+    else if (mnemonic == "jnp" || mnemonic == "jpo") result = !parity;
+    else return false;
+    return true;
+}
+
+bool foldConstantConditionalBranches(std::vector<AsmItem>& items,
+    const CTP2ControlFlowGraph& graph, CTP2AnalysisReport& report) {
+    std::vector<std::pair<std::size_t, AsmItem>> replacements;
+    std::set<std::size_t> removals;
+
     for (const CTP2FunctionCFG& function : graph.functions) {
-        report.basicBlockCount += function.blocks.size();
+        FunctionDataflow dataflow =
+            solveConstants(items, function, report.dataflowIterations);
         for (const CTP2BasicBlock& block : function.blocks) {
-            report.controlFlowEdgeCount += block.successors.size();
-        }
-
-        FunctionDataflow dataflow = solveConstants(items, function, report.dataflowIterations);
-        for (std::size_t blockId = 0; blockId < function.blocks.size(); ++blockId) {
-            if (!dataflow.reachable[blockId]) {
+            if (!dataflow.reachable[block.id]) {
                 continue;
             }
-            report.knownConstantsAtBlockExit += dataflow.outgoing[blockId].size();
-
-            ConstantState state = dataflow.incoming[blockId];
-            const CTP2BasicBlock& block = function.blocks[blockId];
+            ConstantState state = dataflow.incoming[block.id];
             for (std::size_t i = block.firstItem; i < block.endItem; ++i) {
                 if (items[i].kind != AsmItem::Kind::Instr) {
                     continue;
                 }
-                propagateInstructionOperands(items[i], state,
-                    report.constantOperandPropagations);
-                transferInstruction(items[i], state);
+                AsmItem& item = items[i];
+                if (lowercase(item.mnemonic) == "cmp" && item.ops.size() == 2) {
+                    std::size_t branchIndex = i + 1;
+                    while (branchIndex < block.endItem &&
+                        (items[branchIndex].kind == AsmItem::Kind::Blank ||
+                         items[branchIndex].kind == AsmItem::Kind::Comment)) {
+                        ++branchIndex;
+                    }
+                    if (branchIndex < block.endItem &&
+                        items[branchIndex].kind == AsmItem::Kind::Instr &&
+                        isConditionalBranch(lowercase(items[branchIndex].mnemonic)) &&
+                        items[branchIndex].ops.size() == 1 &&
+                        items[branchIndex].ops[0].kind == OperandKind::Label) {
+                        RegisterInfo compareRegister;
+                        unsigned int width = 0;
+                        if (item.ops[0].kind == OperandKind::Register &&
+                            getRegisterInfo(item.ops[0].text, compareRegister)) {
+                            width = compareRegister.width;
+                        }
+                        else if (item.ops[0].kind == OperandKind::Immediate) {
+                            width = immediateWidthBits(item.ops[0]);
+                        }
+
+                        std::uint64_t left = 0;
+                        std::uint64_t right = 0;
+                        if ((width == 8 || width == 16 || width == 32 || width == 64) &&
+                            knownOperandValue(state, item.ops[0], width, left) &&
+                            knownOperandValue(state, item.ops[1], width, right)) {
+                            bool branchTaken = false;
+                            if (evaluateConditionalBranch(items[branchIndex].mnemonic,
+                                    left, right, width, branchTaken)) {
+                                ++report.constantBranchesFolded;
+                                if (branchTaken) {
+                                    replacements.push_back({ branchIndex,
+                                        AsmItem::instr("jmp",
+                                            { items[branchIndex].ops[0] }) });
+                                }
+                                else {
+                                    removals.insert(branchIndex);
+                                }
+                            }
+                        }
+                    }
+                }
+                transferInstruction(item, state);
             }
         }
+    }
+
+    if (replacements.empty() && removals.empty()) {
+        return false;
+    }
+
+    std::map<std::size_t, AsmItem> replacementByIndex;
+    for (const auto& replacement : replacements) {
+        replacementByIndex.insert(replacement);
+    }
+    std::vector<AsmItem> rewritten;
+    rewritten.reserve(items.size() - removals.size());
+    for (std::size_t i = 0; i < items.size(); ++i) {
+        if (removals.find(i) != removals.end()) {
+            continue;
+        }
+        const auto replacement = replacementByIndex.find(i);
+        rewritten.push_back(replacement == replacementByIndex.end()
+            ? items[i]
+            : replacement->second);
+    }
+    items.swap(rewritten);
+    return true;
+}
+
+std::size_t removeUnreachableBasicBlocks(std::vector<AsmItem>& items,
+    const CTP2ControlFlowGraph& graph, CTP2AnalysisReport& report) {
+    std::vector<bool> removeItem(items.size(), false);
+    std::size_t removedBlocks = 0;
+    std::size_t removedInstructions = 0;
+
+    for (const CTP2FunctionCFG& function : graph.functions) {
+        if (function.blocks.empty()) {
+            continue;
+        }
+
+        std::vector<bool> reachable(function.blocks.size(), false);
+        std::deque<std::size_t> worklist;
+        const auto markReachable = [](std::size_t blockId,
+            std::vector<bool>& seen, std::deque<std::size_t>& pending) {
+            if (!seen[blockId]) {
+                seen[blockId] = true;
+                pending.push_back(blockId);
+            }
+        };
+        markReachable(0, reachable, worklist);
+
+        for (const CTP2BasicBlock& block : function.blocks) {
+            for (std::size_t i = block.firstItem; i < block.endItem; ++i) {
+                const AsmItem& item = items[i];
+                if (item.kind != AsmItem::Kind::Instr) {
+                    continue;
+                }
+                const std::string mnemonic = lowercase(item.mnemonic);
+                if (mnemonic == "jmp" || isConditionalBranch(mnemonic)) {
+                    continue;
+                }
+                for (const Operand& operand : item.ops) {
+                    std::string labelName;
+                    if (operand.kind == OperandKind::Label) {
+                        labelName = operand.text;
+                    }
+                    else if (!operand.symbol.empty()) {
+                        labelName = operand.symbol;
+                    }
+                    const auto addressTaken = function.labelToBlock.find(labelName);
+                    if (!labelName.empty() && addressTaken != function.labelToBlock.end()) {
+                        markReachable(addressTaken->second, reachable, worklist);
+                    }
+                }
+            }
+        }
+
+        while (!worklist.empty()) {
+            const std::size_t blockId = worklist.front();
+            worklist.pop_front();
+            for (std::size_t successor : function.blocks[blockId].successors) {
+                markReachable(successor, reachable, worklist);
+            }
+        }
+
+        for (const CTP2BasicBlock& block : function.blocks) {
+            if (reachable[block.id]) {
+                continue;
+            }
+            ++removedBlocks;
+            for (std::size_t i = block.firstItem; i < block.endItem; ++i) {
+                removeItem[i] = true;
+                if (items[i].kind == AsmItem::Kind::Instr) {
+                    ++removedInstructions;
+                }
+            }
+        }
+    }
+
+    if (removedBlocks == 0) {
+        return 0;
+    }
+
+    const std::size_t removedItems =
+        static_cast<std::size_t>(std::count(removeItem.begin(), removeItem.end(), true));
+    std::vector<AsmItem> retained;
+    retained.reserve(items.size() - removedItems);
+    for (std::size_t i = 0; i < items.size(); ++i) {
+        if (!removeItem[i]) {
+            retained.push_back(items[i]);
+        }
+    }
+    items.swap(retained);
+    report.unreachableBlocksRemoved += removedBlocks;
+    report.unreachableInstructionsRemoved += removedInstructions;
+    return removedBlocks;
+}
+
+} // namespace
+
+CTP2AnalysisReport optimizeCTP2(std::vector<AsmItem>& items) {
+    CTP2AnalysisReport report;
+    const std::size_t maximumIterations = items.size() + 1;
+    for (std::size_t iteration = 0; iteration < maximumIterations; ++iteration) {
+        CTP2ControlFlowGraph graph;
+        std::string error;
+        if (!buildCTP2ControlFlowGraph(items, graph, error)) {
+            throw std::runtime_error("CTP-2 CFG construction failed: " + error);
+        }
+
+        bool changed = false;
+        for (const CTP2FunctionCFG& function : graph.functions) {
+            FunctionDataflow dataflow =
+                solveConstants(items, function, report.dataflowIterations);
+            for (std::size_t blockId = 0; blockId < function.blocks.size(); ++blockId) {
+                if (!dataflow.reachable[blockId]) {
+                    continue;
+                }
+                ConstantState state = dataflow.incoming[blockId];
+                const CTP2BasicBlock& block = function.blocks[blockId];
+                for (std::size_t i = block.firstItem; i < block.endItem; ++i) {
+                    if (items[i].kind != AsmItem::Kind::Instr) {
+                        continue;
+                    }
+                    const std::size_t propagationsBefore =
+                        report.constantOperandPropagations;
+                    propagateInstructionOperands(items[i], state,
+                        report.constantOperandPropagations);
+                    changed = changed ||
+                        propagationsBefore != report.constantOperandPropagations;
+                    transferInstruction(items[i], state);
+                }
+            }
+        }
+
+        changed = foldConstantConditionalBranches(items, graph, report) || changed;
+
+        CTP2ControlFlowGraph updatedGraph;
+        if (!buildCTP2ControlFlowGraph(items, updatedGraph, error)) {
+            throw std::runtime_error("CTP-2 CFG rebuild failed: " + error);
+        }
+        changed = removeUnreachableBasicBlocks(items, updatedGraph, report) != 0 || changed;
+        if (changed) {
+            continue;
+        }
+
+        report.functionCount = updatedGraph.functions.size();
+        report.indirectJumpCount = updatedGraph.indirectJumpCount;
+        for (const CTP2FunctionCFG& function : updatedGraph.functions) {
+            report.basicBlockCount += function.blocks.size();
+            for (const CTP2BasicBlock& block : function.blocks) {
+                report.controlFlowEdgeCount += block.successors.size();
+            }
+
+            FunctionDataflow dataflow =
+                solveConstants(items, function, report.dataflowIterations);
+            for (std::size_t blockId = 0; blockId < function.blocks.size(); ++blockId) {
+                if (dataflow.reachable[blockId]) {
+                    report.knownConstantsAtBlockExit +=
+                        dataflow.outgoing[blockId].size();
+                }
+            }
+        }
+        break;
     }
     return report;
 }

@@ -297,6 +297,12 @@ static bool stageCodeGen(PipelineContext& ctx) {
              << ctp2Report.knownConstantsAtBlockExit << "\n";
         cout << "Constant operands propagated: "
              << ctp2Report.constantOperandPropagations << "\n";
+        cout << "Constant branches folded: "
+             << ctp2Report.constantBranchesFolded << "\n";
+        cout << "Unreachable blocks removed: "
+             << ctp2Report.unreachableBlocksRemoved << "\n";
+        cout << "Instructions removed from unreachable blocks: "
+             << ctp2Report.unreachableInstructionsRemoved << "\n";
     }
 
     string base = baseNameNoExt(ctx.sourcePath);

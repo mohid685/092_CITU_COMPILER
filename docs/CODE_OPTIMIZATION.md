@@ -68,9 +68,13 @@ The optimizer changes only structured text items; data sections, extern declarat
 
 The first CTP-2 stage constructs a function-aware basic-block graph after CTP-1 and reports function, block, edge, and indirect-jump counts. It identifies labels and branch boundaries, resolves direct branch targets within their owning function, and does not create fallthrough edges across function boundaries. Missing/duplicate labels and cross-function jumps are reported as optimization errors. Indirect jumps conservatively connect to every block in their function.
 
-The second stage performs forward, width-aware integer constant propagation over reachable CFG blocks. Equal constants are retained at predecessor merges; conflicting or unknown values are discarded. Supported register-to-register uses are rewritten to immediates only when the target instruction form and immediate encoding preserve the exact value. Writes to registers, partial aliases, calls, and unknown instructions invalidate facts conservatively. Memory values, branch outcomes, and floating-point values are not propagated. `docs/tests/optimizer_ctp2.citu` exercises loop/branch control flow and requires at least one constant-operand rewrite; compare `--opt=2` with `--opt=1` and require identical runtime output.
+The second stage performs forward, width-aware integer constant propagation over reachable CFG blocks. Equal constants are retained at predecessor merges; conflicting or unknown values are discarded. Supported register-to-register uses are rewritten to immediates only when the target instruction form and immediate encoding preserve the exact value. Writes to registers, partial aliases, calls, and unknown instructions invalidate facts conservatively. Memory values and floating-point values are not propagated.
 
-**CTP-2 status: CFG foundation and conservative integer register constant propagation.** Constant-branch rewriting, unreachable-block elimination, dead-store elimination, CSE, and strength reduction remain pending.
+The third stage folds conditional branches only when the immediately preceding compare is proven constant and computes flags exactly for the tracked operand width. It then rebuilds the CFG and removes blocks unreachable from the function entry, preserving address-taken labels and conservatively modeling indirect jumps as reaching every block.
+
+`docs/tests/optimizer_ctp2.citu` exercises loop/branch control flow and requires constant operand propagation and conditional-branch folding; compare `--opt=2` with `--opt=1` and require identical runtime output.
+
+**CTP-2 status: CFG, conservative integer register constant propagation, constant conditional-branch folding, and unreachable-block elimination.** Dead-store elimination, CSE, and strength reduction remain pending.
 
 ### End-to-end CTP-1 regression program
 
