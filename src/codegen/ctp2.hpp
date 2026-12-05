@@ -35,6 +35,12 @@ struct CTP2AnalysisReport {
     std::size_t basicBlockCount = 0;
     std::size_t controlFlowEdgeCount = 0;
     std::size_t indirectJumpCount = 0;
+    std::size_t dataflowIterations = 0;
+    std::size_t knownConstantsAtBlockExit = 0;
+    std::size_t constantOperandPropagations = 0;
+    std::size_t constantBranchesFolded = 0;
+    std::size_t unreachableBlocksRemoved = 0;
+    std::size_t unreachableInstructionsRemoved = 0;
 };
 
 bool buildCTP2ControlFlowGraph(
@@ -42,6 +48,6 @@ bool buildCTP2ControlFlowGraph(
     CTP2ControlFlowGraph& graph,
     std::string& error);
 
-CTP2AnalysisReport analyzeCTP2(const std::vector<AsmItem>& items);
+CTP2AnalysisReport optimizeCTP2(std::vector<AsmItem>& items);
 
 #endif

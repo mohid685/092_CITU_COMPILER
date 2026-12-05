@@ -1,96 +1,57 @@
 CITU-AST 2
-# ===============================================================================
-# AST   (parser output)   |   nodes: 88   |   depth: 8
-# ===============================================================================
-# TREE                                    LINE     ATTRIBUTES                  
-# -------------------------------------------------------------------------------
-Program                                 line 1
-├── FuncDecl                            line 1   name="choose"  type="int"
-│   ├── Param                           line 1   name="value"  type="int"
-│   └── Block                           line 2
-│       ├── If                          line 3
-│       │   ├── BinaryOp                line 3   op=">"
-│       │   │   ├── Identifier          line 3   name="value"
-│       │   │   └── IntLit              line 3   value="0"
-│       │   ├── Block                   line 4
-│       │   │   ├── Return              line 5
-│       │   │   │   └── IntLit          line 5   value="7"
-│       │   │   └── Print               line 6
-│       │   │       └── IntLit          line 6   value="901"
-│       │   └── Block                   line 9
-│       │       ├── Return              line 10
-│       │       │   └── IntLit          line 10  value="9"
-│       │       └── Print               line 11
-│       │           └── IntLit          line 11  value="902"
-│       ├── Print                       line 14
-│       │   └── IntLit                  line 14  value="903"
-│       ├── Return                      line 15
-│       │   └── IntLit                  line 15  value="11"
-│       └── Print                       line 16
-│           └── IntLit                  line 16  value="904"
-├── FuncDecl                            line 19  name="loopTotal"  type="int"
-│   └── Block                           line 20
-│       ├── VarDecl                     line 21  name="i"  type="int"
-│       ├── VarDecl                     line 22  name="total"  type="int"
-│       ├── Assign                      line 23  op="="
-│       │   ├── Identifier              line 23  name="i"
-│       │   └── IntLit                  line 23  value="0"
-│       ├── Assign                      line 24  op="="
-│       │   ├── Identifier              line 24  name="total"
-│       │   └── IntLit                  line 24  value="0"
-│       ├── While                       line 26
-│       │   ├── BinaryOp                line 26  op="<"
-│       │   │   ├── Identifier          line 26  name="i"
-│       │   │   └── IntLit              line 26  value="6"
-│       │   └── Block                   line 27
-│       │       ├── IncDec              line 28  op="++"
-│       │       │   └── Identifier      line 28  name="i"
-│       │       ├── If                  line 29
-│       │       │   ├── BinaryOp        line 29  op="=="
-│       │       │   │   ├── Identifier  line 29  name="i"
-│       │       │   │   └── IntLit      line 29  value="2"
-│       │       │   └── Block           line 30
-│       │       │       └── Continue    line 31
-│       │       ├── If                  line 33
-│       │       │   ├── BinaryOp        line 33  op="=="
-│       │       │   │   ├── Identifier  line 33  name="i"
-│       │       │   │   └── IntLit      line 33  value="5"
-│       │       │   └── Block           line 34
-│       │       │       └── Break       line 35
-│       │       └── Assign              line 37  op="+="
-│       │           ├── Identifier      line 37  name="total"
-│       │           └── Identifier      line 37  name="i"
-│       ├── Return                      line 40
-│       │   └── Identifier              line 40  name="total"
-│       └── Assign                      line 41  op="="
-│           ├── Identifier              line 41  name="total"
-│           └── IntLit                  line 41  value="999"
-└── Block                               line 44
-    ├── VarDecl                         line 45  name="value"  type="int"
-    ├── Assign                          line 46  op="="
-    │   ├── Identifier                  line 46  name="value"
-    │   └── IntLit                      line 46  value="40"
-    ├── Assign                          line 47  op="+="
-    │   ├── Identifier                  line 47  name="value"
-    │   └── IntLit                      line 47  value="0"
-    ├── Assign                          line 48  op="-="
-    │   ├── Identifier                  line 48  name="value"
-    │   └── IntLit                      line 48  value="0"
-    ├── Assign                          line 49  op="="
-    │   ├── Identifier                  line 49  name="value"
-    │   └── BinaryOp                    line 49  op="*"
-    │       ├── Identifier              line 49  name="value"
-    │       └── IntLit                  line 49  value="1"
-    ├── Print                           line 50
-    │   └── Identifier                  line 50  name="value"
-    ├── Print                           line 52
-    │   └── Call                        line 52  name="choose"
-    │       └── IntLit                  line 52  value="1"
-    ├── Print                           line 53
-    │   └── Call                        line 53  name="choose"
-    │       └── UnaryOp                 line 53  op="-"
-    │           └── IntLit              line 53  value="1"
-    └── Print                           line 54
-        └── Call                        line 54  name="loopTotal"
-# ===============================================================================
+# ===================================================================================
+# AST   (parser output)   |   nodes: 49   |   depth: 9
+# ===================================================================================
+# TREE                                        LINE     ATTRIBUTES                  
+# -----------------------------------------------------------------------------------
+Program                                     line 1
+├── FuncDecl                                line 1   name="loopTotal"  type="int"
+│   └── Block                               line 2
+│       ├── VarDecl                         line 3   name="i"  type="int"
+│       ├── VarDecl                         line 4   name="total"  type="int"
+│       ├── Assign                          line 5   op="="
+│       │   ├── Identifier                  line 5   name="i"
+│       │   └── IntLit                      line 5   value="0"
+│       ├── Assign                          line 6   op="="
+│       │   ├── Identifier                  line 6   name="total"
+│       │   └── IntLit                      line 6   value="0"
+│       ├── For                             line 8
+│       │   ├── Assign                      line 8   op="="
+│       │   │   ├── Identifier              line 8   name="i"
+│       │   │   └── IntLit                  line 8   value="0"
+│       │   ├── BinaryOp                    line 8   op="<"
+│       │   │   ├── Identifier              line 8   name="i"
+│       │   │   └── IntLit                  line 8   value="5"
+│       │   ├── Assign                      line 8   op="="
+│       │   │   ├── Identifier              line 8   name="i"
+│       │   │   └── BinaryOp                line 8   op="+"
+│       │   │       ├── Identifier          line 8   name="i"
+│       │   │       └── IntLit              line 8   value="1"
+│       │   └── Block                       line 9
+│       │       └── If                      line 10
+│       │           ├── BinaryOp            line 10  op="=="
+│       │           │   ├── Identifier      line 10  name="i"
+│       │           │   └── IntLit          line 10  value="3"
+│       │           ├── Block               line 11
+│       │           │   └── Assign          line 12  op="+="
+│       │           │       ├── Identifier  line 12  name="total"
+│       │           │       └── IntLit      line 12  value="1"
+│       │           └── Block               line 15
+│       │               └── Assign          line 16  op="+="
+│       │                   ├── Identifier  line 16  name="total"
+│       │                   └── IntLit      line 16  value="2"
+│       └── Return                          line 20
+│           └── Identifier                  line 20  name="total"
+└── Block                                   line 23
+    ├── If                                  line 24
+    │   ├── BoolLit                         line 24  value="jhoot"
+    │   ├── Block                           line 25
+    │   │   └── Print                       line 26
+    │   │       └── IntLit                  line 26  value="91"
+    │   └── Block                           line 29
+    │       └── Print                       line 30
+    │           └── IntLit                  line 30  value="42"
+    └── Print                               line 33
+        └── Call                            line 33  name="loopTotal"
+# ===================================================================================
 END

@@ -1,92 +1,53 @@
 --- Annotated AST ---
 Program   [line 1]   : void   // program
-  FuncDecl name=choose type=int   [line 1]   : int   // function (int) -> int
-    Param name=value type=int   [line 1]   : int   // parameter
+  FuncDecl name=loopTotal type=int   [line 1]   : int   // function () -> int
     Block   [line 2]   : void   // block
-      If   [line 3]   : void   // if statement
-        BinaryOp op=>   [line 3]   : bool   // operator >
-          Identifier name=value   [line 3]   : int   // parameter 'value' (declared line 1, scope level 1)
-          IntLit value=0   [line 3]   : int   // literal
-        Block   [line 4]   : void   // block
-          Return   [line 5]   : int   // return
-            IntLit value=7   [line 5]   : int   // literal
-          Print   [line 6]   : void   // print statement
-            IntLit value=901   [line 6]   : int   // literal
+      VarDecl name=i type=int   [line 3]   : int   // local variable (scope level 1)
+      VarDecl name=total type=int   [line 4]   : int   // local variable (scope level 1)
+      Assign op==   [line 5]   : int   // assignment
+        Identifier name=i   [line 5]   : int   // variable 'i' (declared line 3, scope level 1)
+        IntLit value=0   [line 5]   : int   // literal
+      Assign op==   [line 6]   : int   // assignment
+        Identifier name=total   [line 6]   : int   // variable 'total' (declared line 4, scope level 1)
+        IntLit value=0   [line 6]   : int   // literal
+      For   [line 8]   : void   // for loop
+        Assign op==   [line 8]   : int   // assignment
+          Identifier name=i   [line 8]   : int   // variable 'i' (declared line 3, scope level 1)
+          IntLit value=0   [line 8]   : int   // literal
+        BinaryOp op=<   [line 8]   : bool   // operator <
+          Identifier name=i   [line 8]   : int   // variable 'i' (declared line 3, scope level 1)
+          IntLit value=5   [line 8]   : int   // literal
+        Assign op==   [line 8]   : int   // assignment
+          Identifier name=i   [line 8]   : int   // variable 'i' (declared line 3, scope level 1)
+          BinaryOp op=+   [line 8]   : int   // operator +
+            Identifier name=i   [line 8]   : int   // variable 'i' (declared line 3, scope level 1)
+            IntLit value=1   [line 8]   : int   // literal
         Block   [line 9]   : void   // block
-          Return   [line 10]   : int   // return
-            IntLit value=9   [line 10]   : int   // literal
-          Print   [line 11]   : void   // print statement
-            IntLit value=902   [line 11]   : int   // literal
-      Print   [line 14]   : void   // print statement
-        IntLit value=903   [line 14]   : int   // literal
-      Return   [line 15]   : int   // return
-        IntLit value=11   [line 15]   : int   // literal
-      Print   [line 16]   : void   // print statement
-        IntLit value=904   [line 16]   : int   // literal
-  FuncDecl name=loopTotal type=int   [line 19]   : int   // function () -> int
-    Block   [line 20]   : void   // block
-      VarDecl name=i type=int   [line 21]   : int   // local variable (scope level 1)
-      VarDecl name=total type=int   [line 22]   : int   // local variable (scope level 1)
-      Assign op==   [line 23]   : int   // assignment
-        Identifier name=i   [line 23]   : int   // variable 'i' (declared line 21, scope level 1)
-        IntLit value=0   [line 23]   : int   // literal
-      Assign op==   [line 24]   : int   // assignment
-        Identifier name=total   [line 24]   : int   // variable 'total' (declared line 22, scope level 1)
-        IntLit value=0   [line 24]   : int   // literal
-      While   [line 26]   : void   // while loop
-        BinaryOp op=<   [line 26]   : bool   // operator <
-          Identifier name=i   [line 26]   : int   // variable 'i' (declared line 21, scope level 1)
-          IntLit value=6   [line 26]   : int   // literal
-        Block   [line 27]   : void   // block
-          IncDec op=++   [line 28]   : int   // operator ++
-            Identifier name=i   [line 28]   : int   // variable 'i' (declared line 21, scope level 1)
-          If   [line 29]   : void   // if statement
-            BinaryOp op===   [line 29]   : bool   // operator ==
-              Identifier name=i   [line 29]   : int   // variable 'i' (declared line 21, scope level 1)
-              IntLit value=2   [line 29]   : int   // literal
-            Block   [line 30]   : void   // block
-              Continue   [line 31]   : void   // continue
-          If   [line 33]   : void   // if statement
-            BinaryOp op===   [line 33]   : bool   // operator ==
-              Identifier name=i   [line 33]   : int   // variable 'i' (declared line 21, scope level 1)
-              IntLit value=5   [line 33]   : int   // literal
-            Block   [line 34]   : void   // block
-              Break   [line 35]   : void   // break
-          Assign op=+=   [line 37]   : int   // compound assignment (+=)
-            Identifier name=total   [line 37]   : int   // variable 'total' (declared line 22, scope level 1)
-            Identifier name=i   [line 37]   : int   // variable 'i' (declared line 21, scope level 1)
-      Return   [line 40]   : int   // return
-        Identifier name=total   [line 40]   : int   // variable 'total' (declared line 22, scope level 1)
-      Assign op==   [line 41]   : int   // assignment
-        Identifier name=total   [line 41]   : int   // variable 'total' (declared line 22, scope level 1)
-        IntLit value=999   [line 41]   : int   // literal
-  Block   [line 44]   : void   // block
-    VarDecl name=value type=int   [line 45]   : int   // local variable (scope level 1)
-    Assign op==   [line 46]   : int   // assignment
-      Identifier name=value   [line 46]   : int   // variable 'value' (declared line 45, scope level 1)
-      IntLit value=40   [line 46]   : int   // literal
-    Assign op=+=   [line 47]   : int   // compound assignment (+=)
-      Identifier name=value   [line 47]   : int   // variable 'value' (declared line 45, scope level 1)
-      IntLit value=0   [line 47]   : int   // literal
-    Assign op=-=   [line 48]   : int   // compound assignment (-=)
-      Identifier name=value   [line 48]   : int   // variable 'value' (declared line 45, scope level 1)
-      IntLit value=0   [line 48]   : int   // literal
-    Assign op==   [line 49]   : int   // assignment
-      Identifier name=value   [line 49]   : int   // variable 'value' (declared line 45, scope level 1)
-      BinaryOp op=*   [line 49]   : int   // operator *
-        Identifier name=value   [line 49]   : int   // variable 'value' (declared line 45, scope level 1)
-        IntLit value=1   [line 49]   : int   // literal
-    Print   [line 50]   : void   // print statement
-      Identifier name=value   [line 50]   : int   // variable 'value' (declared line 45, scope level 1)
-    Print   [line 52]   : void   // print statement
-      Call name=choose   [line 52]   : int   // call to 'choose' (declared line 1)
-        IntLit value=1   [line 52]   : int   // literal
-    Print   [line 53]   : void   // print statement
-      Call name=choose   [line 53]   : int   // call to 'choose' (declared line 1)
-        UnaryOp op=-   [line 53]   : int   // operator -
-          IntLit value=1   [line 53]   : int   // literal
-    Print   [line 54]   : void   // print statement
-      Call name=loopTotal   [line 54]   : int   // call to 'loopTotal' (declared line 19)
+          If   [line 10]   : void   // if statement
+            BinaryOp op===   [line 10]   : bool   // operator ==
+              Identifier name=i   [line 10]   : int   // variable 'i' (declared line 3, scope level 1)
+              IntLit value=3   [line 10]   : int   // literal
+            Block   [line 11]   : void   // block
+              Assign op=+=   [line 12]   : int   // compound assignment (+=)
+                Identifier name=total   [line 12]   : int   // variable 'total' (declared line 4, scope level 1)
+                IntLit value=1   [line 12]   : int   // literal
+            Block   [line 15]   : void   // block
+              Assign op=+=   [line 16]   : int   // compound assignment (+=)
+                Identifier name=total   [line 16]   : int   // variable 'total' (declared line 4, scope level 1)
+                IntLit value=2   [line 16]   : int   // literal
+      Return   [line 20]   : int   // return
+        Identifier name=total   [line 20]   : int   // variable 'total' (declared line 4, scope level 1)
+  Block   [line 23]   : void   // block
+    If   [line 24]   : void   // if statement
+      BoolLit value=jhoot   [line 24]   : bool   // literal
+      Block   [line 25]   : void   // block
+        Print   [line 26]   : void   // print statement
+          IntLit value=91   [line 26]   : int   // literal
+      Block   [line 29]   : void   // block
+        Print   [line 30]   : void   // print statement
+          IntLit value=42   [line 30]   : int   // literal
+    Print   [line 33]   : void   // print statement
+      Call name=loopTotal   [line 33]   : int   // call to 'loopTotal' (declared line 1)
 
 --- Result ---
 no semantic errors
