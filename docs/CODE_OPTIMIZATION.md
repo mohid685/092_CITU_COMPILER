@@ -50,7 +50,7 @@ The optimizer is not an assembler or linker. It must emit a valid instruction st
 
 ## Current implementation boundary
 
-CTP-1 runs by default in the main compiler pipeline. Use `--opt=0` to disable optimization for a baseline and `--opt=1` to select CTP-1 explicitly. `--opt=2` runs CTP-1 followed by the current CTP-2 passes; it remains opt-in.
+The combined CTP-1 → CTP-2 optimizer runs by default in the main compiler pipeline. Use `--opt=0` to disable optimization for a baseline, `--opt=1` for the CTP-1-only comparison mode, or `--opt=2` to explicitly select the full pipeline.
 
 The implemented CTP-1 rules are:
 
@@ -60,7 +60,7 @@ The implemented CTP-1 rules are:
 - **Jump simplification:** remove duplicate direct jumps and direct jumps to the following internal label. Remove unreferenced non-function labels.
 - **Straight-line unreachable-code elimination:** remove instructions after a direct unconditional jump or return up to the next referenced label or function entry. Unknown indirect jumps conservatively preserve potential targets.
 
-The optimizer changes only structured text items; data sections, extern declarations, and global declarations remain outside its input. Unsupported instructions and operand forms are left unchanged. Flag analysis recognizes the supported x86 status-flag readers and writers and stops conservatively at labels, control-flow boundaries, calls, and unknown instructions. The compiler reports measured instruction counts, rewrites, and per-rule applications when optimization is enabled.
+The optimizer changes only structured text items; data sections, extern declarations, and global declarations remain outside its input. Unsupported instructions and operand forms are left unchanged. Flag analysis recognizes the supported x86 status-flag readers and writers and stops conservatively at labels, control-flow boundaries, calls, and unknown instructions. The compiler prints one combined optimization report with instruction counts, net reduction, rewrites, and summarized value/data-flow and control-flow simplifications.
 
 **CTP-1 status: complete for this defined conservative rule set.** Broader instruction-effect coverage and CTP-2 data-flow analyses and transformations remain future work; do not treat CTP-1 as implementing CTP-2.
 
@@ -72,9 +72,13 @@ The second stage performs forward, width-aware integer constant propagation over
 
 The third stage folds conditional branches only when the immediately preceding compare is proven constant and computes flags exactly for the tracked operand width. It then rebuilds the CFG and removes blocks unreachable from the function entry, preserving address-taken labels and conservatively modeling indirect jumps as reaching every block.
 
-`docs/tests/optimizer_ctp2.citu` exercises loop/branch control flow and requires constant operand propagation and conditional-branch folding; compare `--opt=2` with `--opt=1` and require identical runtime output.
+The fourth stage removes redundant stores to the same proven-private `rbp`-relative stack bytes within a basic block. It does not optimize functions that take a frame address, does not remove stores across control-flow boundaries, and flushes pending candidates at calls or unknown memory accesses.
 
-**CTP-2 status: CFG, conservative integer register constant propagation, constant conditional-branch folding, and unreachable-block elimination.** Dead-store elimination, CSE, and strength reduction remain pending.
+The fifth stage performs local value-numbered common-subexpression elimination for repeated integer register arithmetic in a basic block. It can reuse a still-available register value or a tracked private stack slot, invalidates facts on register/memory writes, and rewrites only when the affected status flags are dead. When reuse comes from a private stack slot, it removes the duplicate expression's register-load and balanced push/pop setup only if those instructions form the complete, side-effect-free input slice. Unknown effects and functions that take frame addresses disable the relevant memory facts.
+
+`docs/tests/optimizer_ctp2.citu` exercises constant propagation/branch folding, repeated `a + b`, and an overwritten local store through the full compiler pipeline. The optimized and CTP-1-only builds must print the same output (`42`, `9`, `42`, `2`); the full pass should report at least one CSE and one dead store removed.
+
+**CTP-2 status: complete for the selected scope—CFG, integer register constant propagation, constant branch folding, unreachable-block elimination, conservative local dead-store elimination, and basic-block local CSE. Strength reduction is intentionally excluded.** The default pipeline runs CTP-1 followed by CTP-2; `--opt=1` remains available for CTP-1-only comparisons.
 
 ### End-to-end CTP-1 regression program
 

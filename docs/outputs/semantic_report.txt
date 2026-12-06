@@ -37,17 +37,51 @@ Program   [line 1]   : void   // program
                 IntLit value=2   [line 16]   : int   // literal
       Return   [line 20]   : int   // return
         Identifier name=total   [line 20]   : int   // variable 'total' (declared line 4, scope level 1)
-  Block   [line 23]   : void   // block
-    If   [line 24]   : void   // if statement
-      BoolLit value=jhoot   [line 24]   : bool   // literal
-      Block   [line 25]   : void   // block
-        Print   [line 26]   : void   // print statement
-          IntLit value=91   [line 26]   : int   // literal
-      Block   [line 29]   : void   // block
-        Print   [line 30]   : void   // print statement
-          IntLit value=42   [line 30]   : int   // literal
-    Print   [line 33]   : void   // print statement
-      Call name=loopTotal   [line 33]   : int   // call to 'loopTotal' (declared line 1)
+  FuncDecl name=repeatedSum type=int   [line 23]   : int   // function (int, int) -> int
+    Param name=a type=int   [line 23]   : int   // parameter
+    Param name=b type=int   [line 23]   : int   // parameter
+    Block   [line 24]   : void   // block
+      VarDecl name=result type=int   [line 25]   : int   // local variable (scope level 1)
+      Assign op==   [line 26]   : int   // assignment
+        Identifier name=result   [line 26]   : int   // variable 'result' (declared line 25, scope level 1)
+        BinaryOp op=+   [line 26]   : int   // operator +
+          Identifier name=a   [line 26]   : int   // parameter 'a' (declared line 23, scope level 1)
+          Identifier name=b   [line 26]   : int   // parameter 'b' (declared line 23, scope level 1)
+      Assign op==   [line 27]   : int   // assignment
+        Identifier name=result   [line 27]   : int   // variable 'result' (declared line 25, scope level 1)
+        BinaryOp op=+   [line 27]   : int   // operator +
+          Identifier name=a   [line 27]   : int   // parameter 'a' (declared line 23, scope level 1)
+          Identifier name=b   [line 27]   : int   // parameter 'b' (declared line 23, scope level 1)
+      Return   [line 28]   : int   // return
+        Identifier name=result   [line 28]   : int   // variable 'result' (declared line 25, scope level 1)
+  FuncDecl name=overwrittenLocal type=int   [line 31]   : int   // function () -> int
+    Block   [line 32]   : void   // block
+      VarDecl name=value type=int   [line 33]   : int   // local variable (scope level 1)
+      Assign op==   [line 34]   : int   // assignment
+        Identifier name=value   [line 34]   : int   // variable 'value' (declared line 33, scope level 1)
+        IntLit value=1   [line 34]   : int   // literal
+      Assign op==   [line 35]   : int   // assignment
+        Identifier name=value   [line 35]   : int   // variable 'value' (declared line 33, scope level 1)
+        IntLit value=2   [line 35]   : int   // literal
+      Return   [line 36]   : int   // return
+        Identifier name=value   [line 36]   : int   // variable 'value' (declared line 33, scope level 1)
+  Block   [line 39]   : void   // block
+    If   [line 40]   : void   // if statement
+      BoolLit value=jhoot   [line 40]   : bool   // literal
+      Block   [line 41]   : void   // block
+        Print   [line 42]   : void   // print statement
+          IntLit value=91   [line 42]   : int   // literal
+      Block   [line 45]   : void   // block
+        Print   [line 46]   : void   // print statement
+          IntLit value=42   [line 46]   : int   // literal
+    Print   [line 49]   : void   // print statement
+      Call name=loopTotal   [line 49]   : int   // call to 'loopTotal' (declared line 1)
+    Print   [line 50]   : void   // print statement
+      Call name=repeatedSum   [line 50]   : int   // call to 'repeatedSum' (declared line 23)
+        IntLit value=20   [line 50]   : int   // literal
+        IntLit value=22   [line 50]   : int   // literal
+    Print   [line 51]   : void   // print statement
+      Call name=overwrittenLocal   [line 51]   : int   // call to 'overwrittenLocal' (declared line 31)
 
 --- Result ---
 no semantic errors

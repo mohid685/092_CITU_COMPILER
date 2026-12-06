@@ -1,9 +1,9 @@
 CITU-AST 2
-# ===================================================================================
-# AST   (parser output)   |   nodes: 49   |   depth: 9
-# ===================================================================================
-# TREE                                        LINE     ATTRIBUTES                  
-# -----------------------------------------------------------------------------------
+# ==========================================================================================
+# AST   (parser output)   |   nodes: 83   |   depth: 9
+# ==========================================================================================
+# TREE                                        LINE     ATTRIBUTES                         
+# ------------------------------------------------------------------------------------------
 Program                                     line 1
 ├── FuncDecl                                line 1   name="loopTotal"  type="int"
 │   └── Block                               line 2
@@ -42,16 +42,50 @@ Program                                     line 1
 │       │                   └── IntLit      line 16  value="2"
 │       └── Return                          line 20
 │           └── Identifier                  line 20  name="total"
-└── Block                                   line 23
-    ├── If                                  line 24
-    │   ├── BoolLit                         line 24  value="jhoot"
-    │   ├── Block                           line 25
-    │   │   └── Print                       line 26
-    │   │       └── IntLit                  line 26  value="91"
-    │   └── Block                           line 29
-    │       └── Print                       line 30
-    │           └── IntLit                  line 30  value="42"
-    └── Print                               line 33
-        └── Call                            line 33  name="loopTotal"
-# ===================================================================================
+├── FuncDecl                                line 23  name="repeatedSum"  type="int"
+│   ├── Param                               line 23  name="a"  type="int"
+│   ├── Param                               line 23  name="b"  type="int"
+│   └── Block                               line 24
+│       ├── VarDecl                         line 25  name="result"  type="int"
+│       ├── Assign                          line 26  op="="
+│       │   ├── Identifier                  line 26  name="result"
+│       │   └── BinaryOp                    line 26  op="+"
+│       │       ├── Identifier              line 26  name="a"
+│       │       └── Identifier              line 26  name="b"
+│       ├── Assign                          line 27  op="="
+│       │   ├── Identifier                  line 27  name="result"
+│       │   └── BinaryOp                    line 27  op="+"
+│       │       ├── Identifier              line 27  name="a"
+│       │       └── Identifier              line 27  name="b"
+│       └── Return                          line 28
+│           └── Identifier                  line 28  name="result"
+├── FuncDecl                                line 31  name="overwrittenLocal"  type="int"
+│   └── Block                               line 32
+│       ├── VarDecl                         line 33  name="value"  type="int"
+│       ├── Assign                          line 34  op="="
+│       │   ├── Identifier                  line 34  name="value"
+│       │   └── IntLit                      line 34  value="1"
+│       ├── Assign                          line 35  op="="
+│       │   ├── Identifier                  line 35  name="value"
+│       │   └── IntLit                      line 35  value="2"
+│       └── Return                          line 36
+│           └── Identifier                  line 36  name="value"
+└── Block                                   line 39
+    ├── If                                  line 40
+    │   ├── BoolLit                         line 40  value="jhoot"
+    │   ├── Block                           line 41
+    │   │   └── Print                       line 42
+    │   │       └── IntLit                  line 42  value="91"
+    │   └── Block                           line 45
+    │       └── Print                       line 46
+    │           └── IntLit                  line 46  value="42"
+    ├── Print                               line 49
+    │   └── Call                            line 49  name="loopTotal"
+    ├── Print                               line 50
+    │   └── Call                            line 50  name="repeatedSum"
+    │       ├── IntLit                      line 50  value="20"
+    │       └── IntLit                      line 50  value="22"
+    └── Print                               line 51
+        └── Call                            line 51  name="overwrittenLocal"
+# ==========================================================================================
 END
