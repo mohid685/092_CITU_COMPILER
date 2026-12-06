@@ -2,6 +2,8 @@ default rel
 extern printf
 extern scanf
 global loopTotal
+global repeatedSum
+global overwrittenLocal
 global main
 
 section .data
@@ -18,7 +20,6 @@ loopTotal:
     sub rsp, 32
     mov [rbp-24], rbx
     mov eax, 0
-    mov [rbp-8], eax
     mov eax, 0
     mov [rbp-16], eax
     mov eax, 0
@@ -66,6 +67,43 @@ fend_4:
     mov rsp, rbp
     pop rbp
     ret
+repeatedSum:
+    push rbp
+    mov rbp, rsp
+    sub rsp, 32
+    mov [rbp-32], rbx
+    mov [rbp-8], rcx
+    mov [rbp-16], rdx
+    mov eax, [rbp-8]
+    push rax
+    mov eax, [rbp-16]
+    pop rcx
+    add eax, ecx
+    mov [rbp-24], eax
+
+
+
+
+    mov eax, [rbp-24]
+    mov [rbp-24], eax
+    mov eax, [rbp-24]
+    mov rbx, [rbp-32]
+    mov rsp, rbp
+    pop rbp
+    ret
+overwrittenLocal:
+    push rbp
+    mov rbp, rsp
+    sub rsp, 16
+    mov [rbp-16], rbx
+    mov eax, 1
+    mov eax, 2
+    mov [rbp-8], eax
+    mov eax, [rbp-8]
+    mov rbx, [rbp-16]
+    mov rsp, rbp
+    pop rbp
+    ret
 main:
     push rbp
     mov rbp, rsp
@@ -73,17 +111,39 @@ main:
     mov [rbp-8], rbx
     mov eax, 0
     cmp eax, 0
-    jmp else_7
-else_7:
+    jmp else_9
+else_9:
     mov eax, 42
     sub rsp, 32
     mov edx, 42
     lea rcx, fmt_1
     call printf
     add rsp, 32
-endif_8:
+endif_10:
     sub rsp, 32
     call loopTotal
+    add rsp, 32
+    sub rsp, 32
+    mov edx, eax
+    lea rcx, fmt_1
+    call printf
+    add rsp, 32
+    mov eax, 20
+    push rax
+    mov eax, 22
+    push rax
+    pop rdx
+    pop rcx
+    sub rsp, 32
+    call repeatedSum
+    add rsp, 32
+    sub rsp, 32
+    mov edx, eax
+    lea rcx, fmt_1
+    call printf
+    add rsp, 32
+    sub rsp, 32
+    call overwrittenLocal
     add rsp, 32
     sub rsp, 32
     mov edx, eax

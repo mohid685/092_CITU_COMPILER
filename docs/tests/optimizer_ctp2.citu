@@ -20,6 +20,22 @@ shuru
     wapas total ;
 khatam
 
+kaam int repeatedSum ( int a , int b )
+shuru
+    int result ;
+    result = a + b ;
+    result = a + b ;
+    wapas result ;
+khatam
+
+kaam int overwrittenLocal ( )
+shuru
+    int value ;
+    value = 1 ;
+    value = 2 ;
+    wapas value ;
+khatam
+
 shuru
     agar ( jhoot )
     shuru
@@ -31,4 +47,6 @@ shuru
     khatam
 
     likho ( loopTotal ( ) ) ;
+    likho ( repeatedSum ( 20 , 22 ) ) ;
+    likho ( overwrittenLocal ( ) ) ;
 khatam

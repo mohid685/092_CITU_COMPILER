@@ -10,6 +10,7 @@
 #include <sstream>
 #include <iostream>
 #include <memory>
+#include <iomanip>
 
 #ifdef _WIN32
 #include <direct.h>
@@ -47,7 +48,7 @@ struct PipelineContext {
     string typedAstPath;
     string asmPath;
     bool emitExe = false;
-    int optimizationLevel = 1;
+    int optimizationLevel = 2;
     ParserMode parserMode = ParserMode::LL1;
 };
 
@@ -275,34 +276,56 @@ static bool stageCodeGen(PipelineContext& ctx) {
         return false;
     }
     if (ctx.optimizationLevel >= 1) {
-        cout << "\nCTP-1 optimization report\n";
-        cout << "Instructions before: " << ctp1Report.instructionsBefore << "\n";
-        cout << "Instructions after: " << ctp1Report.instructionsAfter << "\n";
-        cout << "Instructions removed: " << ctp1Report.instructionsRemoved << "\n";
-        cout << "Instructions rewritten: " << ctp1Report.instructionsRewritten << "\n";
-        cout << "Instruction reduction: " << ctp1Report.reductionPercent() << "%\n";
-        for (const auto& rule : ctp1Report.ruleApplications) {
-            cout << rule.first << ": " << rule.second << "\n";
+        const auto ruleApplications = [&ctp1Report](const string& name) {
+            const auto found = ctp1Report.ruleApplications.find(name);
+            return found == ctp1Report.ruleApplications.end()
+                ? size_t(0) : found->second;
+        };
+        const size_t instructionsBefore = ctp1Report.instructionsBefore;
+        const size_t instructionsAfter = ctx.optimizationLevel >= 2
+            ? ctp2Report.instructionsAfter
+            : ctp1Report.instructionsAfter;
+        const size_t instructionsRewritten = ctp1Report.instructionsRewritten +
+            (ctx.optimizationLevel >= 2 ? ctp2Report.instructionsRewritten : 0);
+        const size_t valueSimplifications =
+            ruleApplications("CONSTANT_ARITHMETIC_FOLDING") +
+            ruleApplications("IDENTITY_ARITHMETIC") +
+            ruleApplications("LOCAL_REGISTER_COPY_PROPAGATION") +
+            ruleApplications("REDUNDANT_SELF_MOVE") +
+            (ctx.optimizationLevel >= 2
+                ? ctp2Report.constantOperandPropagations +
+                    ctp2Report.deadStoresRemoved +
+                    ctp2Report.commonSubexpressionsEliminated
+                : 0);
+        const size_t controlFlowSimplifications =
+            ruleApplications("DUPLICATE_JUMP") +
+            ruleApplications("JUMP_TO_NEXT_LABEL") +
+            ruleApplications("UNREACHABLE_INSTRUCTIONS") +
+            ruleApplications("UNREFERENCED_LABEL") +
+            (ctx.optimizationLevel >= 2
+                ? ctp2Report.constantBranchesFolded +
+                    ctp2Report.unreachableBlocksRemoved
+                : 0);
+        const double reductionPercent = instructionsBefore == 0 ? 0.0 :
+            (static_cast<double>(instructionsBefore) -
+                static_cast<double>(instructionsAfter)) * 100.0 /
+                static_cast<double>(instructionsBefore);
+
+        cout << "\nOptimization report\n";
+        cout << "Assembly instructions: " << instructionsBefore << " -> "
+             << instructionsAfter << " (" << fixed << setprecision(2)
+             << reductionPercent << "% reduction)" << defaultfloat << "\n";
+        if (instructionsRewritten != 0) {
+            cout << "Instructions rewritten: " << instructionsRewritten << "\n";
         }
-    }
-    if (ctx.optimizationLevel >= 2) {
-        cout << "\nCTP-2 optimization report\n";
-        cout << "Functions: " << ctp2Report.functionCount << "\n";
-        cout << "Basic blocks: " << ctp2Report.basicBlockCount << "\n";
-        cout << "Control-flow edges: " << ctp2Report.controlFlowEdgeCount << "\n";
-        cout << "Indirect jumps (conservatively unanalyzed): "
-             << ctp2Report.indirectJumpCount << "\n";
-        cout << "Dataflow block visits: " << ctp2Report.dataflowIterations << "\n";
-        cout << "Known register constants at block exits: "
-             << ctp2Report.knownConstantsAtBlockExit << "\n";
-        cout << "Constant operands propagated: "
-             << ctp2Report.constantOperandPropagations << "\n";
-        cout << "Constant branches folded: "
-             << ctp2Report.constantBranchesFolded << "\n";
-        cout << "Unreachable blocks removed: "
-             << ctp2Report.unreachableBlocksRemoved << "\n";
-        cout << "Instructions removed from unreachable blocks: "
-             << ctp2Report.unreachableInstructionsRemoved << "\n";
+        if (valueSimplifications != 0) {
+            cout << "Value/data-flow simplifications: "
+                 << valueSimplifications << "\n";
+        }
+        if (controlFlowSimplifications != 0) {
+            cout << "Control-flow simplifications: "
+                 << controlFlowSimplifications << "\n";
+        }
     }
 
     string base = baseNameNoExt(ctx.sourcePath);
@@ -367,7 +390,7 @@ static bool runPipeline(PipelineContext& ctx) {
 int main(int argc, char** argv) {
     if (argc < 3) {
         cout << "usage: " << argv[0] << " <source.citu> <grammar.txt> "
-             << "[--parser=ll1|--parser=slr] [--opt=0|--opt=1|--opt=2 (default: 1)] [--emit-exe]\n";
+             << "[--parser=ll1|--parser=slr] [--opt=0|--opt=1|--opt=2 (default: 2)] [--emit-exe]\n";
         return 1;
     }
 

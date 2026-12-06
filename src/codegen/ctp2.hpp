@@ -31,6 +31,9 @@ struct CTP2ControlFlowGraph {
 };
 
 struct CTP2AnalysisReport {
+    std::size_t instructionsBefore = 0;
+    std::size_t instructionsAfter = 0;
+    std::size_t instructionsRewritten = 0;
     std::size_t functionCount = 0;
     std::size_t basicBlockCount = 0;
     std::size_t controlFlowEdgeCount = 0;
@@ -41,6 +44,9 @@ struct CTP2AnalysisReport {
     std::size_t constantBranchesFolded = 0;
     std::size_t unreachableBlocksRemoved = 0;
     std::size_t unreachableInstructionsRemoved = 0;
+    std::size_t deadStoresRemoved = 0;
+    std::size_t commonSubexpressionsEliminated = 0;
+    std::size_t cseSetupInstructionsRemoved = 0;
 };
 
 bool buildCTP2ControlFlowGraph(

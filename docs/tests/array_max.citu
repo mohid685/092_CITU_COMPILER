@@ -1,0 +1,31 @@
+shuru
+    int values [ 5 ] ;
+    int i ;
+    int maxValue ;
+
+    values [ 0 ] = - 12 ;
+    values [ 1 ] = - 3 ;
+    values [ 2 ] = - 27 ;
+    values [ 3 ] = - 8 ;
+    values [ 4 ] = - 19 ;
+
+    i = 0 ;
+    jabtak ( i < 5 )
+    shuru
+        likho ( values [ i ] ) ;
+        i = i + 1 ;
+    khatam
+
+    maxValue = values [ 0 ] ;
+    i = 1 ;
+    jabtak ( i < 5 )
+    shuru
+        agar ( values [ i ] > maxValue )
+        shuru
+            maxValue = values [ i ] ;
+        khatam
+        i = i + 1 ;
+    khatam
+    likho ( "yai raha max" ) ;
+    likho ( maxValue ) ;
+khatam

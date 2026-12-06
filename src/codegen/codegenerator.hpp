@@ -21,7 +21,7 @@ struct FuncSig {
 
 class CodeGenerator {
 public:
-    string generate(Node* root, int optimizationLevel = 1,
+    string generate(Node* root, int optimizationLevel = 2,
         OptimizationReport* ctp1Report = nullptr,
         CTP2AnalysisReport* ctp2Report = nullptr);
 

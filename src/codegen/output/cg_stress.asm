@@ -35,7 +35,6 @@ area:
     mov rsp, rbp
     pop rbp
     ret
-
 isEven:
     push rbp
     mov rbp, rsp
@@ -46,7 +45,7 @@ isEven:
     push rax
     mov eax, 2
     pop rcx
-    mov ebx, eax
+    mov ebx, 2
     mov eax, ecx
     cdq
     idiv ebx
@@ -54,7 +53,7 @@ isEven:
     push rax
     mov eax, 0
     pop rcx
-    cmp ecx, eax
+    cmp ecx, 0
     sete al
     movzx eax, al
     cmp eax, 0
@@ -71,7 +70,6 @@ endif_4:
     mov rsp, rbp
     pop rbp
     ret
-
 clampAdd:
     push rbp
     mov rbp, rsp
@@ -106,7 +104,6 @@ ret_clampAdd_5:
     mov rsp, rbp
     pop rbp
     ret
-
 main:
     push rbp
     mov rbp, rsp
@@ -151,7 +148,7 @@ fstart_8:
     push rax
     mov eax, 10
     pop rcx
-    cmp ecx, eax
+    cmp ecx, 10
     setl al
     movzx eax, al
     cmp eax, 0
@@ -160,7 +157,7 @@ fstart_8:
     push rax
     mov eax, 5
     pop rcx
-    cmp ecx, eax
+    cmp ecx, 5
     sete al
     movzx eax, al
     cmp eax, 0
@@ -183,7 +180,7 @@ endif_12:
 else_13:
     mov eax, 1
     mov ecx, [rbp-40]
-    sub ecx, eax
+    sub ecx, 1
     mov [rbp-40], ecx
 endif_14:
 fcont_9:
@@ -227,7 +224,7 @@ wstart_15:
     push rax
     mov eax, 3
     pop rcx
-    cmp ecx, eax
+    cmp ecx, 3
     setl al
     movzx eax, al
     cmp eax, 0
@@ -261,7 +258,7 @@ fstart_17:
     push rax
     mov eax, 5
     pop rcx
-    cmp ecx, eax
+    cmp ecx, 5
     setl al
     movzx eax, al
     cmp eax, 0
@@ -296,7 +293,7 @@ fstart_20:
     push rax
     mov eax, 5
     pop rcx
-    cmp ecx, eax
+    cmp ecx, 5
     setl al
     movzx eax, al
     cmp eax, 0
@@ -336,7 +333,7 @@ fstart_23:
     push rax
     mov eax, 10
     pop rcx
-    cmp ecx, eax
+    cmp ecx, 10
     setl al
     movzx eax, al
     cmp eax, 0
@@ -345,7 +342,7 @@ fstart_23:
     push rax
     mov eax, 3
     pop rcx
-    cmp ecx, eax
+    cmp ecx, 3
     setg al
     movzx eax, al
     cmp eax, 0
@@ -385,7 +382,7 @@ fend_25:
     push rax
     mov eax, 150
     pop rcx
-    cmp ecx, eax
+    cmp ecx, 150
     setge al
     movzx eax, al
     cmp eax, 0
@@ -398,7 +395,7 @@ else_28:
     push rax
     mov eax, 100
     pop rcx
-    cmp ecx, eax
+    cmp ecx, 100
     setge al
     movzx eax, al
     cmp eax, 0
