@@ -15,6 +15,7 @@ for /r src %%f in (*.cpp) do (
     )
     if /I "!fname!"=="slr_main.cpp" set "skip=1"
     if /I "!fname!"=="codegen_main.cpp" set "skip=1"
+    if /I "!fname!"=="assembler_main.cpp" set "skip=1"
     echo !fname! | findstr /I /B "test_" >nul
     if not errorlevel 1 set "skip=1"
 
@@ -33,5 +34,13 @@ if errorlevel 1 (
     exit /b 1
 ) else (
     echo.
-    echo *** BUILD SUCCEEDED -^> bin\citu_compiler.exe ***
+    g++ -std=c++17 -O2 -Isrc/assembler -o bin/citu_assembler.exe src/assembler/assembler.cpp src/assembler/coff_writer.cpp src/assembler/assembler_main.cpp
+    if errorlevel 1 (
+        echo.
+        echo *** ASSEMBLER BUILD FAILED ***
+        exit /b 1
+    ) else (
+        echo.
+        echo *** BUILD SUCCEEDED -^> bin\citu_compiler.exe and bin\citu_assembler.exe ***
+    )
 )

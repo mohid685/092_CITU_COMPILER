@@ -1,0 +1,10 @@
+shuru
+    float a ;
+    float b ;
+    float total ;
+
+    a = 1.5 ;
+    b = 2.0 ;
+    total = a + b ;
+    likho ( total ) ;
+khatam

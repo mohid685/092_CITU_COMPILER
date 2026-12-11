@@ -205,6 +205,10 @@ bool parseMemory(const std::string& text, Operand& operand, std::string& error) 
         operand.base = lowercase(first);
         if (split != std::string::npos) {
             std::string offset = trim(expression.substr(split + 1));
+            if (offset.empty()) {
+                error = "memory displacement is missing";
+                return false;
+            }
             if (expression[split] == '-') {
                 offset.insert(offset.begin(), '-');
             }
@@ -306,6 +310,18 @@ bool setError(ParseError& error, std::size_t line, const std::string& message) {
     return false;
 }
 
+std::size_t labelColon(const std::string& line) {
+    const std::size_t first = line.find_first_not_of(" \t\r\n");
+    if (first == std::string::npos) {
+        return std::string::npos;
+    }
+    const std::size_t separator = line.find_first_of(" \t\r\n", first);
+    const std::size_t colon = line.find(':', first);
+    return colon != std::string::npos &&
+        (separator == std::string::npos || colon < separator)
+        ? colon : std::string::npos;
+}
+
 bool parseLine(const std::string& sourceLine, std::size_t lineNumber,
     AssemblyUnit& unit, Section& section, std::set<std::string>& definitions,
     ParseError& error) {
@@ -314,7 +330,7 @@ bool parseLine(const std::string& sourceLine, std::size_t lineNumber,
         return true;
     }
 
-    const std::size_t colon = line.find(':');
+    const std::size_t colon = labelColon(line);
     if (colon != std::string::npos) {
         const std::string label = trim(line.substr(0, colon));
         if (!isIdentifier(label)) {

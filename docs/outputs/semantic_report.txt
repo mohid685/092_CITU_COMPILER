@@ -1,87 +1,22 @@
 --- Annotated AST ---
 Program   [line 1]   : void   // program
-  FuncDecl name=loopTotal type=int   [line 1]   : int   // function () -> int
-    Block   [line 2]   : void   // block
-      VarDecl name=i type=int   [line 3]   : int   // local variable (scope level 1)
-      VarDecl name=total type=int   [line 4]   : int   // local variable (scope level 1)
-      Assign op==   [line 5]   : int   // assignment
-        Identifier name=i   [line 5]   : int   // variable 'i' (declared line 3, scope level 1)
-        IntLit value=0   [line 5]   : int   // literal
-      Assign op==   [line 6]   : int   // assignment
-        Identifier name=total   [line 6]   : int   // variable 'total' (declared line 4, scope level 1)
-        IntLit value=0   [line 6]   : int   // literal
-      For   [line 8]   : void   // for loop
-        Assign op==   [line 8]   : int   // assignment
-          Identifier name=i   [line 8]   : int   // variable 'i' (declared line 3, scope level 1)
-          IntLit value=0   [line 8]   : int   // literal
-        BinaryOp op=<   [line 8]   : bool   // operator <
-          Identifier name=i   [line 8]   : int   // variable 'i' (declared line 3, scope level 1)
-          IntLit value=5   [line 8]   : int   // literal
-        Assign op==   [line 8]   : int   // assignment
-          Identifier name=i   [line 8]   : int   // variable 'i' (declared line 3, scope level 1)
-          BinaryOp op=+   [line 8]   : int   // operator +
-            Identifier name=i   [line 8]   : int   // variable 'i' (declared line 3, scope level 1)
-            IntLit value=1   [line 8]   : int   // literal
-        Block   [line 9]   : void   // block
-          If   [line 10]   : void   // if statement
-            BinaryOp op===   [line 10]   : bool   // operator ==
-              Identifier name=i   [line 10]   : int   // variable 'i' (declared line 3, scope level 1)
-              IntLit value=3   [line 10]   : int   // literal
-            Block   [line 11]   : void   // block
-              Assign op=+=   [line 12]   : int   // compound assignment (+=)
-                Identifier name=total   [line 12]   : int   // variable 'total' (declared line 4, scope level 1)
-                IntLit value=1   [line 12]   : int   // literal
-            Block   [line 15]   : void   // block
-              Assign op=+=   [line 16]   : int   // compound assignment (+=)
-                Identifier name=total   [line 16]   : int   // variable 'total' (declared line 4, scope level 1)
-                IntLit value=2   [line 16]   : int   // literal
-      Return   [line 20]   : int   // return
-        Identifier name=total   [line 20]   : int   // variable 'total' (declared line 4, scope level 1)
-  FuncDecl name=repeatedSum type=int   [line 23]   : int   // function (int, int) -> int
-    Param name=a type=int   [line 23]   : int   // parameter
-    Param name=b type=int   [line 23]   : int   // parameter
-    Block   [line 24]   : void   // block
-      VarDecl name=result type=int   [line 25]   : int   // local variable (scope level 1)
-      Assign op==   [line 26]   : int   // assignment
-        Identifier name=result   [line 26]   : int   // variable 'result' (declared line 25, scope level 1)
-        BinaryOp op=+   [line 26]   : int   // operator +
-          Identifier name=a   [line 26]   : int   // parameter 'a' (declared line 23, scope level 1)
-          Identifier name=b   [line 26]   : int   // parameter 'b' (declared line 23, scope level 1)
-      Assign op==   [line 27]   : int   // assignment
-        Identifier name=result   [line 27]   : int   // variable 'result' (declared line 25, scope level 1)
-        BinaryOp op=+   [line 27]   : int   // operator +
-          Identifier name=a   [line 27]   : int   // parameter 'a' (declared line 23, scope level 1)
-          Identifier name=b   [line 27]   : int   // parameter 'b' (declared line 23, scope level 1)
-      Return   [line 28]   : int   // return
-        Identifier name=result   [line 28]   : int   // variable 'result' (declared line 25, scope level 1)
-  FuncDecl name=overwrittenLocal type=int   [line 31]   : int   // function () -> int
-    Block   [line 32]   : void   // block
-      VarDecl name=value type=int   [line 33]   : int   // local variable (scope level 1)
-      Assign op==   [line 34]   : int   // assignment
-        Identifier name=value   [line 34]   : int   // variable 'value' (declared line 33, scope level 1)
-        IntLit value=1   [line 34]   : int   // literal
-      Assign op==   [line 35]   : int   // assignment
-        Identifier name=value   [line 35]   : int   // variable 'value' (declared line 33, scope level 1)
-        IntLit value=2   [line 35]   : int   // literal
-      Return   [line 36]   : int   // return
-        Identifier name=value   [line 36]   : int   // variable 'value' (declared line 33, scope level 1)
-  Block   [line 39]   : void   // block
-    If   [line 40]   : void   // if statement
-      BoolLit value=jhoot   [line 40]   : bool   // literal
-      Block   [line 41]   : void   // block
-        Print   [line 42]   : void   // print statement
-          IntLit value=91   [line 42]   : int   // literal
-      Block   [line 45]   : void   // block
-        Print   [line 46]   : void   // print statement
-          IntLit value=42   [line 46]   : int   // literal
-    Print   [line 49]   : void   // print statement
-      Call name=loopTotal   [line 49]   : int   // call to 'loopTotal' (declared line 1)
-    Print   [line 50]   : void   // print statement
-      Call name=repeatedSum   [line 50]   : int   // call to 'repeatedSum' (declared line 23)
-        IntLit value=20   [line 50]   : int   // literal
-        IntLit value=22   [line 50]   : int   // literal
-    Print   [line 51]   : void   // print statement
-      Call name=overwrittenLocal   [line 51]   : int   // call to 'overwrittenLocal' (declared line 31)
+  Block   [line 1]   : void   // block
+    VarDecl name=a type=float   [line 2]   : float   // local variable (scope level 1)
+    VarDecl name=b type=float   [line 3]   : float   // local variable (scope level 1)
+    VarDecl name=total type=float   [line 4]   : float   // local variable (scope level 1)
+    Assign op==   [line 6]   : float   // assignment
+      Identifier name=a   [line 6]   : float   // variable 'a' (declared line 2, scope level 1)
+      FloatLit value=1.5   [line 6]   : float   // literal
+    Assign op==   [line 7]   : float   // assignment
+      Identifier name=b   [line 7]   : float   // variable 'b' (declared line 3, scope level 1)
+      FloatLit value=2.0   [line 7]   : float   // literal
+    Assign op==   [line 8]   : float   // assignment
+      Identifier name=total   [line 8]   : float   // variable 'total' (declared line 4, scope level 1)
+      BinaryOp op=+   [line 8]   : float   // operator +
+        Identifier name=a   [line 8]   : float   // variable 'a' (declared line 2, scope level 1)
+        Identifier name=b   [line 8]   : float   // variable 'b' (declared line 3, scope level 1)
+    Print   [line 9]   : void   // print statement
+      Identifier name=total   [line 9]   : float   // variable 'total' (declared line 4, scope level 1)
 
 --- Result ---
 no semantic errors

@@ -53,11 +53,7 @@ void testRepresentativeSyntax() {
             memoryStore.operands[0].base == "rbp" &&
             memoryStore.operands[0].displacement == -24 &&
             memoryStore.operands[0].width == 4,
-            "sized frame-relative memory operand is structured (width=" +
-                std::to_string(memoryStore.operands.size() > 0 ? memoryStore.operands[0].width : -1) +
-                ", displacement=" +
-                std::to_string(memoryStore.operands.size() > 0 ? memoryStore.operands[0].displacement : 0) +
-                ")");
+            "sized frame-relative memory operand is structured");
     }
 }
 
@@ -73,6 +69,24 @@ void testErrorsIncludeLine() {
         "malformed memory syntax is rejected");
     check(error.line == 3 && !error.message.empty(),
         "syntax error identifies its source line");
+}
+
+void testColonAndCommentInsideString() {
+    const std::string source =
+        "section .rdata\n"
+        "message: db \"key:value; text\", 0\n"
+        "section .text\n"
+        "main:\n"
+        "    ret\n";
+    std::istringstream input(source);
+    citu::assembler::AssemblyUnit unit;
+    citu::assembler::ParseError error;
+    check(citu::assembler::parse(input, unit, error),
+        "colon and semicolon inside quoted data do not start labels/comments");
+    check(unit.statements.size() == 4 &&
+        unit.statements[0].kind == citu::assembler::Statement::Kind::Label &&
+        unit.statements[0].name == "message",
+        "quoted punctuation remains part of the data declaration");
 }
 
 void testGeneratedAssemblyFiles() {
@@ -104,6 +118,7 @@ void testGeneratedAssemblyFiles() {
 int main() {
     testRepresentativeSyntax();
     testErrorsIncludeLine();
+    testColonAndCommentInsideString();
     testGeneratedAssemblyFiles();
     if (failures != 0) {
         std::cerr << failures << " assembler parser test(s) failed\n";

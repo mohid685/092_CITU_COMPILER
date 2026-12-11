@@ -8,7 +8,7 @@ One command builds everything currently in `src/` — no file list to maintain. 
 build.bat
 ```
 
-This compiles every `.cpp` under `src/` into `bin\citu_compiler.exe`, automatically picking up any new file you add. On failure it prints `*** BUILD FAILED ***` and stops; on success, `*** BUILD SUCCEEDED ***`.
+This builds the compiler as `bin\citu_compiler.exe` and the standalone assembler as `bin\citu_assembler.exe`. Compiler modules are picked up automatically; standalone entry points and test files are built separately or excluded. On failure the script stops and reports which build failed.
 
 ## Run (lex → parse → semantic analysis → codegen → CTP-1 → CTP-2)
 
@@ -30,7 +30,35 @@ Run the linked `.exe` shown above, not the `.obj` file; the object file is only 
 
 Omit `--emit-exe` to stop after generating `src\codegen\output\<basename>.asm` without assembling/linking.
 
-**Note:** NASM/GCC are currently used for assembly and linking; the project's own assembler/linker are planned for a later phase.
+**Note:** The compiler's integrated `--emit-exe` path still uses NASM/GCC. The custom assembler is available as a standalone tool; the custom linker and final pipeline integration are planned next.
+
+## Standalone CITU assembler (current milestone)
+
+`build.bat` now also builds `bin\citu_assembler.exe`. It parses the backend's NASM-style assembly subset, encodes the supported x86-64 instructions, and writes a Windows AMD64 COFF object:
+
+```
+bin\citu_assembler.exe src\codegen\output\array_max.asm -o bin\array_max_custom.obj
+```
+
+For a quick execution check before the custom linker is implemented, use GCC as the system linker:
+
+```
+gcc bin\array_max_custom.obj -o bin\array_max_custom.exe
+bin\array_max_custom.exe
+```
+
+Expected output: `-12`, `-3`, `-27`, `-8`, `-19`, `yai raha max`, and `-3`. This is a standalone assembler check; the compiler's `--emit-exe` pipeline still uses NASM/GCC until linker and pipeline integration are complete.
+
+To exercise the CITU float/SSE lowering through the custom assembler:
+
+```
+bin\citu_compiler.exe docs\tests\assembler_float.citu docs\grammar\grammar.txt --parser=ll1
+bin\citu_assembler.exe src\codegen\output\assembler_float.asm -o bin\assembler_float.obj
+gcc bin\assembler_float.obj -o bin\assembler_float.exe
+bin\assembler_float.exe
+```
+
+Expected output: `3.500000`.
 
 ## CTP-1 regression test
 
