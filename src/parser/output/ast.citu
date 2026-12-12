@@ -1,26 +1,25 @@
 CITU-AST 2
-# ================================================================
-# AST   (parser output)   |   nodes: 18   |   depth: 5
-# ================================================================
-# TREE                        LINE    ATTRIBUTES                
-# ----------------------------------------------------------------
+# ===================================================================================
+# AST   (parser output)   |   nodes: 17   |   depth: 5
+# ===================================================================================
+# TREE                        LINE    ATTRIBUTES                                   
+# -----------------------------------------------------------------------------------
 Program                     line 1
-└── Block                   line 1
-    ├── VarDecl             line 2  name="a"  type="float"
-    ├── VarDecl             line 3  name="b"  type="float"
-    ├── VarDecl             line 4  name="total"  type="float"
+├── FuncDecl                line 1  name="addValues"  prototype="yes"  type="int"
+│   ├── Param               line 1  name="left"  type="int"
+│   └── Param               line 1  name="right"  type="int"
+└── Block                   line 3
+    ├── VarDecl             line 4  name="result"  type="int"
     ├── Assign              line 6  op="="
-    │   ├── Identifier      line 6  name="a"
-    │   └── FloatLit        line 6  value="1.5"
-    ├── Assign              line 7  op="="
-    │   ├── Identifier      line 7  name="b"
-    │   └── FloatLit        line 7  value="2.0"
-    ├── Assign              line 8  op="="
-    │   ├── Identifier      line 8  name="total"
-    │   └── BinaryOp        line 8  op="+"
-    │       ├── Identifier  line 8  name="a"
-    │       └── Identifier  line 8  name="b"
-    └── Print               line 9
-        └── Identifier      line 9  name="total"
-# ================================================================
+    │   ├── Identifier      line 6  name="result"
+    │   └── Call            line 6  name="addValues"
+    │       ├── IntLit      line 6  value="19"
+    │       └── IntLit      line 6  value="23"
+    ├── Print               line 7
+    │   └── Identifier      line 7  name="result"
+    └── Print               line 8
+        └── BinaryOp        line 8  op="+"
+            ├── Identifier  line 8  name="result"
+            └── IntLit      line 8  value="2"
+# ===================================================================================
 END

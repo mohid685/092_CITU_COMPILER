@@ -1,26 +1,25 @@
 CITU-AST 2
-# =============================================================================================================
-# TYPED AST   (semantic analyzer output)   |   nodes: 18   |   depth: 5
-# =============================================================================================================
-# TREE                        LINE    ATTRIBUTES                  TYPE     NOTE
-# -------------------------------------------------------------------------------------------------------------
-Program                     line 1                              : void   // "program"
-└── Block                   line 1                              : void   // "block"
-    ├── VarDecl             line 2  name="a"  type="float"      : float  // "local variable (scope level 1)"
-    ├── VarDecl             line 3  name="b"  type="float"      : float  // "local variable (scope level 1)"
-    ├── VarDecl             line 4  name="total"  type="float"  : float  // "local variable (scope level 1)"
-    ├── Assign              line 6  op="="                      : float  // "assignment"
-    │   ├── Identifier      line 6  name="a"                    : float  // "variable 'a' (declared line 2, scope level 1)"
-    │   └── FloatLit        line 6  value="1.5"                 : float  // "literal"
-    ├── Assign              line 7  op="="                      : float  // "assignment"
-    │   ├── Identifier      line 7  name="b"                    : float  // "variable 'b' (declared line 3, scope level 1)"
-    │   └── FloatLit        line 7  value="2.0"                 : float  // "literal"
-    ├── Assign              line 8  op="="                      : float  // "assignment"
-    │   ├── Identifier      line 8  name="total"                : float  // "variable 'total' (declared line 4, scope level 1)"
-    │   └── BinaryOp        line 8  op="+"                      : float  // "operator +"
-    │       ├── Identifier  line 8  name="a"                    : float  // "variable 'a' (declared line 2, scope level 1)"
-    │       └── Identifier  line 8  name="b"                    : float  // "variable 'b' (declared line 3, scope level 1)"
-    └── Print               line 9                              : void   // "print statement"
-        └── Identifier      line 9  name="total"                : float  // "variable 'total' (declared line 4, scope level 1)"
-# =============================================================================================================
+# ===============================================================================================================================
+# TYPED AST   (semantic analyzer output)   |   nodes: 17   |   depth: 5
+# ===============================================================================================================================
+# TREE                        LINE    ATTRIBUTES                                     TYPE    NOTE
+# -------------------------------------------------------------------------------------------------------------------------------
+Program                     line 1                                                 : void  // "program"
+├── FuncDecl                line 1  name="addValues"  prototype="yes"  type="int"  : int   // "function (int, int) -> int"
+│   ├── Param               line 1  name="left"  type="int"                        : int   // "parameter"
+│   └── Param               line 1  name="right"  type="int"                       : int   // "parameter"
+└── Block                   line 3                                                 : void  // "block"
+    ├── VarDecl             line 4  name="result"  type="int"                      : int   // "local variable (scope level 1)"
+    ├── Assign              line 6  op="="                                         : int   // "assignment"
+    │   ├── Identifier      line 6  name="result"                                  : int   // "variable 'result' (declared line 4, scope level 1)"
+    │   └── Call            line 6  name="addValues"                               : int   // "call to 'addValues' (declared line 1)"
+    │       ├── IntLit      line 6  value="19"                                     : int   // "literal"
+    │       └── IntLit      line 6  value="23"                                     : int   // "literal"
+    ├── Print               line 7                                                 : void  // "print statement"
+    │   └── Identifier      line 7  name="result"                                  : int   // "variable 'result' (declared line 4, scope level 1)"
+    └── Print               line 8                                                 : void  // "print statement"
+        └── BinaryOp        line 8  op="+"                                         : int   // "operator +"
+            ├── Identifier  line 8  name="result"                                  : int   // "variable 'result' (declared line 4, scope level 1)"
+            └── IntLit      line 8  value="2"                                      : int   // "literal"
+# ===============================================================================================================================
 END

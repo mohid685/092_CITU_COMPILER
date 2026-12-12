@@ -1,22 +1,21 @@
 --- Annotated AST ---
 Program   [line 1]   : void   // program
-  Block   [line 1]   : void   // block
-    VarDecl name=a type=float   [line 2]   : float   // local variable (scope level 1)
-    VarDecl name=b type=float   [line 3]   : float   // local variable (scope level 1)
-    VarDecl name=total type=float   [line 4]   : float   // local variable (scope level 1)
-    Assign op==   [line 6]   : float   // assignment
-      Identifier name=a   [line 6]   : float   // variable 'a' (declared line 2, scope level 1)
-      FloatLit value=1.5   [line 6]   : float   // literal
-    Assign op==   [line 7]   : float   // assignment
-      Identifier name=b   [line 7]   : float   // variable 'b' (declared line 3, scope level 1)
-      FloatLit value=2.0   [line 7]   : float   // literal
-    Assign op==   [line 8]   : float   // assignment
-      Identifier name=total   [line 8]   : float   // variable 'total' (declared line 4, scope level 1)
-      BinaryOp op=+   [line 8]   : float   // operator +
-        Identifier name=a   [line 8]   : float   // variable 'a' (declared line 2, scope level 1)
-        Identifier name=b   [line 8]   : float   // variable 'b' (declared line 3, scope level 1)
-    Print   [line 9]   : void   // print statement
-      Identifier name=total   [line 9]   : float   // variable 'total' (declared line 4, scope level 1)
+  FuncDecl name=addValues prototype=yes type=int   [line 1]   : int   // function (int, int) -> int
+    Param name=left type=int   [line 1]   : int   // parameter
+    Param name=right type=int   [line 1]   : int   // parameter
+  Block   [line 3]   : void   // block
+    VarDecl name=result type=int   [line 4]   : int   // local variable (scope level 1)
+    Assign op==   [line 6]   : int   // assignment
+      Identifier name=result   [line 6]   : int   // variable 'result' (declared line 4, scope level 1)
+      Call name=addValues   [line 6]   : int   // call to 'addValues' (declared line 1)
+        IntLit value=19   [line 6]   : int   // literal
+        IntLit value=23   [line 6]   : int   // literal
+    Print   [line 7]   : void   // print statement
+      Identifier name=result   [line 7]   : int   // variable 'result' (declared line 4, scope level 1)
+    Print   [line 8]   : void   // print statement
+      BinaryOp op=+   [line 8]   : int   // operator +
+        Identifier name=result   [line 8]   : int   // variable 'result' (declared line 4, scope level 1)
+        IntLit value=2   [line 8]   : int   // literal
 
 --- Result ---
 no semantic errors

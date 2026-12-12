@@ -75,7 +75,7 @@ wstart_1:
     push rax
     mov eax, 5
     pop rcx
-    cmp ecx, 5
+    cmp ecx, eax
     setl al
     movzx eax, al
     cmp eax, 0
@@ -113,7 +113,7 @@ wstart_3:
     push rax
     mov eax, 5
     pop rcx
-    cmp ecx, 5
+    cmp ecx, eax
     setl al
     movzx eax, al
     cmp eax, 0
@@ -160,6 +160,7 @@ wend_4:
     lea rcx, fmt_1
     call printf
     add rsp, 32
+ret_main:
     mov rbx, [rbp-48]
     mov rsp, rbp
     pop rbp

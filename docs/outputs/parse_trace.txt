@@ -1,101 +1,117 @@
 PARSE TRACE (stack, input, action)
-===========================================================================================================================================================================================
-Step | Stack (top at right)                         | Input                                                                                               | Action
--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-1    | $ PRG                                        | shuru float id ; float id ; float id ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $ | M[PRG, shuru]: PRG -> ITEM PRG
-2    | $ PRG ITEM                                   | shuru float id ; float id ; float id ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $ | M[ITEM, shuru]: ITEM -> STMT
-3    | $ PRG STMT                                   | shuru float id ; float id ; float id ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $ | M[STMT, shuru]: STMT -> BLOCK
-4    | $ PRG BLOCK                                  | shuru float id ; float id ; float id ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $ | M[BLOCK, shuru]: BLOCK -> shuru STMTS khatam
-5    | $ PRG khatam STMTS shuru                     | shuru float id ; float id ; float id ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $ | match shuru
-6    | $ PRG khatam STMTS                           | float id ; float id ; float id ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $       | M[STMTS, float]: STMTS -> STMT STMTS
-7    | $ PRG khatam STMTS STMT                      | float id ; float id ; float id ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $       | M[STMT, float]: STMT -> TYPE id DECL ;
-8    | $ PRG khatam STMTS ; DECL id TYPE            | float id ; float id ; float id ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $       | M[TYPE, float]: TYPE -> float
-9    | $ PRG khatam STMTS ; DECL id float           | float id ; float id ; float id ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $       | match float
-10   | $ PRG khatam STMTS ; DECL id                 | id ; float id ; float id ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $             | match id
-11   | $ PRG khatam STMTS ; DECL                    | ; float id ; float id ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $                | M[DECL, ;]: DECL -> eps
-12   | $ PRG khatam STMTS ;                         | ; float id ; float id ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $                | match ;
-13   | $ PRG khatam STMTS                           | float id ; float id ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $                  | M[STMTS, float]: STMTS -> STMT STMTS
-14   | $ PRG khatam STMTS STMT                      | float id ; float id ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $                  | M[STMT, float]: STMT -> TYPE id DECL ;
-15   | $ PRG khatam STMTS ; DECL id TYPE            | float id ; float id ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $                  | M[TYPE, float]: TYPE -> float
-16   | $ PRG khatam STMTS ; DECL id float           | float id ; float id ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $                  | match float
-17   | $ PRG khatam STMTS ; DECL id                 | id ; float id ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $                        | match id
-18   | $ PRG khatam STMTS ; DECL                    | ; float id ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $                           | M[DECL, ;]: DECL -> eps
-19   | $ PRG khatam STMTS ;                         | ; float id ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $                           | match ;
-20   | $ PRG khatam STMTS                           | float id ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $                             | M[STMTS, float]: STMTS -> STMT STMTS
-21   | $ PRG khatam STMTS STMT                      | float id ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $                             | M[STMT, float]: STMT -> TYPE id DECL ;
-22   | $ PRG khatam STMTS ; DECL id TYPE            | float id ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $                             | M[TYPE, float]: TYPE -> float
-23   | $ PRG khatam STMTS ; DECL id float           | float id ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $                             | match float
-24   | $ PRG khatam STMTS ; DECL id                 | id ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $                                   | match id
-25   | $ PRG khatam STMTS ; DECL                    | ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $                                      | M[DECL, ;]: DECL -> eps
-26   | $ PRG khatam STMTS ;                         | ; id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $                                      | match ;
-27   | $ PRG khatam STMTS                           | id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $                                        | M[STMTS, id]: STMTS -> STMT STMTS
-28   | $ PRG khatam STMTS STMT                      | id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $                                        | M[STMT, id]: STMT -> id IDREST ;
-29   | $ PRG khatam STMTS ; IDREST id               | id = num ; id = num ; id = id + id ; likho ( id ) ; khatam $                                        | match id
-30   | $ PRG khatam STMTS ; IDREST                  | = num ; id = num ; id = id + id ; likho ( id ) ; khatam $                                           | M[IDREST, =]: IDREST -> AOP EXP
-31   | $ PRG khatam STMTS ; EXP AOP                 | = num ; id = num ; id = id + id ; likho ( id ) ; khatam $                                           | M[AOP, =]: AOP -> =
-32   | $ PRG khatam STMTS ; EXP =                   | = num ; id = num ; id = id + id ; likho ( id ) ; khatam $                                           | match =
-33   | $ PRG khatam STMTS ; EXP                     | num ; id = num ; id = id + id ; likho ( id ) ; khatam $                                             | M[EXP, num]: EXP -> T EXP'
-34   | $ PRG khatam STMTS ; EXP' T                  | num ; id = num ; id = id + id ; likho ( id ) ; khatam $                                             | M[T, num]: T -> F T'
-35   | $ PRG khatam STMTS ; EXP' T' F               | num ; id = num ; id = id + id ; likho ( id ) ; khatam $                                             | M[F, num]: F -> num
-36   | $ PRG khatam STMTS ; EXP' T' num             | num ; id = num ; id = id + id ; likho ( id ) ; khatam $                                             | match num
-37   | $ PRG khatam STMTS ; EXP' T'                 | ; id = num ; id = id + id ; likho ( id ) ; khatam $                                                 | M[T', ;]: T' -> eps
-38   | $ PRG khatam STMTS ; EXP'                    | ; id = num ; id = id + id ; likho ( id ) ; khatam $                                                 | M[EXP', ;]: EXP' -> eps
-39   | $ PRG khatam STMTS ;                         | ; id = num ; id = id + id ; likho ( id ) ; khatam $                                                 | match ;
-40   | $ PRG khatam STMTS                           | id = num ; id = id + id ; likho ( id ) ; khatam $                                                   | M[STMTS, id]: STMTS -> STMT STMTS
-41   | $ PRG khatam STMTS STMT                      | id = num ; id = id + id ; likho ( id ) ; khatam $                                                   | M[STMT, id]: STMT -> id IDREST ;
-42   | $ PRG khatam STMTS ; IDREST id               | id = num ; id = id + id ; likho ( id ) ; khatam $                                                   | match id
-43   | $ PRG khatam STMTS ; IDREST                  | = num ; id = id + id ; likho ( id ) ; khatam $                                                      | M[IDREST, =]: IDREST -> AOP EXP
-44   | $ PRG khatam STMTS ; EXP AOP                 | = num ; id = id + id ; likho ( id ) ; khatam $                                                      | M[AOP, =]: AOP -> =
-45   | $ PRG khatam STMTS ; EXP =                   | = num ; id = id + id ; likho ( id ) ; khatam $                                                      | match =
-46   | $ PRG khatam STMTS ; EXP                     | num ; id = id + id ; likho ( id ) ; khatam $                                                        | M[EXP, num]: EXP -> T EXP'
-47   | $ PRG khatam STMTS ; EXP' T                  | num ; id = id + id ; likho ( id ) ; khatam $                                                        | M[T, num]: T -> F T'
-48   | $ PRG khatam STMTS ; EXP' T' F               | num ; id = id + id ; likho ( id ) ; khatam $                                                        | M[F, num]: F -> num
-49   | $ PRG khatam STMTS ; EXP' T' num             | num ; id = id + id ; likho ( id ) ; khatam $                                                        | match num
-50   | $ PRG khatam STMTS ; EXP' T'                 | ; id = id + id ; likho ( id ) ; khatam $                                                            | M[T', ;]: T' -> eps
-51   | $ PRG khatam STMTS ; EXP'                    | ; id = id + id ; likho ( id ) ; khatam $                                                            | M[EXP', ;]: EXP' -> eps
-52   | $ PRG khatam STMTS ;                         | ; id = id + id ; likho ( id ) ; khatam $                                                            | match ;
-53   | $ PRG khatam STMTS                           | id = id + id ; likho ( id ) ; khatam $                                                              | M[STMTS, id]: STMTS -> STMT STMTS
-54   | $ PRG khatam STMTS STMT                      | id = id + id ; likho ( id ) ; khatam $                                                              | M[STMT, id]: STMT -> id IDREST ;
-55   | $ PRG khatam STMTS ; IDREST id               | id = id + id ; likho ( id ) ; khatam $                                                              | match id
-56   | $ PRG khatam STMTS ; IDREST                  | = id + id ; likho ( id ) ; khatam $                                                                 | M[IDREST, =]: IDREST -> AOP EXP
-57   | $ PRG khatam STMTS ; EXP AOP                 | = id + id ; likho ( id ) ; khatam $                                                                 | M[AOP, =]: AOP -> =
-58   | $ PRG khatam STMTS ; EXP =                   | = id + id ; likho ( id ) ; khatam $                                                                 | match =
-59   | $ PRG khatam STMTS ; EXP                     | id + id ; likho ( id ) ; khatam $                                                                   | M[EXP, id]: EXP -> T EXP'
-60   | $ PRG khatam STMTS ; EXP' T                  | id + id ; likho ( id ) ; khatam $                                                                   | M[T, id]: T -> F T'
-61   | $ PRG khatam STMTS ; EXP' T' F               | id + id ; likho ( id ) ; khatam $                                                                   | M[F, id]: F -> id F'
-62   | $ PRG khatam STMTS ; EXP' T' F' id           | id + id ; likho ( id ) ; khatam $                                                                   | match id
-63   | $ PRG khatam STMTS ; EXP' T' F'              | + id ; likho ( id ) ; khatam $                                                                      | M[F', +]: F' -> eps
-64   | $ PRG khatam STMTS ; EXP' T'                 | + id ; likho ( id ) ; khatam $                                                                      | M[T', +]: T' -> eps
-65   | $ PRG khatam STMTS ; EXP'                    | + id ; likho ( id ) ; khatam $                                                                      | M[EXP', +]: EXP' -> + T EXP'
-66   | $ PRG khatam STMTS ; EXP' T +                | + id ; likho ( id ) ; khatam $                                                                      | match +
-67   | $ PRG khatam STMTS ; EXP' T                  | id ; likho ( id ) ; khatam $                                                                        | M[T, id]: T -> F T'
-68   | $ PRG khatam STMTS ; EXP' T' F               | id ; likho ( id ) ; khatam $                                                                        | M[F, id]: F -> id F'
-69   | $ PRG khatam STMTS ; EXP' T' F' id           | id ; likho ( id ) ; khatam $                                                                        | match id
-70   | $ PRG khatam STMTS ; EXP' T' F'              | ; likho ( id ) ; khatam $                                                                           | M[F', ;]: F' -> eps
-71   | $ PRG khatam STMTS ; EXP' T'                 | ; likho ( id ) ; khatam $                                                                           | M[T', ;]: T' -> eps
-72   | $ PRG khatam STMTS ; EXP'                    | ; likho ( id ) ; khatam $                                                                           | M[EXP', ;]: EXP' -> eps
-73   | $ PRG khatam STMTS ;                         | ; likho ( id ) ; khatam $                                                                           | match ;
-74   | $ PRG khatam STMTS                           | likho ( id ) ; khatam $                                                                             | M[STMTS, likho]: STMTS -> STMT STMTS
-75   | $ PRG khatam STMTS STMT                      | likho ( id ) ; khatam $                                                                             | M[STMT, likho]: STMT -> likho EXP ;
-76   | $ PRG khatam STMTS ; EXP likho               | likho ( id ) ; khatam $                                                                             | match likho
-77   | $ PRG khatam STMTS ; EXP                     | ( id ) ; khatam $                                                                                   | M[EXP, (]: EXP -> T EXP'
-78   | $ PRG khatam STMTS ; EXP' T                  | ( id ) ; khatam $                                                                                   | M[T, (]: T -> F T'
-79   | $ PRG khatam STMTS ; EXP' T' F               | ( id ) ; khatam $                                                                                   | M[F, (]: F -> ( EXP )
-80   | $ PRG khatam STMTS ; EXP' T' ) EXP (         | ( id ) ; khatam $                                                                                   | match (
-81   | $ PRG khatam STMTS ; EXP' T' ) EXP           | id ) ; khatam $                                                                                     | M[EXP, id]: EXP -> T EXP'
-82   | $ PRG khatam STMTS ; EXP' T' ) EXP' T        | id ) ; khatam $                                                                                     | M[T, id]: T -> F T'
-83   | $ PRG khatam STMTS ; EXP' T' ) EXP' T' F     | id ) ; khatam $                                                                                     | M[F, id]: F -> id F'
-84   | $ PRG khatam STMTS ; EXP' T' ) EXP' T' F' id | id ) ; khatam $                                                                                     | match id
-85   | $ PRG khatam STMTS ; EXP' T' ) EXP' T' F'    | ) ; khatam $                                                                                        | M[F', )]: F' -> eps
-86   | $ PRG khatam STMTS ; EXP' T' ) EXP' T'       | ) ; khatam $                                                                                        | M[T', )]: T' -> eps
-87   | $ PRG khatam STMTS ; EXP' T' ) EXP'          | ) ; khatam $                                                                                        | M[EXP', )]: EXP' -> eps
-88   | $ PRG khatam STMTS ; EXP' T' )               | ) ; khatam $                                                                                        | match )
-89   | $ PRG khatam STMTS ; EXP' T'                 | ; khatam $                                                                                          | M[T', ;]: T' -> eps
-90   | $ PRG khatam STMTS ; EXP'                    | ; khatam $                                                                                          | M[EXP', ;]: EXP' -> eps
-91   | $ PRG khatam STMTS ;                         | ; khatam $                                                                                          | match ;
-92   | $ PRG khatam STMTS                           | khatam $                                                                                            | M[STMTS, khatam]: STMTS -> eps
-93   | $ PRG khatam                                 | khatam $                                                                                            | match khatam
-94   | $ PRG                                        | $                                                                                                   | M[PRG, $]: PRG -> eps
-95   | $                                            | $                                                                                                   | ACCEPT
--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+=================================================================================================================================================================================================================
+Step | Stack (top at right)                             | Input                                                                                                                 | Action
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+1    | $ PRG                                            | kaam int id ( int id , int id ) ; shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $ | M[PRG, kaam]: PRG -> ITEM PRG
+2    | $ PRG ITEM                                       | kaam int id ( int id , int id ) ; shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $ | M[ITEM, kaam]: ITEM -> FUNC
+3    | $ PRG FUNC                                       | kaam int id ( int id , int id ) ; shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $ | M[FUNC, kaam]: FUNC -> kaam TYPE id ( PARAMS ) FUNC_BODY
+4    | $ PRG FUNC_BODY ) PARAMS ( id TYPE kaam          | kaam int id ( int id , int id ) ; shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $ | match kaam
+5    | $ PRG FUNC_BODY ) PARAMS ( id TYPE               | int id ( int id , int id ) ; shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $      | M[TYPE, int]: TYPE -> int
+6    | $ PRG FUNC_BODY ) PARAMS ( id int                | int id ( int id , int id ) ; shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $      | match int
+7    | $ PRG FUNC_BODY ) PARAMS ( id                    | id ( int id , int id ) ; shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $          | match id
+8    | $ PRG FUNC_BODY ) PARAMS (                       | ( int id , int id ) ; shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $             | match (
+9    | $ PRG FUNC_BODY ) PARAMS                         | int id , int id ) ; shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $               | M[PARAMS, int]: PARAMS -> TYPE id PARAMS'
+10   | $ PRG FUNC_BODY ) PARAMS' id TYPE                | int id , int id ) ; shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $               | M[TYPE, int]: TYPE -> int
+11   | $ PRG FUNC_BODY ) PARAMS' id int                 | int id , int id ) ; shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $               | match int
+12   | $ PRG FUNC_BODY ) PARAMS' id                     | id , int id ) ; shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                   | match id
+13   | $ PRG FUNC_BODY ) PARAMS'                        | , int id ) ; shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                      | M[PARAMS', ,]: PARAMS' -> , TYPE id PARAMS'
+14   | $ PRG FUNC_BODY ) PARAMS' id TYPE ,              | , int id ) ; shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                      | match ,
+15   | $ PRG FUNC_BODY ) PARAMS' id TYPE                | int id ) ; shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                        | M[TYPE, int]: TYPE -> int
+16   | $ PRG FUNC_BODY ) PARAMS' id int                 | int id ) ; shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                        | match int
+17   | $ PRG FUNC_BODY ) PARAMS' id                     | id ) ; shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                            | match id
+18   | $ PRG FUNC_BODY ) PARAMS'                        | ) ; shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                               | M[PARAMS', )]: PARAMS' -> eps
+19   | $ PRG FUNC_BODY )                                | ) ; shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                               | match )
+20   | $ PRG FUNC_BODY                                  | ; shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                 | M[FUNC_BODY, ;]: FUNC_BODY -> ;
+21   | $ PRG ;                                          | ; shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                 | match ;
+22   | $ PRG                                            | shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                   | M[PRG, shuru]: PRG -> ITEM PRG
+23   | $ PRG ITEM                                       | shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                   | M[ITEM, shuru]: ITEM -> STMT
+24   | $ PRG STMT                                       | shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                   | M[STMT, shuru]: STMT -> BLOCK
+25   | $ PRG BLOCK                                      | shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                   | M[BLOCK, shuru]: BLOCK -> shuru STMTS khatam
+26   | $ PRG khatam STMTS shuru                         | shuru int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                   | match shuru
+27   | $ PRG khatam STMTS                               | int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                         | M[STMTS, int]: STMTS -> STMT STMTS
+28   | $ PRG khatam STMTS STMT                          | int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                         | M[STMT, int]: STMT -> TYPE id DECL ;
+29   | $ PRG khatam STMTS ; DECL id TYPE                | int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                         | M[TYPE, int]: TYPE -> int
+30   | $ PRG khatam STMTS ; DECL id int                 | int id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                         | match int
+31   | $ PRG khatam STMTS ; DECL id                     | id ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                             | match id
+32   | $ PRG khatam STMTS ; DECL                        | ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                | M[DECL, ;]: DECL -> eps
+33   | $ PRG khatam STMTS ;                             | ; id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                | match ;
+34   | $ PRG khatam STMTS                               | id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                  | M[STMTS, id]: STMTS -> STMT STMTS
+35   | $ PRG khatam STMTS STMT                          | id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                  | M[STMT, id]: STMT -> id IDREST ;
+36   | $ PRG khatam STMTS ; IDREST id                   | id = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                  | match id
+37   | $ PRG khatam STMTS ; IDREST                      | = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                     | M[IDREST, =]: IDREST -> AOP EXP
+38   | $ PRG khatam STMTS ; EXP AOP                     | = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                     | M[AOP, =]: AOP -> =
+39   | $ PRG khatam STMTS ; EXP =                       | = id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                     | match =
+40   | $ PRG khatam STMTS ; EXP                         | id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                       | M[EXP, id]: EXP -> T EXP'
+41   | $ PRG khatam STMTS ; EXP' T                      | id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                       | M[T, id]: T -> F T'
+42   | $ PRG khatam STMTS ; EXP' T' F                   | id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                       | M[F, id]: F -> id F'
+43   | $ PRG khatam STMTS ; EXP' T' F' id               | id ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                       | match id
+44   | $ PRG khatam STMTS ; EXP' T' F'                  | ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                          | M[F', (]: F' -> ( ARGS )
+45   | $ PRG khatam STMTS ; EXP' T' ) ARGS (            | ( num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                          | match (
+46   | $ PRG khatam STMTS ; EXP' T' ) ARGS              | num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                            | M[ARGS, num]: ARGS -> EXP ARGS'
+47   | $ PRG khatam STMTS ; EXP' T' ) ARGS' EXP         | num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                            | M[EXP, num]: EXP -> T EXP'
+48   | $ PRG khatam STMTS ; EXP' T' ) ARGS' EXP' T      | num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                            | M[T, num]: T -> F T'
+49   | $ PRG khatam STMTS ; EXP' T' ) ARGS' EXP' T' F   | num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                            | M[F, num]: F -> num
+50   | $ PRG khatam STMTS ; EXP' T' ) ARGS' EXP' T' num | num , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                            | match num
+51   | $ PRG khatam STMTS ; EXP' T' ) ARGS' EXP' T'     | , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                                | M[T', ,]: T' -> eps
+52   | $ PRG khatam STMTS ; EXP' T' ) ARGS' EXP'        | , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                                | M[EXP', ,]: EXP' -> eps
+53   | $ PRG khatam STMTS ; EXP' T' ) ARGS'             | , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                                | M[ARGS', ,]: ARGS' -> , EXP ARGS'
+54   | $ PRG khatam STMTS ; EXP' T' ) ARGS' EXP ,       | , num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                                | match ,
+55   | $ PRG khatam STMTS ; EXP' T' ) ARGS' EXP         | num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                                  | M[EXP, num]: EXP -> T EXP'
+56   | $ PRG khatam STMTS ; EXP' T' ) ARGS' EXP' T      | num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                                  | M[T, num]: T -> F T'
+57   | $ PRG khatam STMTS ; EXP' T' ) ARGS' EXP' T' F   | num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                                  | M[F, num]: F -> num
+58   | $ PRG khatam STMTS ; EXP' T' ) ARGS' EXP' T' num | num ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                                  | match num
+59   | $ PRG khatam STMTS ; EXP' T' ) ARGS' EXP' T'     | ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                                      | M[T', )]: T' -> eps
+60   | $ PRG khatam STMTS ; EXP' T' ) ARGS' EXP'        | ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                                      | M[EXP', )]: EXP' -> eps
+61   | $ PRG khatam STMTS ; EXP' T' ) ARGS'             | ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                                      | M[ARGS', )]: ARGS' -> eps
+62   | $ PRG khatam STMTS ; EXP' T' )                   | ) ; likho ( id ) ; likho ( id + num ) ; khatam $                                                                      | match )
+63   | $ PRG khatam STMTS ; EXP' T'                     | ; likho ( id ) ; likho ( id + num ) ; khatam $                                                                        | M[T', ;]: T' -> eps
+64   | $ PRG khatam STMTS ; EXP'                        | ; likho ( id ) ; likho ( id + num ) ; khatam $                                                                        | M[EXP', ;]: EXP' -> eps
+65   | $ PRG khatam STMTS ;                             | ; likho ( id ) ; likho ( id + num ) ; khatam $                                                                        | match ;
+66   | $ PRG khatam STMTS                               | likho ( id ) ; likho ( id + num ) ; khatam $                                                                          | M[STMTS, likho]: STMTS -> STMT STMTS
+67   | $ PRG khatam STMTS STMT                          | likho ( id ) ; likho ( id + num ) ; khatam $                                                                          | M[STMT, likho]: STMT -> likho EXP ;
+68   | $ PRG khatam STMTS ; EXP likho                   | likho ( id ) ; likho ( id + num ) ; khatam $                                                                          | match likho
+69   | $ PRG khatam STMTS ; EXP                         | ( id ) ; likho ( id + num ) ; khatam $                                                                                | M[EXP, (]: EXP -> T EXP'
+70   | $ PRG khatam STMTS ; EXP' T                      | ( id ) ; likho ( id + num ) ; khatam $                                                                                | M[T, (]: T -> F T'
+71   | $ PRG khatam STMTS ; EXP' T' F                   | ( id ) ; likho ( id + num ) ; khatam $                                                                                | M[F, (]: F -> ( EXP )
+72   | $ PRG khatam STMTS ; EXP' T' ) EXP (             | ( id ) ; likho ( id + num ) ; khatam $                                                                                | match (
+73   | $ PRG khatam STMTS ; EXP' T' ) EXP               | id ) ; likho ( id + num ) ; khatam $                                                                                  | M[EXP, id]: EXP -> T EXP'
+74   | $ PRG khatam STMTS ; EXP' T' ) EXP' T            | id ) ; likho ( id + num ) ; khatam $                                                                                  | M[T, id]: T -> F T'
+75   | $ PRG khatam STMTS ; EXP' T' ) EXP' T' F         | id ) ; likho ( id + num ) ; khatam $                                                                                  | M[F, id]: F -> id F'
+76   | $ PRG khatam STMTS ; EXP' T' ) EXP' T' F' id     | id ) ; likho ( id + num ) ; khatam $                                                                                  | match id
+77   | $ PRG khatam STMTS ; EXP' T' ) EXP' T' F'        | ) ; likho ( id + num ) ; khatam $                                                                                     | M[F', )]: F' -> eps
+78   | $ PRG khatam STMTS ; EXP' T' ) EXP' T'           | ) ; likho ( id + num ) ; khatam $                                                                                     | M[T', )]: T' -> eps
+79   | $ PRG khatam STMTS ; EXP' T' ) EXP'              | ) ; likho ( id + num ) ; khatam $                                                                                     | M[EXP', )]: EXP' -> eps
+80   | $ PRG khatam STMTS ; EXP' T' )                   | ) ; likho ( id + num ) ; khatam $                                                                                     | match )
+81   | $ PRG khatam STMTS ; EXP' T'                     | ; likho ( id + num ) ; khatam $                                                                                       | M[T', ;]: T' -> eps
+82   | $ PRG khatam STMTS ; EXP'                        | ; likho ( id + num ) ; khatam $                                                                                       | M[EXP', ;]: EXP' -> eps
+83   | $ PRG khatam STMTS ;                             | ; likho ( id + num ) ; khatam $                                                                                       | match ;
+84   | $ PRG khatam STMTS                               | likho ( id + num ) ; khatam $                                                                                         | M[STMTS, likho]: STMTS -> STMT STMTS
+85   | $ PRG khatam STMTS STMT                          | likho ( id + num ) ; khatam $                                                                                         | M[STMT, likho]: STMT -> likho EXP ;
+86   | $ PRG khatam STMTS ; EXP likho                   | likho ( id + num ) ; khatam $                                                                                         | match likho
+87   | $ PRG khatam STMTS ; EXP                         | ( id + num ) ; khatam $                                                                                               | M[EXP, (]: EXP -> T EXP'
+88   | $ PRG khatam STMTS ; EXP' T                      | ( id + num ) ; khatam $                                                                                               | M[T, (]: T -> F T'
+89   | $ PRG khatam STMTS ; EXP' T' F                   | ( id + num ) ; khatam $                                                                                               | M[F, (]: F -> ( EXP )
+90   | $ PRG khatam STMTS ; EXP' T' ) EXP (             | ( id + num ) ; khatam $                                                                                               | match (
+91   | $ PRG khatam STMTS ; EXP' T' ) EXP               | id + num ) ; khatam $                                                                                                 | M[EXP, id]: EXP -> T EXP'
+92   | $ PRG khatam STMTS ; EXP' T' ) EXP' T            | id + num ) ; khatam $                                                                                                 | M[T, id]: T -> F T'
+93   | $ PRG khatam STMTS ; EXP' T' ) EXP' T' F         | id + num ) ; khatam $                                                                                                 | M[F, id]: F -> id F'
+94   | $ PRG khatam STMTS ; EXP' T' ) EXP' T' F' id     | id + num ) ; khatam $                                                                                                 | match id
+95   | $ PRG khatam STMTS ; EXP' T' ) EXP' T' F'        | + num ) ; khatam $                                                                                                    | M[F', +]: F' -> eps
+96   | $ PRG khatam STMTS ; EXP' T' ) EXP' T'           | + num ) ; khatam $                                                                                                    | M[T', +]: T' -> eps
+97   | $ PRG khatam STMTS ; EXP' T' ) EXP'              | + num ) ; khatam $                                                                                                    | M[EXP', +]: EXP' -> + T EXP'
+98   | $ PRG khatam STMTS ; EXP' T' ) EXP' T +          | + num ) ; khatam $                                                                                                    | match +
+99   | $ PRG khatam STMTS ; EXP' T' ) EXP' T            | num ) ; khatam $                                                                                                      | M[T, num]: T -> F T'
+100  | $ PRG khatam STMTS ; EXP' T' ) EXP' T' F         | num ) ; khatam $                                                                                                      | M[F, num]: F -> num
+101  | $ PRG khatam STMTS ; EXP' T' ) EXP' T' num       | num ) ; khatam $                                                                                                      | match num
+102  | $ PRG khatam STMTS ; EXP' T' ) EXP' T'           | ) ; khatam $                                                                                                          | M[T', )]: T' -> eps
+103  | $ PRG khatam STMTS ; EXP' T' ) EXP'              | ) ; khatam $                                                                                                          | M[EXP', )]: EXP' -> eps
+104  | $ PRG khatam STMTS ; EXP' T' )                   | ) ; khatam $                                                                                                          | match )
+105  | $ PRG khatam STMTS ; EXP' T'                     | ; khatam $                                                                                                            | M[T', ;]: T' -> eps
+106  | $ PRG khatam STMTS ; EXP'                        | ; khatam $                                                                                                            | M[EXP', ;]: EXP' -> eps
+107  | $ PRG khatam STMTS ;                             | ; khatam $                                                                                                            | match ;
+108  | $ PRG khatam STMTS                               | khatam $                                                                                                              | M[STMTS, khatam]: STMTS -> eps
+109  | $ PRG khatam                                     | khatam $                                                                                                              | match khatam
+110  | $ PRG                                            | $                                                                                                                     | M[PRG, $]: PRG -> eps
+111  | $                                                | $                                                                                                                     | ACCEPT
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 RESULT: ACCEPTED (1)
