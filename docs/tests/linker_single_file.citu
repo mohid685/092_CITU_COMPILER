@@ -1,0 +1,14 @@
+kaam int doubleAndAddTwo ( int value )
+shuru
+    wapas value * 2 + 2 ;
+khatam
+
+shuru
+    int input ;
+    int result ;
+
+    input = 20 ;
+    result = doubleAndAddTwo ( input ) ;
+    likho ( result ) ;
+    likho ( result + 1 ) ;
+khatam
