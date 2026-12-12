@@ -624,7 +624,7 @@ void parseParams(vector<unique_ptr<Node>>& out) {
     }
 }
 
-// FUNC -> kaam TYPE id ( PARAMS ) BLOCK
+// FUNC -> kaam TYPE id ( PARAMS ) FUNC_BODY
 unique_ptr<Node> parseFunc() {
     int line = curLine();
     expectTerm("kaam");
@@ -641,7 +641,13 @@ unique_ptr<Node> parseFunc() {
     fn->attrs["type"] = type;
     for (auto& p : params) fn->children.push_back(std::move(p));
 
-    fn->children.push_back(parseBlock());
+    if (at(";")) {
+        advance();
+        fn->attrs["prototype"] = "yes";
+    }
+    else {
+        fn->children.push_back(parseBlock());
+    }
     return fn;
 }
 
