@@ -1,4 +1,6 @@
 #include "coff_linker.hpp"
+#include "coff_writer.hpp"
+#include "pe_writer.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -206,18 +208,11 @@ std::size_t outputSectionIndex(const std::string& name) {
     return std::numeric_limits<std::size_t>::max();
 }
 
-bool parseInput(const std::string& path, CoffInput& input,
+bool parseInputBytes(const std::string& path,
+    const std::vector<std::uint8_t>& file, CoffInput& input,
     citu::assembler::ParseError& error) {
-    std::ifstream stream(path, std::ios::binary);
-    if (!stream.is_open()) {
-        return fail(error, "could not open COFF input '" + path + "'");
-    }
     input.path = path;
-    input.file.assign(std::istreambuf_iterator<char>(stream),
-        std::istreambuf_iterator<char>());
-    if (!stream.eof() && stream.fail()) {
-        return fail(error, "failed while reading COFF input '" + path + "'");
-    }
+    input.file = file;
 
     std::uint16_t machine = 0, sectionCount = 0, optionalHeaderSize = 0;
     std::uint32_t symbolTablePointer = 0, symbolCount = 0;
@@ -365,6 +360,21 @@ bool parseInput(const std::string& path, CoffInput& input,
     (void)sectionHeadersEnd;
     (void)rawPointers;
     return true;
+}
+
+bool parseInput(const std::string& path, CoffInput& input,
+    citu::assembler::ParseError& error) {
+    std::ifstream stream(path, std::ios::binary);
+    if (!stream.is_open()) {
+        return fail(error, "could not open COFF input '" + path + "'");
+    }
+    std::vector<std::uint8_t> file;
+    file.assign(std::istreambuf_iterator<char>(stream),
+        std::istreambuf_iterator<char>());
+    if (!stream.eof() && stream.fail()) {
+        return fail(error, "failed while reading COFF input '" + path + "'");
+    }
+    return parseInputBytes(path, file, input, error);
 }
 
 bool writeLinkedObject(std::vector<CoffInput>& inputs,
@@ -737,6 +747,52 @@ bool linkCoffFiles(const std::vector<std::string>& inputPaths,
         static_cast<std::streamsize>(output.size()));
     if (!stream) return fail(error, "failed while writing output object '" + outputPath + "'");
     return true;
+}
+
+bool linkPeFiles(const std::vector<std::string>& inputPaths,
+    const std::string& outputPath, citu::assembler::ParseError& error) {
+    error = citu::assembler::ParseError();
+    if (inputPaths.empty()) {
+        return fail(error, "at least one COFF input is required");
+    }
+
+    std::vector<CoffInput> inputs(inputPaths.size() + 1);
+    for (std::size_t i = 0; i < inputPaths.size(); ++i) {
+        if (!parseInput(inputPaths[i], inputs[i], error)) return false;
+    }
+
+    static const char startupAssembly[] =
+        "default rel\n"
+        "extern main\n"
+        "extern ExitProcess\n"
+        "global __citu_start\n"
+        "section .text\n"
+        "__citu_start:\n"
+        "    and rsp, -16\n"
+        "    sub rsp, 32\n"
+        "    call main\n"
+        "    mov ecx, eax\n"
+        "    call ExitProcess\n";
+
+    std::istringstream assemblyStream(startupAssembly);
+    citu::assembler::AssemblyUnit startupUnit;
+    if (!citu::assembler::parse(assemblyStream, startupUnit, error)) {
+        const std::string detail = error.message;
+        return fail(error, "could not parse built-in Windows startup routine: " + detail);
+    }
+    std::vector<std::uint8_t> startupObject;
+    if (!citu::assembler::assembleCoff(startupUnit, startupObject, error)) {
+        const std::string detail = error.message;
+        return fail(error, "could not assemble built-in Windows startup routine: " + detail);
+    }
+    if (!parseInputBytes("<CITU Windows startup>", startupObject,
+        inputs.back(), error)) {
+        return false;
+    }
+
+    std::vector<std::uint8_t> linkedCoff;
+    if (!writeLinkedObject(inputs, error, linkedCoff)) return false;
+    return writePeExecutable(linkedCoff, outputPath, error);
 }
 
 } // namespace citu::linker

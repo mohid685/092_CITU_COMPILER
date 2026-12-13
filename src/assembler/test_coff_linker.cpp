@@ -37,6 +37,7 @@ void testCrossObjectLink() {
     const std::string mainObject = temporaryObject("link_test_main.obj");
     const std::string helperObject = temporaryObject("link_test_helper.obj");
     const std::string linkedObject = temporaryObject("link_test_combined.obj");
+    const std::string executable = temporaryObject("link_test_native.exe");
     std::string errorText;
     check(assembleFixture("src/assembler/testdata/link_main.asm",
         mainObject, errorText), "assemble linker main fixture: " + errorText);
@@ -55,10 +56,33 @@ void testCrossObjectLink() {
         check(bytes.size() >= 4 && bytes[0] == 0x64 && bytes[1] == 0x86,
             "linked object retains AMD64 COFF format");
     }
+    const bool emitted = citu::linker::linkPeFiles(
+        { mainObject, helperObject }, executable, error);
+    check(emitted, "write native PE from cross-object inputs: " + error.message);
+    if (emitted) {
+        std::ifstream input(executable, std::ios::binary);
+        std::vector<unsigned char> bytes{
+            std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>()};
+        check(bytes.size() > 512 && bytes[0] == 'M' && bytes[1] == 'Z',
+            "native executable has a DOS/PE signature");
+        if (bytes.size() > 0x84) {
+            const std::uint32_t peOffset =
+                static_cast<std::uint32_t>(bytes[0x3c]) |
+                (static_cast<std::uint32_t>(bytes[0x3d]) << 8) |
+                (static_cast<std::uint32_t>(bytes[0x3e]) << 16) |
+                (static_cast<std::uint32_t>(bytes[0x3f]) << 24);
+            check(peOffset + 6 < bytes.size() &&
+                bytes[peOffset] == 'P' && bytes[peOffset + 1] == 'E' &&
+                bytes[peOffset + 2] == 0 && bytes[peOffset + 3] == 0 &&
+                bytes[peOffset + 4] == 0x64 && bytes[peOffset + 5] == 0x86,
+                "native executable is a PE32+ AMD64 image");
+        }
+    }
     std::error_code cleanupError;
     std::filesystem::remove(mainObject, cleanupError);
     std::filesystem::remove(helperObject, cleanupError);
     std::filesystem::remove(linkedObject, cleanupError);
+    std::filesystem::remove(executable, cleanupError);
 }
 
 void testDuplicateGlobalRejected() {
