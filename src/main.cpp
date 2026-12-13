@@ -50,9 +50,12 @@ struct PipelineContext {
     string astPath;
     string typedAstPath;
     string asmPath;
-    bool emitExe = false;
+    bool emitExe = true;
+    bool emitExeExplicit = false;
+    bool emitAsmExplicit = false;
     bool libraryOnly = false;
     vector<string> linkObjectPaths;
+    vector<string> linkSourcePaths;
     int optimizationLevel = 2;
     ParserMode parserMode = ParserMode::LL1;
 };
@@ -362,7 +365,6 @@ static bool stageCodeGen(PipelineContext& ctx) {
     }
 
     if (ctx.emitExe) {
-        string linkedObjPath = CODEGEN_OUT_DIR + "/" + base + ".linked.obj";
         string exePath = CODEGEN_OUT_DIR + "/" + base + ".exe";
         citu::assembler::ParseError toolchainError;
 
@@ -372,20 +374,12 @@ static bool stageCodeGen(PipelineContext& ctx) {
             return false;
         }
 
-        cout << "Linking COFF object with CITU linker\n";
+        cout << "Linking and generating PE executable with CITU linker\n";
         vector<string> linkInputs = { objPath };
         linkInputs.insert(linkInputs.end(), ctx.linkObjectPaths.begin(),
             ctx.linkObjectPaths.end());
-        if (!citu::linker::linkCoffFiles(linkInputs, linkedObjPath, toolchainError)) {
+        if (!citu::linker::linkPeFiles(linkInputs, exePath, toolchainError)) {
             cout << "\nCITU linker failed: " << toolchainError.message << "\n";
-            return false;
-        }
-
-        string exeCmd = "gcc \"" + linkedObjPath + "\" -o \"" + exePath + "\"";
-        cout << "Generating executable with system runtime linker: " << exeCmd << "\n";
-
-        if (system(exeCmd.c_str()) != 0) {
-            cout << "\nExecutable generation failed.\n";
             return false;
         }
 
@@ -413,10 +407,11 @@ static bool runPipeline(PipelineContext& ctx) {
 }
 
 int main(int argc, char** argv) {
-    if (argc < 3) {
-        cout << "usage: " << argv[0] << " <source.citu> <grammar.txt> "
+    if (argc < 2) {
+        cout << "usage: " << argv[0] << " <source.citu> [grammar.txt] "
              << "[--parser=ll1|--parser=slr] [--opt=0|--opt=1|--opt=2 (default: 2)] "
-             << "[--emit-exe] [--library] [--link-object=<file.obj>]\n";
+             << "[--link-source=<file.citu>] [--link-object=<file.obj>] "
+             << "[--emit-exe|--emit-asm] [--library]\n";
         return 1;
     }
 
@@ -428,9 +423,14 @@ int main(int argc, char** argv) {
 
     PipelineContext ctx;
     ctx.sourcePath = argv[1];
-    ctx.grammarPath = argv[2];
+    ctx.grammarPath = "docs/grammar/grammar.txt";
+    int firstOption = 2;
+    if (argc > 2 && string(argv[2]).rfind("--", 0) != 0) {
+        ctx.grammarPath = argv[2];
+        firstOption = 3;
+    }
 
-    for (int i = 3; i < argc; i++) {
+    for (int i = firstOption; i < argc; i++) {
         string option = argv[i];
 
         if (option == "--parser=ll1") {
@@ -441,6 +441,11 @@ int main(int argc, char** argv) {
         }
         else if (option == "--emit-exe") {
             ctx.emitExe = true;
+            ctx.emitExeExplicit = true;
+        }
+        else if (option == "--emit-asm") {
+            ctx.emitExe = false;
+            ctx.emitAsmExplicit = true;
         }
         else if (option == "--library") {
             ctx.libraryOnly = true;
@@ -453,6 +458,14 @@ int main(int argc, char** argv) {
             }
             ctx.linkObjectPaths.push_back(path);
         }
+        else if (option.rfind("--link-source=", 0) == 0) {
+            const string path = option.substr(string("--link-source=").size());
+            if (path.empty()) {
+                cout << "Option --link-source requires a CITU source path.\n";
+                return 1;
+            }
+            ctx.linkSourcePaths.push_back(path);
+        }
         else if (option == "--opt=0") {
             ctx.optimizationLevel = 0;
         }
@@ -464,23 +477,48 @@ int main(int argc, char** argv) {
         }
         else {
             cout << "Unknown option '" << option
-                 << "'. Use parser/optimization flags, --emit-exe, --library, and/or --link-object=<file.obj>.\n";
+                 << "'. Use parser/optimization flags, --link-source, --link-object, "
+                 << "--emit-exe, --emit-asm, or --library.\n";
             return 1;
         }
     }
 
-    if (ctx.libraryOnly && (ctx.emitExe || !ctx.linkObjectPaths.empty())) {
-        cout << "--library cannot be combined with --emit-exe or --link-object.\n";
+    if (ctx.emitExeExplicit && ctx.emitAsmExplicit) {
+        cout << "--emit-exe and --emit-asm cannot be used together.\n";
         return 1;
     }
-    if (!ctx.libraryOnly && !ctx.emitExe && !ctx.linkObjectPaths.empty()) {
-        cout << "--link-object requires --emit-exe.\n";
+    if (ctx.libraryOnly && (ctx.emitExeExplicit || ctx.emitAsmExplicit ||
+        !ctx.linkObjectPaths.empty() ||
+        !ctx.linkSourcePaths.empty())) {
+        cout << "--library cannot be combined with executable generation or linked inputs.\n";
+        return 1;
+    }
+    if (!ctx.libraryOnly && !ctx.emitExe &&
+        (!ctx.linkObjectPaths.empty() || !ctx.linkSourcePaths.empty())) {
+        cout << "Linked inputs require executable generation; remove --emit-asm.\n";
         return 1;
     }
 
     cout << "Parser mode: " << (ctx.parserMode == ParserMode::LL1 ? "LL(1)" : "SLR(1)") << "\n";
 
-    bool ok = runPipeline(ctx);
+    bool ok = true;
+    for (const string& librarySource : ctx.linkSourcePaths) {
+        PipelineContext library;
+        library.sourcePath = librarySource;
+        library.grammarPath = ctx.grammarPath;
+        library.parserMode = ctx.parserMode;
+        library.optimizationLevel = ctx.optimizationLevel;
+        library.libraryOnly = true;
+        library.emitExe = false;
+        cout << "\nCompiling linked CITU source: " << librarySource << "\n";
+        if (!runPipeline(library)) {
+            ok = false;
+            break;
+        }
+        ctx.linkObjectPaths.push_back(
+            CODEGEN_OUT_DIR + "/" + baseNameNoExt(librarySource) + ".obj");
+    }
+    if (ok) ok = runPipeline(ctx);
 
     if (ok) {
         return 0;
