@@ -1,9 +1,0 @@
-kaam int addValues ( int left , int right ) ;
-
-shuru
-    int result ;
-
-    result = addValues ( 19 , 23 ) ;
-    likho ( result ) ;
-    likho ( result + 2 ) ;
-khatam

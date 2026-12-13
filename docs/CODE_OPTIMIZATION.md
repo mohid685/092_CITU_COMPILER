@@ -1,7 +1,8 @@
 # CITU Compiler Optimization Phase
 
-## Architectural direction:
-introduce a structured assembly instruction representation between code generation and final NASM serialization. CTP-1 and CTP-2 will operate on this representation. The existing emitter's responsibility for final NASM formatting can be retained, but its internal interface will need to accept and serialize the optimized representation.
+## Implemented architecture
+
+The compiler lowers typed AST nodes into a structured assembly-item stream. The complete optimizer runs CTP-1 followed by CTP-2 on that stream, and the emitter serializes the result into assembly syntax consumed by the CITU assembler. The CITU assembler writes AMD64 COFF; the CITU linker resolves objects and writes a Windows PE32+ executable.
 
 The design should preserve the existing separation between executable text instructions and non-code sections such as `.data`, `.bss`, and `.rdata`. Optimizer transformations must not accidentally rewrite data declarations, extern declarations, or global declarations.
 
@@ -29,16 +30,16 @@ CTP-2: Advanced Optimization
 Final optimized instruction stream
     |
     v
-AsmEmitter / NASM serializer
+AsmEmitter / CITU assembly serializer
     |
     v
 program.asm
     |
     v
-Assembler
+CITU assembler
     |
     v
-Linker
+CITU linker / PE writer
     |
     v
 Executable
@@ -46,7 +47,7 @@ Executable
 
 Both passes consume and produce the same structured representation. CTP-2 must not need to parse CTP-1's textual assembly output. This gives the pipeline a stable internal contract and allows each pass to be tested independently.
 
-The optimizer is not an assembler or linker. It must emit a valid instruction stream that the existing NASM-based toolchain can consume.
+The optimizer is not an assembler or linker. It emits the supported assembly-item stream that the CITU emitter and assembler consume.
 
 ## Current implementation boundary
 
@@ -62,7 +63,7 @@ The implemented CTP-1 rules are:
 
 The optimizer changes only structured text items; data sections, extern declarations, and global declarations remain outside its input. Unsupported instructions and operand forms are left unchanged. Flag analysis recognizes the supported x86 status-flag readers and writers and stops conservatively at labels, control-flow boundaries, calls, and unknown instructions. The compiler prints one combined optimization report with instruction counts, net reduction, rewrites, and summarized value/data-flow and control-flow simplifications.
 
-**CTP-1 status: complete for this defined conservative rule set.** Broader instruction-effect coverage and CTP-2 data-flow analyses and transformations remain future work; do not treat CTP-1 as implementing CTP-2.
+**CTP-1 status: complete for this defined conservative rule set.** CTP-2's implemented analyses and transformations are described below; the two passes run in order as one optimizer in the normal pipeline.
 
 ### CTP-2 implementation status
 
@@ -123,7 +124,7 @@ An instruction should contain, at minimum:
 
 The existing operand kinds are a useful starting point, but the optimizer will need more information than a raw operand string in some cases. In particular, memory operands may need structured base/index/scale/displacement or symbol information, and memory width must be known where it cannot be inferred safely from the opcode or surrounding type information.
 
-The design should avoid forcing every possible NASM addressing form into the first implementation. It should explicitly define the supported operand subset and conservatively leave unknown forms untouched.
+The assembler intentionally accepts the NASM-style addressing forms emitted by the backend, not every x86-64 or NASM form. Unsupported operand forms are rejected by the assembler or conservatively left untouched by optimization.
 
 ### Instruction-effect model
 
@@ -597,7 +598,7 @@ CTP-1
 CTP-2
     |
     v
-NASM serialization
+CITU assembly serialization
 ```
 
 CTP-1 is deliberately conservative and prepares a cleaner stream. CTP-2 then performs broader analysis over that stream.
@@ -726,7 +727,7 @@ For each suitable test program:
           Unoptimized code          CTP-1 -> CTP-2
                  |                         |
                  v                         v
-          NASM assembly              NASM assembly
+          CITU assembly              CITU assembly
                  |                         |
                  v                         v
              Executable A             Executable B

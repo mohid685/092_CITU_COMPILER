@@ -1,0 +1,41 @@
+kaam int maxOfFour ( int first , int second , int third , int fourth )
+shuru
+    int result ;
+
+    result = first ;
+    agar ( second > result )
+    shuru
+        result = second ;
+    khatam
+    agar ( third > result )
+    shuru
+        result = third ;
+    khatam
+    agar ( fourth > result )
+    shuru
+        result = fourth ;
+    khatam
+
+    wapas result ;
+khatam
+
+kaam int minOfFour ( int first , int second , int third , int fourth )
+shuru
+    int result ;
+
+    result = first ;
+    agar ( second < result )
+    shuru
+        result = second ;
+    khatam
+    agar ( third < result )
+    shuru
+        result = third ;
+    khatam
+    agar ( fourth < result )
+    shuru
+        result = fourth ;
+    khatam
+
+    wapas result ;
+khatam
