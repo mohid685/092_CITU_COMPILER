@@ -1,95 +1,116 @@
 # CITU Compiler
 
+CITU is a Windows x64 compiler for the CITU language. One `citu` command runs
+the compiler, optimizer, assembler, linker, and native PE executable writer.
+
+## Complete pipeline
+
+```text
+CITU source file(s)
+        |
+        v
+Lexer -> LL(1) or SLR(1) parser -> AST -> semantic analysis
+        |
+        v
+Code generation -> CTP-1 -> CTP-2 optimizer
+        |
+        v
+CITU assembly -> CITU x64 assembler -> AMD64 COFF object(s)
+        |
+        v
+CITU linker -> PE32+ Windows executable
+```
+
+The generated program imports `ExitProcess` from Windows `KERNEL32.dll`;
+programs using `likho` or `padho` also use `printf`/`scanf` from the Windows
+`msvcrt.dll`. No external assembler or linker is run while compiling CITU
+programs.
+
 ## Build
 
-One command builds everything currently in `src/` — no file list to maintain. Run from the repo root:
+From the repository root in Windows CMD:
 
-```
+```cmd
 build.bat
 ```
 
-This compiles every `.cpp` under `src/` into `bin\citu_compiler.exe`, automatically picking up any new file you add. On failure it prints `*** BUILD FAILED ***` and stops; on success, `*** BUILD SUCCEEDED ***`.
+The build produces `bin\citu.exe`, `bin\citu_assembler.exe`, and
+`bin\citu_linker.exe`. `citu.bat` lets you invoke the compiler as `citu` from
+the repository root. A C++17 `g++` toolchain is needed to build these tools,
+not to compile CITU programs.
 
-## Run (lex → parse → semantic analysis → codegen → CTP-1 → CTP-2)
+## Compile and run check
 
-```
-bin\citu_compiler.exe docs\tests\cg_stress.citu docs\grammar\grammar.txt --parser=ll1 --emit-exe
-```
+The default grammar is `docs\grammar\grammar.txt`, full optimization is enabled,
+and executable generation is the default. The daily max/min example stores
+five temperatures in an array, imports its max/min functions from `library.citu`,
+and deliberately includes redundant code for an optimizer demonstration:
 
-This one command does everything: tokenizes, parses (LL(1) or SLR(1) — swap the flag), runs semantic analysis, generates assembly, optimizes it, and (with `--emit-exe`) assembles and links it into a Windows executable via NASM/GCC. The combined optimizer is enabled by default and prints one summary report. Use `--opt=0` for an unoptimized baseline or `--opt=1` for a CTP-1-only comparison. `--opt=2` explicitly selects the full optimizer. Swap the `.citu` filename and `--parser=` value freely; the flags can appear in any order.
-
-Run the result:
-
-```
-src\codegen\output\<basename>.exe
-```
-
-where `<basename>` matches the input file's name without extension (e.g. `cg_stress.citu` → `cg_stress.exe`).
-
-Run the linked `.exe` shown above, not the `.obj` file; the object file is only an intermediate input to the linker.
-
-Omit `--emit-exe` to stop after generating `src\codegen\output\<basename>.asm` without assembling/linking.
-
-**Note:** NASM/GCC are currently used for assembly and linking; the project's own assembler/linker are planned for a later phase.
-
-## CTP-1 regression test
-
-Run the dedicated CITU test through the normal compiler pipeline:
-
-```
-bin\citu_compiler.exe docs\tests\optimizer_ctp1.citu docs\grammar\grammar.txt --parser=ll1 --emit-exe
+```cmd
+citu docs\tests\daily_min_max.citu --parser=ll1 --link-source=docs\tests\library.citu
+.\src\codegen\output\daily_min_max.exe
 ```
 
-The program should print `40`, `7`, `9`, and `8`, each on its own line. The combined optimization report summarizes instruction reduction and rewrites without exposing individual optimizer modules. Run the same command with `--opt=0` to check that the unoptimized executable prints the same results.
+Expected output includes the five temperatures, maximum `28`, and minimum
+`-9`. With the current optimizer this test reports a 13.21% reduction for its
+main source. Choose `--parser=slr` to use the SLR(1) parser.
 
-## CTP-2 end-to-end regression test
+## Cross-file linking check
 
-Run the CTP-2 test through the normal compiler pipeline:
+The same daily max/min test demonstrates linking: the main source declares
+`maxOfFour` and `minOfFour` prototypes, and `--link-source` compiles and links
+their definitions from `library.citu`.
 
-```
-bin\citu_compiler.exe docs\tests\optimizer_ctp2.citu docs\grammar\grammar.txt --parser=ll1 --opt=2 --emit-exe
-```
-
-The program should print `42`, `9`, `42`, and `2`, each on its own line. Use `--opt=1` for a CTP-1-only comparison; it should produce identical output to the full optimizer.
-
-## Array maximum example
-
-Compile and run the array example with optimization disabled to verify that the regular code-generation pipeline handles negative values and dynamic array indexing:
-
-```
-bin\citu_compiler.exe docs\tests\array_max.citu docs\grammar\grammar.txt --parser=ll1 --opt=0 --emit-exe
-src\codegen\output\array_max.exe
+```cmd
+citu docs\tests\daily_min_max.citu --parser=ll1 --link-source=docs\tests\library.citu
+.\src\codegen\output\daily_min_max.exe
 ```
 
-It should print `-12`, `-3`, `-27`, `-8`, `-19`, then `yai raha max` and `-3`, each on its own line. Omit `--opt=0` to run the same program through the default optimizer.
+Useful options:
 
-## Compiler Pipeline
+- `--opt=0`: disable optimization; `--opt=1`: CTP-1 only; `--opt=2`: full optimizer.
+- `--link-source=<file.citu>`: compile and link another CITU source module.
+- `--link-object=<file.obj>`: link a previously assembled COFF object.
+- `--emit-asm`: stop after generating assembly instead of producing an executable.
+- `--library`: compile one source module to `src\codegen\output\<name>.obj`.
 
-```text
-CITU Source Code
-  (program.citu)
-       |
-       ▼
-CITU Compiler (C++)
-  [Lexer → Parser (LL(1) or SLR(1)) → Semantic Analysis → Code Generation → CTP-1 → CTP-2]
-       |
-       ▼
-Assembly (program.asm)
-  (src/codegen/output/program.asm)
-       |
-       ▼
-Assembler
-  (currently NASM — nasm -f win64)
-  ├── Windows → program.obj
-  └── Linux   → program.o
-       |
-       ▼
-Linker
-  (currently MinGW-w64 GCC toolchain — planned: custom linker)
-  [CITU Object File + External Libraries (UCRT: printf/scanf)]
-  [Symbol Resolution & Library Linking]
-       |
-       ▼
-Final Executable (program.exe)
-  [Runnable Windows Application]
+## Demonstration checks
+
+Run each command from the repository root; generated executables are written
+under `src\codegen\output\` with the source file's basename. The curated CITU
+tests also include optimizer, floating-point, broader code-generation, and
+no-console-I/O examples.
+
+```cmd
+citu docs\tests\optimizer_ctp1.citu --parser=ll1
+.\src\codegen\output\optimizer_ctp1.exe
+
+citu docs\tests\optimizer_ctp2.citu --parser=ll1
+.\src\codegen\output\optimizer_ctp2.exe
+
+citu docs\tests\assembler_float.citu --parser=slr
+.\src\codegen\output\assembler_float.exe
 ```
+
+Expected outputs respectively: `40, 7, 9, 8`; `42, 9, 42, 2`; and `3.500000`.
+
+The standalone CITU linker can also produce a Windows executable directly from
+COFF objects:
+
+```cmd
+bin\citu_assembler.exe src\assembler\testdata\link_main.asm -o bin\link_main.obj
+bin\citu_assembler.exe src\assembler\testdata\link_helper.asm -o bin\link_helper.obj
+bin\citu_linker.exe bin\link_main.obj bin\link_helper.obj -o bin\link_test.exe
+.\bin\link_test.exe
+echo %ERRORLEVEL%
+```
+
+The cross-object test exits with code `42`.
+
+## Target and current boundaries
+
+The native executable target is 64-bit Windows PE32+. The assembler implements
+the x86-64 instruction and operand subset emitted by the current CITU backend;
+unsupported instructions, relocations, or unresolved external symbols fail
+with diagnostics. Runtime imports are limited to the Windows APIs and C runtime
+functions used by the current compiler.

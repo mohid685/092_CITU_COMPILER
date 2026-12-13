@@ -229,7 +229,8 @@ void CodeGenerator::declareGlobalSymbol(Node* n) {
 }
 
 string CodeGenerator::generate(Node* root, int optimizationLevel,
-    OptimizationReport* ctp1Report, CTP2AnalysisReport* ctp2Report) {
+    OptimizationReport* ctp1Report, CTP2AnalysisReport* ctp2Report,
+    bool emitMain) {
     if (optimizationLevel < 0 || optimizationLevel > 2) {
         throw invalid_argument("optimization level must be between 0 and 2");
     }
@@ -248,7 +249,12 @@ string CodeGenerator::generate(Node* root, int optimizationLevel,
     for (auto& c : root->children) {
         if (c->kind == "FuncDecl") {
             registerFuncSig(c.get());
-            funcDecls.push_back(c.get());
+            if (c->attr("prototype") == "yes") {
+                emitter_.externSym(c->attr("name"));
+            }
+            else {
+                funcDecls.push_back(c.get());
+            }
         }
         else if (c->kind == "VarDecl") {
             declareGlobalSymbol(c.get());
@@ -263,7 +269,28 @@ string CodeGenerator::generate(Node* root, int optimizationLevel,
         genFunction(fn);
     }
 
-    genMain(topLevel);
+    if (emitMain) {
+        genMain(topLevel);
+    }
+    else {
+        for (Node* item : topLevel) {
+            if (item->kind != "VarDecl") {
+                throw invalid_argument(
+                    "library mode does not support top-level executable statements");
+            }
+            const bool isArray = item->attr("array") == "yes" ||
+                item->attr("array") == "true";
+            Node* initializer = findInitExpr(item, isArray);
+            if (initializer != nullptr &&
+                initializer->kind != "IntLit" &&
+                initializer->kind != "FloatLit" &&
+                initializer->kind != "BoolLit" &&
+                initializer->kind != "CharLit") {
+                throw invalid_argument(
+                    "library mode requires global initializers to be literals");
+            }
+        }
+    }
 
     if (ctp1Report != nullptr) {
         *ctp1Report = OptimizationReport();

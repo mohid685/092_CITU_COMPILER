@@ -6,6 +6,9 @@
 #include "codegenerator.hpp"
 #include "optimizer.hpp"
 #include "ctp2.hpp"
+#include "assembler.hpp"
+#include "coff_writer.hpp"
+#include "coff_linker.hpp"
 #include <fstream>
 #include <sstream>
 #include <iostream>
@@ -47,7 +50,12 @@ struct PipelineContext {
     string astPath;
     string typedAstPath;
     string asmPath;
-    bool emitExe = false;
+    bool emitExe = true;
+    bool emitExeExplicit = false;
+    bool emitAsmExplicit = false;
+    bool libraryOnly = false;
+    vector<string> linkObjectPaths;
+    vector<string> linkSourcePaths;
     int optimizationLevel = 2;
     ParserMode parserMode = ParserMode::LL1;
 };
@@ -269,7 +277,8 @@ static bool stageCodeGen(PipelineContext& ctx) {
     CTP2AnalysisReport ctp2Report;
     string asmText;
     try {
-        asmText = cg.generate(root.get(), ctx.optimizationLevel, &ctp1Report, &ctp2Report);
+        asmText = cg.generate(root.get(), ctx.optimizationLevel, &ctp1Report,
+            &ctp2Report, !ctx.libraryOnly);
     }
     catch (const exception& e) {
         cout << "\nCode generation/optimization failed: " << e.what() << "\n";
@@ -343,24 +352,34 @@ static bool stageCodeGen(PipelineContext& ctx) {
 
     cout << "Assembly written to: " << ctx.asmPath << "\n";
 
+    string objPath = CODEGEN_OUT_DIR + "/" + base + ".obj";
+    if (ctx.libraryOnly) {
+        citu::assembler::ParseError toolchainError;
+        cout << "Assembling library object with CITU assembler: " << ctx.asmPath << "\n";
+        if (!citu::assembler::assembleFile(ctx.asmPath, objPath, toolchainError)) {
+            cout << "\nCITU assembler failed: " << toolchainError.message << "\n";
+            return false;
+        }
+        cout << "Library object written to: " << objPath << "\n";
+        return true;
+    }
+
     if (ctx.emitExe) {
-        string objPath = CODEGEN_OUT_DIR + "/" + base + ".obj";
         string exePath = CODEGEN_OUT_DIR + "/" + base + ".exe";
+        citu::assembler::ParseError toolchainError;
 
-        string asmCmd = "nasm -f win64 \"" + ctx.asmPath + "\" -o \"" + objPath + "\"";
-        string linkCmd = "gcc \"" + objPath + "\" -o \"" + exePath + "\"";
-
-        cout << "Assembling: " << asmCmd << "\n";
-
-        if (system(asmCmd.c_str()) != 0) {
-            cout << "\nnasm assembly failed.\n";
+        cout << "Assembling with CITU assembler: " << ctx.asmPath << "\n";
+        if (!citu::assembler::assembleFile(ctx.asmPath, objPath, toolchainError)) {
+            cout << "\nCITU assembler failed: " << toolchainError.message << "\n";
             return false;
         }
 
-        cout << "Linking: " << linkCmd << "\n";
-
-        if (system(linkCmd.c_str()) != 0) {
-            cout << "\nlinking failed.\n";
+        cout << "Linking and generating PE executable with CITU linker\n";
+        vector<string> linkInputs = { objPath };
+        linkInputs.insert(linkInputs.end(), ctx.linkObjectPaths.begin(),
+            ctx.linkObjectPaths.end());
+        if (!citu::linker::linkPeFiles(linkInputs, exePath, toolchainError)) {
+            cout << "\nCITU linker failed: " << toolchainError.message << "\n";
             return false;
         }
 
@@ -388,9 +407,11 @@ static bool runPipeline(PipelineContext& ctx) {
 }
 
 int main(int argc, char** argv) {
-    if (argc < 3) {
-        cout << "usage: " << argv[0] << " <source.citu> <grammar.txt> "
-             << "[--parser=ll1|--parser=slr] [--opt=0|--opt=1|--opt=2 (default: 2)] [--emit-exe]\n";
+    if (argc < 2) {
+        cout << "usage: " << argv[0] << " <source.citu> [grammar.txt] "
+             << "[--parser=ll1|--parser=slr] [--opt=0|--opt=1|--opt=2 (default: 2)] "
+             << "[--link-source=<file.citu>] [--link-object=<file.obj>] "
+             << "[--emit-exe|--emit-asm] [--library]\n";
         return 1;
     }
 
@@ -402,9 +423,14 @@ int main(int argc, char** argv) {
 
     PipelineContext ctx;
     ctx.sourcePath = argv[1];
-    ctx.grammarPath = argv[2];
+    ctx.grammarPath = "docs/grammar/grammar.txt";
+    int firstOption = 2;
+    if (argc > 2 && string(argv[2]).rfind("--", 0) != 0) {
+        ctx.grammarPath = argv[2];
+        firstOption = 3;
+    }
 
-    for (int i = 3; i < argc; i++) {
+    for (int i = firstOption; i < argc; i++) {
         string option = argv[i];
 
         if (option == "--parser=ll1") {
@@ -415,6 +441,30 @@ int main(int argc, char** argv) {
         }
         else if (option == "--emit-exe") {
             ctx.emitExe = true;
+            ctx.emitExeExplicit = true;
+        }
+        else if (option == "--emit-asm") {
+            ctx.emitExe = false;
+            ctx.emitAsmExplicit = true;
+        }
+        else if (option == "--library") {
+            ctx.libraryOnly = true;
+        }
+        else if (option.rfind("--link-object=", 0) == 0) {
+            const string path = option.substr(string("--link-object=").size());
+            if (path.empty()) {
+                cout << "Option --link-object requires an object-file path.\n";
+                return 1;
+            }
+            ctx.linkObjectPaths.push_back(path);
+        }
+        else if (option.rfind("--link-source=", 0) == 0) {
+            const string path = option.substr(string("--link-source=").size());
+            if (path.empty()) {
+                cout << "Option --link-source requires a CITU source path.\n";
+                return 1;
+            }
+            ctx.linkSourcePaths.push_back(path);
         }
         else if (option == "--opt=0") {
             ctx.optimizationLevel = 0;
@@ -427,14 +477,48 @@ int main(int argc, char** argv) {
         }
         else {
             cout << "Unknown option '" << option
-                 << "'. Use --parser=ll1, --parser=slr, --opt=0, --opt=1, --opt=2, and/or --emit-exe.\n";
+                 << "'. Use parser/optimization flags, --link-source, --link-object, "
+                 << "--emit-exe, --emit-asm, or --library.\n";
             return 1;
         }
     }
 
+    if (ctx.emitExeExplicit && ctx.emitAsmExplicit) {
+        cout << "--emit-exe and --emit-asm cannot be used together.\n";
+        return 1;
+    }
+    if (ctx.libraryOnly && (ctx.emitExeExplicit || ctx.emitAsmExplicit ||
+        !ctx.linkObjectPaths.empty() ||
+        !ctx.linkSourcePaths.empty())) {
+        cout << "--library cannot be combined with executable generation or linked inputs.\n";
+        return 1;
+    }
+    if (!ctx.libraryOnly && !ctx.emitExe &&
+        (!ctx.linkObjectPaths.empty() || !ctx.linkSourcePaths.empty())) {
+        cout << "Linked inputs require executable generation; remove --emit-asm.\n";
+        return 1;
+    }
+
     cout << "Parser mode: " << (ctx.parserMode == ParserMode::LL1 ? "LL(1)" : "SLR(1)") << "\n";
 
-    bool ok = runPipeline(ctx);
+    bool ok = true;
+    for (const string& librarySource : ctx.linkSourcePaths) {
+        PipelineContext library;
+        library.sourcePath = librarySource;
+        library.grammarPath = ctx.grammarPath;
+        library.parserMode = ctx.parserMode;
+        library.optimizationLevel = ctx.optimizationLevel;
+        library.libraryOnly = true;
+        library.emitExe = false;
+        cout << "\nCompiling linked CITU source: " << librarySource << "\n";
+        if (!runPipeline(library)) {
+            ok = false;
+            break;
+        }
+        ctx.linkObjectPaths.push_back(
+            CODEGEN_OUT_DIR + "/" + baseNameNoExt(librarySource) + ".obj");
+    }
+    if (ok) ok = runPipeline(ctx);
 
     if (ok) {
         return 0;

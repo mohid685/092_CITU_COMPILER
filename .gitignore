@@ -76,10 +76,6 @@ __pycache__/
 venv/
 .env/
 
-# Generated compiler outputs (optional)
-# output/
-# generated/
-
 # bin/
 # build/
 
@@ -89,8 +85,7 @@ venv/
 !src/parser/output/.gitkeep
 # src/semantic/output/*
 !src/semantic/output/.gitkeep
-# src/codegen/output/*
+src/codegen/output/*
 !src/codegen/output/.gitkeep
-!src/codegen/output/*.asm
 *.exe
 *.o

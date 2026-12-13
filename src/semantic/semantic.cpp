@@ -391,7 +391,9 @@ void SemanticAnalyzer::visitFuncDecl(Node* n) {
     }
 
     if (body == nullptr) {
-        error(n, "function '" + name + "' has no body");
+        if (n->attr("prototype") != "yes") {
+            error(n, "function '" + name + "' has no body");
+        }
     }
     else {
         visitBlock(body, false);

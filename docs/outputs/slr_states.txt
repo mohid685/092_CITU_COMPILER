@@ -6,7 +6,7 @@ State 0:
   PRG -> .
   ITEM -> . FUNC 
   ITEM -> . STMT 
-  FUNC -> . kaam TYPE id ( PARAMS ) BLOCK 
+  FUNC -> . kaam TYPE id ( PARAMS ) FUNC_BODY 
   TYPE -> . int 
   TYPE -> . float 
   TYPE -> . char 
@@ -39,7 +39,7 @@ State 2:
   PRG -> .
   ITEM -> . FUNC 
   ITEM -> . STMT 
-  FUNC -> . kaam TYPE id ( PARAMS ) BLOCK 
+  FUNC -> . kaam TYPE id ( PARAMS ) FUNC_BODY 
   TYPE -> . int 
   TYPE -> . float 
   TYPE -> . char 
@@ -84,7 +84,7 @@ State 9:
   STMT -> FOR .
 
 State 10:
-  FUNC -> kaam . TYPE id ( PARAMS ) BLOCK 
+  FUNC -> kaam . TYPE id ( PARAMS ) FUNC_BODY 
   TYPE -> . int 
   TYPE -> . float 
   TYPE -> . char 
@@ -203,7 +203,7 @@ State 28:
   DECL -> .
 
 State 29:
-  FUNC -> kaam TYPE . id ( PARAMS ) BLOCK 
+  FUNC -> kaam TYPE . id ( PARAMS ) FUNC_BODY 
 
 State 30:
   STMT -> id IDREST . ; 
@@ -433,7 +433,7 @@ State 64:
   F -> . - F 
 
 State 65:
-  FUNC -> kaam TYPE id . ( PARAMS ) BLOCK 
+  FUNC -> kaam TYPE id . ( PARAMS ) FUNC_BODY 
 
 State 66:
   STMT -> id IDREST ; .
@@ -643,7 +643,7 @@ State 101:
   DECL -> = EXP .
 
 State 102:
-  FUNC -> kaam TYPE id ( . PARAMS ) BLOCK 
+  FUNC -> kaam TYPE id ( . PARAMS ) FUNC_BODY 
   PARAMS -> . TYPE id PARAMS' 
   PARAMS -> .
   TYPE -> . int 
@@ -836,7 +836,7 @@ State 135:
   DECL -> [ num ] .
 
 State 136:
-  FUNC -> kaam TYPE id ( PARAMS . ) BLOCK 
+  FUNC -> kaam TYPE id ( PARAMS . ) FUNC_BODY 
 
 State 137:
   PARAMS -> TYPE . id PARAMS' 
@@ -916,7 +916,9 @@ State 155:
   FOR -> liye ( id = EXP . ; CON ; id STEP ) BLOCK 
 
 State 156:
-  FUNC -> kaam TYPE id ( PARAMS ) . BLOCK 
+  FUNC -> kaam TYPE id ( PARAMS ) . FUNC_BODY 
+  FUNC_BODY -> . BLOCK 
+  FUNC_BODY -> . ; 
   BLOCK -> . shuru STMTS khatam 
 
 State 157:
@@ -976,12 +978,18 @@ State 166:
   F -> . - F 
 
 State 167:
-  FUNC -> kaam TYPE id ( PARAMS ) BLOCK .
+  FUNC -> kaam TYPE id ( PARAMS ) FUNC_BODY .
 
 State 168:
-  PARAMS -> TYPE id PARAMS' .
+  FUNC_BODY -> BLOCK .
 
 State 169:
+  FUNC_BODY -> ; .
+
+State 170:
+  PARAMS -> TYPE id PARAMS' .
+
+State 171:
   PARAMS' -> , . TYPE id PARAMS' 
   TYPE -> . int 
   TYPE -> . float 
@@ -989,33 +997,33 @@ State 169:
   TYPE -> . bool 
   TYPE -> . void 
 
-State 170:
+State 172:
   FIELDS -> TYPE id ; FIELDS .
 
-State 171:
+State 173:
   ELSEBODY -> BLOCK .
 
-State 172:
+State 174:
   ELSEBODY -> IF .
 
-State 173:
+State 175:
   ELSE -> warna ELSEBODY .
 
-State 174:
+State 176:
   FOR -> liye ( id = EXP ; CON . ; id STEP ) BLOCK 
 
-State 175:
+State 177:
   PARAMS' -> , TYPE . id PARAMS' 
 
-State 176:
+State 178:
   FOR -> liye ( id = EXP ; CON ; . id STEP ) BLOCK 
 
-State 177:
+State 179:
   PARAMS' -> . , TYPE id PARAMS' 
   PARAMS' -> , TYPE id . PARAMS' 
   PARAMS' -> .
 
-State 178:
+State 180:
   AOP -> . = 
   AOP -> . += 
   AOP -> . -= 
@@ -1024,10 +1032,10 @@ State 178:
   STEP -> . AOP EXP 
   FOR -> liye ( id = EXP ; CON ; id . STEP ) BLOCK 
 
-State 179:
+State 181:
   PARAMS' -> , TYPE id PARAMS' .
 
-State 180:
+State 182:
   STEP -> AOP . EXP 
   EXP -> . T EXP' 
   T -> . F T' 
@@ -1040,22 +1048,22 @@ State 180:
   F -> . ( EXP ) 
   F -> . - F 
 
-State 181:
+State 183:
   FOR -> liye ( id = EXP ; CON ; id STEP . ) BLOCK 
 
-State 182:
+State 184:
   STEP -> ++ .
 
-State 183:
+State 185:
   STEP -> -- .
 
-State 184:
+State 186:
   STEP -> AOP EXP .
 
-State 185:
+State 187:
   BLOCK -> . shuru STMTS khatam 
   FOR -> liye ( id = EXP ; CON ; id STEP ) . BLOCK 
 
-State 186:
+State 188:
   FOR -> liye ( id = EXP ; CON ; id STEP ) BLOCK .
 

@@ -1,91 +1,190 @@
 CITU-AST 2
-# ==========================================================================================
-# AST   (parser output)   |   nodes: 83   |   depth: 9
-# ==========================================================================================
-# TREE                                        LINE     ATTRIBUTES                         
-# ------------------------------------------------------------------------------------------
-Program                                     line 1
-├── FuncDecl                                line 1   name="loopTotal"  type="int"
-│   └── Block                               line 2
-│       ├── VarDecl                         line 3   name="i"  type="int"
-│       ├── VarDecl                         line 4   name="total"  type="int"
-│       ├── Assign                          line 5   op="="
-│       │   ├── Identifier                  line 5   name="i"
-│       │   └── IntLit                      line 5   value="0"
-│       ├── Assign                          line 6   op="="
-│       │   ├── Identifier                  line 6   name="total"
-│       │   └── IntLit                      line 6   value="0"
-│       ├── For                             line 8
-│       │   ├── Assign                      line 8   op="="
-│       │   │   ├── Identifier              line 8   name="i"
-│       │   │   └── IntLit                  line 8   value="0"
-│       │   ├── BinaryOp                    line 8   op="<"
-│       │   │   ├── Identifier              line 8   name="i"
-│       │   │   └── IntLit                  line 8   value="5"
-│       │   ├── Assign                      line 8   op="="
-│       │   │   ├── Identifier              line 8   name="i"
-│       │   │   └── BinaryOp                line 8   op="+"
-│       │   │       ├── Identifier          line 8   name="i"
-│       │   │       └── IntLit              line 8   value="1"
-│       │   └── Block                       line 9
-│       │       └── If                      line 10
-│       │           ├── BinaryOp            line 10  op="=="
-│       │           │   ├── Identifier      line 10  name="i"
-│       │           │   └── IntLit          line 10  value="3"
-│       │           ├── Block               line 11
-│       │           │   └── Assign          line 12  op="+="
-│       │           │       ├── Identifier  line 12  name="total"
-│       │           │       └── IntLit      line 12  value="1"
-│       │           └── Block               line 15
-│       │               └── Assign          line 16  op="+="
-│       │                   ├── Identifier  line 16  name="total"
-│       │                   └── IntLit      line 16  value="2"
-│       └── Return                          line 20
-│           └── Identifier                  line 20  name="total"
-├── FuncDecl                                line 23  name="repeatedSum"  type="int"
-│   ├── Param                               line 23  name="a"  type="int"
-│   ├── Param                               line 23  name="b"  type="int"
-│   └── Block                               line 24
-│       ├── VarDecl                         line 25  name="result"  type="int"
-│       ├── Assign                          line 26  op="="
-│       │   ├── Identifier                  line 26  name="result"
-│       │   └── BinaryOp                    line 26  op="+"
-│       │       ├── Identifier              line 26  name="a"
-│       │       └── Identifier              line 26  name="b"
-│       ├── Assign                          line 27  op="="
-│       │   ├── Identifier                  line 27  name="result"
-│       │   └── BinaryOp                    line 27  op="+"
-│       │       ├── Identifier              line 27  name="a"
-│       │       └── Identifier              line 27  name="b"
-│       └── Return                          line 28
-│           └── Identifier                  line 28  name="result"
-├── FuncDecl                                line 31  name="overwrittenLocal"  type="int"
-│   └── Block                               line 32
-│       ├── VarDecl                         line 33  name="value"  type="int"
-│       ├── Assign                          line 34  op="="
-│       │   ├── Identifier                  line 34  name="value"
-│       │   └── IntLit                      line 34  value="1"
-│       ├── Assign                          line 35  op="="
-│       │   ├── Identifier                  line 35  name="value"
-│       │   └── IntLit                      line 35  value="2"
-│       └── Return                          line 36
-│           └── Identifier                  line 36  name="value"
-└── Block                                   line 39
-    ├── If                                  line 40
-    │   ├── BoolLit                         line 40  value="jhoot"
-    │   ├── Block                           line 41
-    │   │   └── Print                       line 42
-    │   │       └── IntLit                  line 42  value="91"
-    │   └── Block                           line 45
-    │       └── Print                       line 46
-    │           └── IntLit                  line 46  value="42"
-    ├── Print                               line 49
-    │   └── Call                            line 49  name="loopTotal"
-    ├── Print                               line 50
-    │   └── Call                            line 50  name="repeatedSum"
-    │       ├── IntLit                      line 50  value="20"
-    │       └── IntLit                      line 50  value="22"
-    └── Print                               line 51
-        └── Call                            line 51  name="overwrittenLocal"
-# ==========================================================================================
+# ============================================================================================
+# AST   (parser output)   |   nodes: 182   |   depth: 7
+# ============================================================================================
+# TREE                                LINE     ATTRIBUTES                                   
+# --------------------------------------------------------------------------------------------
+Program                             line 1
+├── FuncDecl                        line 1   name="maxOfFour"  prototype="yes"  type="int"
+│   ├── Param                       line 1   name="first"  type="int"
+│   ├── Param                       line 1   name="second"  type="int"
+│   ├── Param                       line 1   name="third"  type="int"
+│   └── Param                       line 1   name="fourth"  type="int"
+├── FuncDecl                        line 2   name="minOfFour"  prototype="yes"  type="int"
+│   ├── Param                       line 2   name="first"  type="int"
+│   ├── Param                       line 2   name="second"  type="int"
+│   ├── Param                       line 2   name="third"  type="int"
+│   └── Param                       line 2   name="fourth"  type="int"
+└── Block                           line 4
+    ├── VarDecl                     line 5   array="yes"  name="temperatures"  type="int"
+    │   └── IntLit                  line 5   value="5"
+    ├── VarDecl                     line 6   name="dayIndex"  type="int"
+    ├── VarDecl                     line 7   name="maximum"  type="int"
+    ├── VarDecl                     line 8   name="minimum"  type="int"
+    ├── VarDecl                     line 9   name="unusedValue"  type="int"
+    ├── Assign                      line 11  op="="
+    │   ├── Index                   line 11
+    │   │   ├── Identifier          line 11  name="temperatures"
+    │   │   └── IntLit              line 11  value="0"
+    │   └── UnaryOp                 line 11  op="-"
+    │       └── IntLit              line 11  value="4"
+    ├── Assign                      line 12  op="="
+    │   ├── Index                   line 12
+    │   │   ├── Identifier          line 12  name="temperatures"
+    │   │   └── IntLit              line 12  value="1"
+    │   └── IntLit                  line 12  value="12"
+    ├── Assign                      line 13  op="="
+    │   ├── Index                   line 13
+    │   │   ├── Identifier          line 13  name="temperatures"
+    │   │   └── IntLit              line 13  value="2"
+    │   └── IntLit                  line 13  value="5"
+    ├── Assign                      line 14  op="="
+    │   ├── Index                   line 14
+    │   │   ├── Identifier          line 14  name="temperatures"
+    │   │   └── IntLit              line 14  value="3"
+    │   └── IntLit                  line 14  value="28"
+    ├── Assign                      line 15  op="="
+    │   ├── Index                   line 15
+    │   │   ├── Identifier          line 15  name="temperatures"
+    │   │   └── IntLit              line 15  value="4"
+    │   └── UnaryOp                 line 15  op="-"
+    │       └── IntLit              line 15  value="9"
+    ├── Assign                      line 17  op="="
+    │   ├── Identifier              line 17  name="dayIndex"
+    │   └── IntLit                  line 17  value="0"
+    ├── While                       line 18
+    │   ├── BinaryOp                line 18  op="<"
+    │   │   ├── Identifier          line 18  name="dayIndex"
+    │   │   └── IntLit              line 18  value="5"
+    │   └── Block                   line 19
+    │       ├── Print               line 20
+    │       │   └── Index           line 20
+    │       │       ├── Identifier  line 20  name="temperatures"
+    │       │       └── Identifier  line 20  name="dayIndex"
+    │       └── Assign              line 21  op="="
+    │           ├── Identifier      line 21  name="dayIndex"
+    │           └── BinaryOp        line 21  op="+"
+    │               ├── Identifier  line 21  name="dayIndex"
+    │               └── IntLit      line 21  value="1"
+    ├── Assign                      line 24  op="="
+    │   ├── Identifier              line 24  name="unusedValue"
+    │   └── BinaryOp                line 24  op="+"
+    │       ├── Index               line 24
+    │       │   ├── Identifier      line 24  name="temperatures"
+    │       │   └── IntLit          line 24  value="0"
+    │       └── Index               line 24
+    │           ├── Identifier      line 24  name="temperatures"
+    │           └── IntLit          line 24  value="1"
+    ├── Assign                      line 25  op="="
+    │   ├── Identifier              line 25  name="unusedValue"
+    │   └── BinaryOp                line 25  op="+"
+    │       ├── Index               line 25
+    │       │   ├── Identifier      line 25  name="temperatures"
+    │       │   └── IntLit          line 25  value="1"
+    │       └── Index               line 25
+    │           ├── Identifier      line 25  name="temperatures"
+    │           └── IntLit          line 25  value="2"
+    ├── Assign                      line 26  op="="
+    │   ├── Identifier              line 26  name="unusedValue"
+    │   └── BinaryOp                line 26  op="+"
+    │       ├── Identifier          line 26  name="unusedValue"
+    │       └── IntLit              line 26  value="0"
+    ├── If                          line 28
+    │   ├── BoolLit                 line 28  value="jhoot"
+    │   └── Block                   line 29
+    │       └── Print               line 30
+    │           └── IntLit          line 30  value="901"
+    ├── If                          line 32
+    │   ├── BoolLit                 line 32  value="jhoot"
+    │   └── Block                   line 33
+    │       └── Print               line 34
+    │           └── IntLit          line 34  value="902"
+    ├── If                          line 36
+    │   ├── BoolLit                 line 36  value="jhoot"
+    │   └── Block                   line 37
+    │       └── Print               line 38
+    │           └── IntLit          line 38  value="903"
+    ├── If                          line 40
+    │   ├── BoolLit                 line 40  value="jhoot"
+    │   └── Block                   line 41
+    │       └── Print               line 42
+    │           └── IntLit          line 42  value="904"
+    ├── If                          line 44
+    │   ├── BoolLit                 line 44  value="jhoot"
+    │   └── Block                   line 45
+    │       └── Print               line 46
+    │           └── IntLit          line 46  value="905"
+    ├── If                          line 48
+    │   ├── BoolLit                 line 48  value="jhoot"
+    │   └── Block                   line 49
+    │       └── Print               line 50
+    │           └── IntLit          line 50  value="906"
+    ├── If                          line 52
+    │   ├── BoolLit                 line 52  value="jhoot"
+    │   └── Block                   line 53
+    │       └── Print               line 54
+    │           └── IntLit          line 54  value="907"
+    ├── Assign                      line 57  op="="
+    │   ├── Identifier              line 57  name="maximum"
+    │   └── Call                    line 57  name="maxOfFour"
+    │       ├── Index               line 58
+    │       │   ├── Identifier      line 58  name="temperatures"
+    │       │   └── IntLit          line 58  value="0"
+    │       ├── Index               line 59
+    │       │   ├── Identifier      line 59  name="temperatures"
+    │       │   └── IntLit          line 59  value="1"
+    │       ├── Index               line 60
+    │       │   ├── Identifier      line 60  name="temperatures"
+    │       │   └── IntLit          line 60  value="2"
+    │       └── Index               line 61
+    │           ├── Identifier      line 61  name="temperatures"
+    │           └── IntLit          line 61  value="3"
+    ├── If                          line 63
+    │   ├── BinaryOp                line 63  op=">"
+    │   │   ├── Index               line 63
+    │   │   │   ├── Identifier      line 63  name="temperatures"
+    │   │   │   └── IntLit          line 63  value="4"
+    │   │   └── Identifier          line 63  name="maximum"
+    │   └── Block                   line 64
+    │       └── Assign              line 65  op="="
+    │           ├── Identifier      line 65  name="maximum"
+    │           └── Index           line 65
+    │               ├── Identifier  line 65  name="temperatures"
+    │               └── IntLit      line 65  value="4"
+    ├── Assign                      line 68  op="="
+    │   ├── Identifier              line 68  name="minimum"
+    │   └── Call                    line 68  name="minOfFour"
+    │       ├── Index               line 69
+    │       │   ├── Identifier      line 69  name="temperatures"
+    │       │   └── IntLit          line 69  value="0"
+    │       ├── Index               line 70
+    │       │   ├── Identifier      line 70  name="temperatures"
+    │       │   └── IntLit          line 70  value="1"
+    │       ├── Index               line 71
+    │       │   ├── Identifier      line 71  name="temperatures"
+    │       │   └── IntLit          line 71  value="2"
+    │       └── Index               line 72
+    │           ├── Identifier      line 72  name="temperatures"
+    │           └── IntLit          line 72  value="3"
+    ├── If                          line 74
+    │   ├── BinaryOp                line 74  op="<"
+    │   │   ├── Index               line 74
+    │   │   │   ├── Identifier      line 74  name="temperatures"
+    │   │   │   └── IntLit          line 74  value="4"
+    │   │   └── Identifier          line 74  name="minimum"
+    │   └── Block                   line 75
+    │       └── Assign              line 76  op="="
+    │           ├── Identifier      line 76  name="minimum"
+    │           └── Index           line 76
+    │               ├── Identifier  line 76  name="temperatures"
+    │               └── IntLit      line 76  value="4"
+    ├── Print                       line 79
+    │   └── StringLit               line 79  value="\"Maximum temperature:\""
+    ├── Print                       line 80
+    │   └── Identifier              line 80  name="maximum"
+    ├── Print                       line 81
+    │   └── StringLit               line 81  value="\"Minimum temperature:\""
+    └── Print                       line 82
+        └── Identifier              line 82  name="minimum"
+# ============================================================================================
 END

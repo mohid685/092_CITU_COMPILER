@@ -3,6 +3,7 @@
 FIRST(PRG) = { kaam id int float char bool void shuru nikalo jari wapas likho padho dhacha agar jabtak liye eps }
 FIRST(ITEM) = { kaam id int float char bool void shuru nikalo jari wapas likho padho dhacha agar jabtak liye }
 FIRST(FUNC) = { kaam }
+FIRST(FUNC_BODY) = { ; shuru }
 FIRST(PARAMS) = { int float char bool void eps }
 FIRST(PARAMS') = { , eps }
 FIRST(TYPE) = { int float char bool void }
@@ -39,6 +40,7 @@ FIRST(ARGS') = { , eps }
 FOLLOW(PRG) = { $ }
 FOLLOW(ITEM) = { $ kaam id int float char bool void shuru nikalo jari wapas likho padho dhacha agar jabtak liye }
 FOLLOW(FUNC) = { $ kaam id int float char bool void shuru nikalo jari wapas likho padho dhacha agar jabtak liye }
+FOLLOW(FUNC_BODY) = { $ kaam id int float char bool void shuru nikalo jari wapas likho padho dhacha agar jabtak liye }
 FOLLOW(PARAMS) = { ) }
 FOLLOW(PARAMS') = { ) }
 FOLLOW(TYPE) = { id }
@@ -62,11 +64,11 @@ FOLLOW(CON') = { ) ; }
 FOLLOW(CMP) = { ) ; aur ya }
 FOLLOW(CMP') = { ) ; aur ya }
 FOLLOW(OPR) = { id ( num - str chr sach jhoot }
-FOLLOW(EXP) = { ) , ; ] aur ya < > <= >= == != }
-FOLLOW(EXP') = { ) , ; ] aur ya < > <= >= == != }
-FOLLOW(T) = { ) , ; ] aur ya < > <= >= == != + - }
-FOLLOW(T') = { ) , ; ] aur ya < > <= >= == != + - }
-FOLLOW(F) = { ) , ; ] aur ya < > <= >= == != + - * / % }
-FOLLOW(F') = { ) , ; ] aur ya < > <= >= == != + - * / % }
+FOLLOW(EXP) = { ) ; , ] aur ya < > <= >= == != }
+FOLLOW(EXP') = { ) ; , ] aur ya < > <= >= == != }
+FOLLOW(T) = { ) ; , ] aur ya < > <= >= == != + - }
+FOLLOW(T') = { ) ; , ] aur ya < > <= >= == != + - }
+FOLLOW(F) = { ) ; , ] aur ya < > <= >= == != + - * / % }
+FOLLOW(F') = { ) ; , ] aur ya < > <= >= == != + - * / % }
 FOLLOW(ARGS) = { ) }
 FOLLOW(ARGS') = { ) }

@@ -1,87 +1,186 @@
 --- Annotated AST ---
 Program   [line 1]   : void   // program
-  FuncDecl name=loopTotal type=int   [line 1]   : int   // function () -> int
-    Block   [line 2]   : void   // block
-      VarDecl name=i type=int   [line 3]   : int   // local variable (scope level 1)
-      VarDecl name=total type=int   [line 4]   : int   // local variable (scope level 1)
-      Assign op==   [line 5]   : int   // assignment
-        Identifier name=i   [line 5]   : int   // variable 'i' (declared line 3, scope level 1)
-        IntLit value=0   [line 5]   : int   // literal
-      Assign op==   [line 6]   : int   // assignment
-        Identifier name=total   [line 6]   : int   // variable 'total' (declared line 4, scope level 1)
-        IntLit value=0   [line 6]   : int   // literal
-      For   [line 8]   : void   // for loop
-        Assign op==   [line 8]   : int   // assignment
-          Identifier name=i   [line 8]   : int   // variable 'i' (declared line 3, scope level 1)
-          IntLit value=0   [line 8]   : int   // literal
-        BinaryOp op=<   [line 8]   : bool   // operator <
-          Identifier name=i   [line 8]   : int   // variable 'i' (declared line 3, scope level 1)
-          IntLit value=5   [line 8]   : int   // literal
-        Assign op==   [line 8]   : int   // assignment
-          Identifier name=i   [line 8]   : int   // variable 'i' (declared line 3, scope level 1)
-          BinaryOp op=+   [line 8]   : int   // operator +
-            Identifier name=i   [line 8]   : int   // variable 'i' (declared line 3, scope level 1)
-            IntLit value=1   [line 8]   : int   // literal
-        Block   [line 9]   : void   // block
-          If   [line 10]   : void   // if statement
-            BinaryOp op===   [line 10]   : bool   // operator ==
-              Identifier name=i   [line 10]   : int   // variable 'i' (declared line 3, scope level 1)
-              IntLit value=3   [line 10]   : int   // literal
-            Block   [line 11]   : void   // block
-              Assign op=+=   [line 12]   : int   // compound assignment (+=)
-                Identifier name=total   [line 12]   : int   // variable 'total' (declared line 4, scope level 1)
-                IntLit value=1   [line 12]   : int   // literal
-            Block   [line 15]   : void   // block
-              Assign op=+=   [line 16]   : int   // compound assignment (+=)
-                Identifier name=total   [line 16]   : int   // variable 'total' (declared line 4, scope level 1)
-                IntLit value=2   [line 16]   : int   // literal
-      Return   [line 20]   : int   // return
-        Identifier name=total   [line 20]   : int   // variable 'total' (declared line 4, scope level 1)
-  FuncDecl name=repeatedSum type=int   [line 23]   : int   // function (int, int) -> int
-    Param name=a type=int   [line 23]   : int   // parameter
-    Param name=b type=int   [line 23]   : int   // parameter
-    Block   [line 24]   : void   // block
-      VarDecl name=result type=int   [line 25]   : int   // local variable (scope level 1)
-      Assign op==   [line 26]   : int   // assignment
-        Identifier name=result   [line 26]   : int   // variable 'result' (declared line 25, scope level 1)
-        BinaryOp op=+   [line 26]   : int   // operator +
-          Identifier name=a   [line 26]   : int   // parameter 'a' (declared line 23, scope level 1)
-          Identifier name=b   [line 26]   : int   // parameter 'b' (declared line 23, scope level 1)
-      Assign op==   [line 27]   : int   // assignment
-        Identifier name=result   [line 27]   : int   // variable 'result' (declared line 25, scope level 1)
-        BinaryOp op=+   [line 27]   : int   // operator +
-          Identifier name=a   [line 27]   : int   // parameter 'a' (declared line 23, scope level 1)
-          Identifier name=b   [line 27]   : int   // parameter 'b' (declared line 23, scope level 1)
-      Return   [line 28]   : int   // return
-        Identifier name=result   [line 28]   : int   // variable 'result' (declared line 25, scope level 1)
-  FuncDecl name=overwrittenLocal type=int   [line 31]   : int   // function () -> int
-    Block   [line 32]   : void   // block
-      VarDecl name=value type=int   [line 33]   : int   // local variable (scope level 1)
-      Assign op==   [line 34]   : int   // assignment
-        Identifier name=value   [line 34]   : int   // variable 'value' (declared line 33, scope level 1)
-        IntLit value=1   [line 34]   : int   // literal
-      Assign op==   [line 35]   : int   // assignment
-        Identifier name=value   [line 35]   : int   // variable 'value' (declared line 33, scope level 1)
-        IntLit value=2   [line 35]   : int   // literal
-      Return   [line 36]   : int   // return
-        Identifier name=value   [line 36]   : int   // variable 'value' (declared line 33, scope level 1)
-  Block   [line 39]   : void   // block
+  FuncDecl name=maxOfFour prototype=yes type=int   [line 1]   : int   // function (int, int, int, int) -> int
+    Param name=first type=int   [line 1]   : int   // parameter
+    Param name=second type=int   [line 1]   : int   // parameter
+    Param name=third type=int   [line 1]   : int   // parameter
+    Param name=fourth type=int   [line 1]   : int   // parameter
+  FuncDecl name=minOfFour prototype=yes type=int   [line 2]   : int   // function (int, int, int, int) -> int
+    Param name=first type=int   [line 2]   : int   // parameter
+    Param name=second type=int   [line 2]   : int   // parameter
+    Param name=third type=int   [line 2]   : int   // parameter
+    Param name=fourth type=int   [line 2]   : int   // parameter
+  Block   [line 4]   : void   // block
+    VarDecl array=yes name=temperatures type=int   [line 5]   : int   // local variable (scope level 1) (array)
+      IntLit value=5   [line 5]   : -
+    VarDecl name=dayIndex type=int   [line 6]   : int   // local variable (scope level 1)
+    VarDecl name=maximum type=int   [line 7]   : int   // local variable (scope level 1)
+    VarDecl name=minimum type=int   [line 8]   : int   // local variable (scope level 1)
+    VarDecl name=unusedValue type=int   [line 9]   : int   // local variable (scope level 1)
+    Assign op==   [line 11]   : int   // assignment
+      Index   [line 11]   : int   // array index
+        Identifier name=temperatures   [line 11]   : int   // array 'temperatures' (declared line 5)
+        IntLit value=0   [line 11]   : int   // literal
+      UnaryOp op=-   [line 11]   : int   // operator -
+        IntLit value=4   [line 11]   : int   // literal
+    Assign op==   [line 12]   : int   // assignment
+      Index   [line 12]   : int   // array index
+        Identifier name=temperatures   [line 12]   : int   // array 'temperatures' (declared line 5)
+        IntLit value=1   [line 12]   : int   // literal
+      IntLit value=12   [line 12]   : int   // literal
+    Assign op==   [line 13]   : int   // assignment
+      Index   [line 13]   : int   // array index
+        Identifier name=temperatures   [line 13]   : int   // array 'temperatures' (declared line 5)
+        IntLit value=2   [line 13]   : int   // literal
+      IntLit value=5   [line 13]   : int   // literal
+    Assign op==   [line 14]   : int   // assignment
+      Index   [line 14]   : int   // array index
+        Identifier name=temperatures   [line 14]   : int   // array 'temperatures' (declared line 5)
+        IntLit value=3   [line 14]   : int   // literal
+      IntLit value=28   [line 14]   : int   // literal
+    Assign op==   [line 15]   : int   // assignment
+      Index   [line 15]   : int   // array index
+        Identifier name=temperatures   [line 15]   : int   // array 'temperatures' (declared line 5)
+        IntLit value=4   [line 15]   : int   // literal
+      UnaryOp op=-   [line 15]   : int   // operator -
+        IntLit value=9   [line 15]   : int   // literal
+    Assign op==   [line 17]   : int   // assignment
+      Identifier name=dayIndex   [line 17]   : int   // variable 'dayIndex' (declared line 6, scope level 1)
+      IntLit value=0   [line 17]   : int   // literal
+    While   [line 18]   : void   // while loop
+      BinaryOp op=<   [line 18]   : bool   // operator <
+        Identifier name=dayIndex   [line 18]   : int   // variable 'dayIndex' (declared line 6, scope level 1)
+        IntLit value=5   [line 18]   : int   // literal
+      Block   [line 19]   : void   // block
+        Print   [line 20]   : void   // print statement
+          Index   [line 20]   : int   // array index
+            Identifier name=temperatures   [line 20]   : int   // array 'temperatures' (declared line 5)
+            Identifier name=dayIndex   [line 20]   : int   // variable 'dayIndex' (declared line 6, scope level 1)
+        Assign op==   [line 21]   : int   // assignment
+          Identifier name=dayIndex   [line 21]   : int   // variable 'dayIndex' (declared line 6, scope level 1)
+          BinaryOp op=+   [line 21]   : int   // operator +
+            Identifier name=dayIndex   [line 21]   : int   // variable 'dayIndex' (declared line 6, scope level 1)
+            IntLit value=1   [line 21]   : int   // literal
+    Assign op==   [line 24]   : int   // assignment
+      Identifier name=unusedValue   [line 24]   : int   // variable 'unusedValue' (declared line 9, scope level 1)
+      BinaryOp op=+   [line 24]   : int   // operator +
+        Index   [line 24]   : int   // array index
+          Identifier name=temperatures   [line 24]   : int   // array 'temperatures' (declared line 5)
+          IntLit value=0   [line 24]   : int   // literal
+        Index   [line 24]   : int   // array index
+          Identifier name=temperatures   [line 24]   : int   // array 'temperatures' (declared line 5)
+          IntLit value=1   [line 24]   : int   // literal
+    Assign op==   [line 25]   : int   // assignment
+      Identifier name=unusedValue   [line 25]   : int   // variable 'unusedValue' (declared line 9, scope level 1)
+      BinaryOp op=+   [line 25]   : int   // operator +
+        Index   [line 25]   : int   // array index
+          Identifier name=temperatures   [line 25]   : int   // array 'temperatures' (declared line 5)
+          IntLit value=1   [line 25]   : int   // literal
+        Index   [line 25]   : int   // array index
+          Identifier name=temperatures   [line 25]   : int   // array 'temperatures' (declared line 5)
+          IntLit value=2   [line 25]   : int   // literal
+    Assign op==   [line 26]   : int   // assignment
+      Identifier name=unusedValue   [line 26]   : int   // variable 'unusedValue' (declared line 9, scope level 1)
+      BinaryOp op=+   [line 26]   : int   // operator +
+        Identifier name=unusedValue   [line 26]   : int   // variable 'unusedValue' (declared line 9, scope level 1)
+        IntLit value=0   [line 26]   : int   // literal
+    If   [line 28]   : void   // if statement
+      BoolLit value=jhoot   [line 28]   : bool   // literal
+      Block   [line 29]   : void   // block
+        Print   [line 30]   : void   // print statement
+          IntLit value=901   [line 30]   : int   // literal
+    If   [line 32]   : void   // if statement
+      BoolLit value=jhoot   [line 32]   : bool   // literal
+      Block   [line 33]   : void   // block
+        Print   [line 34]   : void   // print statement
+          IntLit value=902   [line 34]   : int   // literal
+    If   [line 36]   : void   // if statement
+      BoolLit value=jhoot   [line 36]   : bool   // literal
+      Block   [line 37]   : void   // block
+        Print   [line 38]   : void   // print statement
+          IntLit value=903   [line 38]   : int   // literal
     If   [line 40]   : void   // if statement
       BoolLit value=jhoot   [line 40]   : bool   // literal
       Block   [line 41]   : void   // block
         Print   [line 42]   : void   // print statement
-          IntLit value=91   [line 42]   : int   // literal
+          IntLit value=904   [line 42]   : int   // literal
+    If   [line 44]   : void   // if statement
+      BoolLit value=jhoot   [line 44]   : bool   // literal
       Block   [line 45]   : void   // block
         Print   [line 46]   : void   // print statement
-          IntLit value=42   [line 46]   : int   // literal
-    Print   [line 49]   : void   // print statement
-      Call name=loopTotal   [line 49]   : int   // call to 'loopTotal' (declared line 1)
-    Print   [line 50]   : void   // print statement
-      Call name=repeatedSum   [line 50]   : int   // call to 'repeatedSum' (declared line 23)
-        IntLit value=20   [line 50]   : int   // literal
-        IntLit value=22   [line 50]   : int   // literal
-    Print   [line 51]   : void   // print statement
-      Call name=overwrittenLocal   [line 51]   : int   // call to 'overwrittenLocal' (declared line 31)
+          IntLit value=905   [line 46]   : int   // literal
+    If   [line 48]   : void   // if statement
+      BoolLit value=jhoot   [line 48]   : bool   // literal
+      Block   [line 49]   : void   // block
+        Print   [line 50]   : void   // print statement
+          IntLit value=906   [line 50]   : int   // literal
+    If   [line 52]   : void   // if statement
+      BoolLit value=jhoot   [line 52]   : bool   // literal
+      Block   [line 53]   : void   // block
+        Print   [line 54]   : void   // print statement
+          IntLit value=907   [line 54]   : int   // literal
+    Assign op==   [line 57]   : int   // assignment
+      Identifier name=maximum   [line 57]   : int   // variable 'maximum' (declared line 7, scope level 1)
+      Call name=maxOfFour   [line 57]   : int   // call to 'maxOfFour' (declared line 1)
+        Index   [line 58]   : int   // array index
+          Identifier name=temperatures   [line 58]   : int   // array 'temperatures' (declared line 5)
+          IntLit value=0   [line 58]   : int   // literal
+        Index   [line 59]   : int   // array index
+          Identifier name=temperatures   [line 59]   : int   // array 'temperatures' (declared line 5)
+          IntLit value=1   [line 59]   : int   // literal
+        Index   [line 60]   : int   // array index
+          Identifier name=temperatures   [line 60]   : int   // array 'temperatures' (declared line 5)
+          IntLit value=2   [line 60]   : int   // literal
+        Index   [line 61]   : int   // array index
+          Identifier name=temperatures   [line 61]   : int   // array 'temperatures' (declared line 5)
+          IntLit value=3   [line 61]   : int   // literal
+    If   [line 63]   : void   // if statement
+      BinaryOp op=>   [line 63]   : bool   // operator >
+        Index   [line 63]   : int   // array index
+          Identifier name=temperatures   [line 63]   : int   // array 'temperatures' (declared line 5)
+          IntLit value=4   [line 63]   : int   // literal
+        Identifier name=maximum   [line 63]   : int   // variable 'maximum' (declared line 7, scope level 1)
+      Block   [line 64]   : void   // block
+        Assign op==   [line 65]   : int   // assignment
+          Identifier name=maximum   [line 65]   : int   // variable 'maximum' (declared line 7, scope level 1)
+          Index   [line 65]   : int   // array index
+            Identifier name=temperatures   [line 65]   : int   // array 'temperatures' (declared line 5)
+            IntLit value=4   [line 65]   : int   // literal
+    Assign op==   [line 68]   : int   // assignment
+      Identifier name=minimum   [line 68]   : int   // variable 'minimum' (declared line 8, scope level 1)
+      Call name=minOfFour   [line 68]   : int   // call to 'minOfFour' (declared line 2)
+        Index   [line 69]   : int   // array index
+          Identifier name=temperatures   [line 69]   : int   // array 'temperatures' (declared line 5)
+          IntLit value=0   [line 69]   : int   // literal
+        Index   [line 70]   : int   // array index
+          Identifier name=temperatures   [line 70]   : int   // array 'temperatures' (declared line 5)
+          IntLit value=1   [line 70]   : int   // literal
+        Index   [line 71]   : int   // array index
+          Identifier name=temperatures   [line 71]   : int   // array 'temperatures' (declared line 5)
+          IntLit value=2   [line 71]   : int   // literal
+        Index   [line 72]   : int   // array index
+          Identifier name=temperatures   [line 72]   : int   // array 'temperatures' (declared line 5)
+          IntLit value=3   [line 72]   : int   // literal
+    If   [line 74]   : void   // if statement
+      BinaryOp op=<   [line 74]   : bool   // operator <
+        Index   [line 74]   : int   // array index
+          Identifier name=temperatures   [line 74]   : int   // array 'temperatures' (declared line 5)
+          IntLit value=4   [line 74]   : int   // literal
+        Identifier name=minimum   [line 74]   : int   // variable 'minimum' (declared line 8, scope level 1)
+      Block   [line 75]   : void   // block
+        Assign op==   [line 76]   : int   // assignment
+          Identifier name=minimum   [line 76]   : int   // variable 'minimum' (declared line 8, scope level 1)
+          Index   [line 76]   : int   // array index
+            Identifier name=temperatures   [line 76]   : int   // array 'temperatures' (declared line 5)
+            IntLit value=4   [line 76]   : int   // literal
+    Print   [line 79]   : void   // print statement
+      StringLit value="Maximum temperature:"   [line 79]   : string   // literal
+    Print   [line 80]   : void   // print statement
+      Identifier name=maximum   [line 80]   : int   // variable 'maximum' (declared line 7, scope level 1)
+    Print   [line 81]   : void   // print statement
+      StringLit value="Minimum temperature:"   [line 81]   : string   // literal
+    Print   [line 82]   : void   // print statement
+      Identifier name=minimum   [line 82]   : int   // variable 'minimum' (declared line 8, scope level 1)
 
 --- Result ---
 no semantic errors

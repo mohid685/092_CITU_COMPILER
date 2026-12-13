@@ -21,7 +21,8 @@
 
 PRG -> ITEM PRG | eps
 ITEM -> FUNC | STMT
-FUNC -> kaam TYPE id ( PARAMS ) BLOCK
+FUNC -> kaam TYPE id ( PARAMS ) FUNC_BODY
+FUNC_BODY -> BLOCK | ;
 PARAMS -> TYPE id PARAMS' | eps
 PARAMS' -> , TYPE id PARAMS' | eps
 TYPE -> int | float | char | bool | void

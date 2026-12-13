@@ -1,0 +1,83 @@
+kaam int maxOfFour ( int first , int second , int third , int fourth ) ;
+kaam int minOfFour ( int first , int second , int third , int fourth ) ;
+
+shuru
+    int temperatures [ 5 ] ;
+    int dayIndex ;
+    int maximum ;
+    int minimum ;
+    int unusedValue ;
+
+    temperatures [ 0 ] = - 4 ;
+    temperatures [ 1 ] = 12 ;
+    temperatures [ 2 ] = 5 ;
+    temperatures [ 3 ] = 28 ;
+    temperatures [ 4 ] = - 9 ;
+
+    dayIndex = 0 ;
+    jabtak ( dayIndex < 5 )
+    shuru
+        likho ( temperatures [ dayIndex ] ) ;
+        dayIndex = dayIndex + 1 ;
+    khatam
+
+    unusedValue = temperatures [ 0 ] + temperatures [ 1 ] ;
+    unusedValue = temperatures [ 1 ] + temperatures [ 2 ] ;
+    unusedValue = unusedValue + 0 ;
+
+    agar ( jhoot )
+    shuru
+        likho ( 901 ) ;
+    khatam
+    agar ( jhoot )
+    shuru
+        likho ( 902 ) ;
+    khatam
+    agar ( jhoot )
+    shuru
+        likho ( 903 ) ;
+    khatam
+    agar ( jhoot )
+    shuru
+        likho ( 904 ) ;
+    khatam
+    agar ( jhoot )
+    shuru
+        likho ( 905 ) ;
+    khatam
+    agar ( jhoot )
+    shuru
+        likho ( 906 ) ;
+    khatam
+    agar ( jhoot )
+    shuru
+        likho ( 907 ) ;
+    khatam
+
+    maximum = maxOfFour (
+        temperatures [ 0 ] ,
+        temperatures [ 1 ] ,
+        temperatures [ 2 ] ,
+        temperatures [ 3 ]
+    ) ;
+    agar ( temperatures [ 4 ] > maximum )
+    shuru
+        maximum = temperatures [ 4 ] ;
+    khatam
+
+    minimum = minOfFour (
+        temperatures [ 0 ] ,
+        temperatures [ 1 ] ,
+        temperatures [ 2 ] ,
+        temperatures [ 3 ]
+    ) ;
+    agar ( temperatures [ 4 ] < minimum )
+    shuru
+        minimum = temperatures [ 4 ] ;
+    khatam
+
+    likho ( "Maximum temperature:" ) ;
+    likho ( maximum ) ;
+    likho ( "Minimum temperature:" ) ;
+    likho ( minimum ) ;
+khatam
